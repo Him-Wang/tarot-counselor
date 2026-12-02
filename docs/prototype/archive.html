@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>占卜档案 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.arch{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+
+.arch-main{min-width:0;overflow-y:auto;position:relative;z-index:2;padding:24px 30px 46px}
+.arch-inner{max-width:760px;margin:0 auto}
+
+.ah{margin-bottom:18px}
+.ah .k{font-size:var(--fs-12);letter-spacing:.26em;color:rgba(201,168,106,.86);margin-bottom:9px}
+.ah h1{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--fs-26);letter-spacing:.04em;line-height:1.34;color:#F2EDE2}
+.ah p{margin:9px 0 0;font-size:var(--fs-13);line-height:1.78;color:rgba(145,139,159,.88);max-width:58ch}
+
+/* 工具栏 */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.search{
+  flex:1;min-width:180px;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;
+  border:1px solid var(--line);border-radius:var(--r-xs);background:rgba(255,255,255,.014);
+}
+.search svg{width:12px;height:12px;flex:none;color:rgba(145,139,159,.6)}
+.search input{
+  flex:1;min-width:0;height:24px;background:none;border:0;outline:0;color:var(--text-2);
+  font-size:var(--fs-12);font-family:var(--sans);
+}
+.search input::placeholder{color:rgba(145,139,159,.5)}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r-xs);overflow:hidden}
+.seg a{padding:0 10px;height:28px;display:flex;align-items:center;font-size:var(--fs-12);color:rgba(145,139,159,.8);letter-spacing:.06em}
+.seg a + a{border-left:1px solid var(--line)}
+.seg a.on{background:rgba(201,168,106,.12);color:var(--gold-bright)}
+
+/* 时间分组 */
+.dgroup{margin-bottom:22px}
+.dgh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dgh span{font-family:var(--mono);font-size:var(--fs-11);letter-spacing:.14em;color:rgba(145,139,159,.6);white-space:nowrap}
+.dgh i{flex:1;height:1px;background:linear-gradient(90deg,rgba(232,226,214,.1),transparent)}
+
+/* 条目 */
+.entry{
+  display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line-soft);
+  transition:background .16s;
+}
+.entry:last-child{border-bottom:0}
+.entry:hover{background:rgba(255,255,255,.012)}
+.entry .thumbs{display:flex;gap:4px;flex:none;padding-top:2px}
+.entry .thumbs .t{
+  width:33px;aspect-ratio:100/168;border-radius:2px;overflow:hidden;
+  border:1px solid rgba(232,226,214,.12);background:var(--panel-3);
+}
+.entry .thumbs .t img{width:100%;height:100%;object-fit:cover;display:block}
+.entry .thumbs .t.rev img{transform:rotate(180deg)}
+.entry .b{min-width:0;flex:1}
+.entry .e1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.entry .q{font-size:var(--fs-14);color:var(--text);line-height:1.55;letter-spacing:.02em}
+.entry .tm{margin-left:auto;font-family:var(--mono);font-size:var(--fs-11);color:rgba(145,139,159,.5);flex:none}
+.entry .e2{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.entry .sp{font-size:var(--fs-11);color:rgba(201,168,106,.78);letter-spacing:.06em}
+.entry .dotx{width:2px;height:2px;border-radius:50%;background:rgba(145,139,159,.4)}
+.entry .cards-t{font-size:var(--fs-11);color:rgba(145,139,159,.62)}
+.entry .star{margin-left:auto;font-size:var(--fs-11);color:rgba(145,139,159,.4)}
+.entry.on .star{color:var(--gold)}
+.entry .note{margin:7px 0 0;font-size:var(--fs-12);line-height:1.72;color:rgba(145,139,159,.8);border-left:1px solid rgba(201,168,106,.22);padding-left:9px}
+
+/* 右 */
+.arch-side{
+  position:relative;z-index:2;min-height:0;overflow-y:auto;padding:24px 20px 30px;
+  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
+}
+.as-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.as-h h2{font-size:var(--fs-12);letter-spacing:.22em;color:var(--gold);font-weight:400;white-space:nowrap}
+.as-h .n{font-family:var(--mono);font-size:var(--fs-11);color:var(--gold-dim)}
+.stat{display:flex;flex-direction:column;gap:1px;border:1px solid var(--line-soft);border-radius:var(--r-xs);overflow:hidden;background:var(--line-soft)}
+.st{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 11px;background:rgba(255,255,255,.014)}
+.st .k{font-size:var(--fs-12);color:rgba(145,139,159,.78)}
+.st .v{font-family:var(--mono);font-size:var(--fs-13);color:var(--text-2)}
+.st .v.g{color:var(--gold-bright)}
+
+.bars{display:flex;align-items:flex-end;gap:3px;height:52px;margin-top:14px;padding-bottom:1px}
+.bars i{flex:1;background:linear-gradient(180deg,rgba(201,168,106,.55),rgba(201,168,106,.16));border-radius:1px 1px 0 0;min-height:2px}
+.bars-cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:rgba(145,139,159,.42);margin-top:5px}
+
+.most{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.most .mh{font-size:var(--fs-11);letter-spacing:.2em;color:rgba(145,139,159,.66);margin-bottom:9px}
+.mrow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:var(--fs-12);color:rgba(214,209,200,.82)}
+.mrow .mn{margin-left:auto;font-family:var(--mono);font-size:var(--fs-11);color:rgba(145,139,159,.56)}
+.mrow .mb{width:46px;height:2px;background:rgba(232,226,214,.08);border-radius:2px;overflow:hidden;flex:none}
+.mrow .mb i{display:block;height:100%;background:rgba(201,168,106,.65)}
+.note-b{margin-top:16px;font-size:var(--fs-11);line-height:1.7;color:rgba(145,139,159,.55)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.3 5 5.4.6-4 3.7 1.1 5.3-4.8-2.7-4.8 2.7 1.1-5.3-4-3.7 5.4-.6L12 4z" fill="currentColor"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item is-active" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">全部记录</span><span class="v">47 次</span></div>
+      <div class="foot-note"><span class="k">只在本地</span><span class="v ok"><span class="dot"></span>可整份导出</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>占卜档案</h1>
+      <span class="sep"></span>
+      <span class="meta">47 次 · 从 9 月 12 日</span>
+      <div class="topbar-right">
+        <a class="btn btn-quiet" href="#"><svg><use href="#i-archive"></use></svg>导出全部</a>
+        <a class="btn btn-primary" href="spreads.html">再抽一次<svg><use href="#i-arrow"></use></svg></a>
+      </div>
+    </header>
+
+    <div class="arch">
+      <div class="arch-main">
+        <div class="arch-inner">
+
+          <div class="ah">
+            <div class="k">ARCHIVE · 档案</div>
+            <h1>所有摆过的牌，都留在这里</h1>
+            <p>每一次都会记下：你当时的原话、摆的是什么牌阵、抽到哪几张。你随时可以回来翻，看她有没有说中，也可以整份删掉。</p>
+          </div>
+
+          <div class="toolbar">
+            <label class="search"><svg><use href="#i-search"></use></svg><input type="text" placeholder="搜你当时问的那句话……"></label>
+            <div class="seg"><a class="on" href="#">全部 47</a><a href="#">抽过牌 39</a><a href="#">存了星标 6</a></div>
+          </div>
+
+          <div class="dgroup">
+            <div class="dgh"><span>12 月 · 本周</span><i></i></div>
+
+            <a class="entry on" href="reading.html">
+              <div class="thumbs">
+                <span class="t rev"><img src="../../agent/cards/minor-cups-seven.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/minor-wands-nine.jpeg" alt=""></span>
+              </div>
+              <div class="b">
+                <div class="e1"><span class="q">组里给了个机会，让我接一个新项目</span><span class="tm">12/02 21:52</span></div>
+                <div class="e2"><span class="sp">二选一 · 6 张</span><span class="dotx"></span><span class="cards-t">圣杯七逆 · 皇后正 · 权杖九正 …</span><span class="star">★</span></div>
+                <p class="note">「你现在拿不定的，可能不是这两个之间。」</p>
+              </div>
+            </a>
+
+            <a class="entry" href="#">
+              <div class="thumbs"><span class="t"><img src="../../agent/cards/major-17.jpeg" alt=""></span></div>
+              <div class="b">
+                <div class="e1"><span class="q">今天有点提不起劲，什么也不想干</span><span class="tm">12/01 22:14</span></div>
+                <div class="e2"><span class="sp">每日一牌 · 1 张</span><span class="dotx"></span><span class="cards-t">星星 逆位</span></div>
+              </div>
+            </a>
+
+            <a class="entry" href="#">
+              <div class="thumbs"><span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span></div>
+              <div class="b">
+                <div class="e1"><span class="q">妈妈最近身体不好，我能做点什么</span><span class="tm">11/30 21:07</span></div>
+                <div class="e2"><span class="sp">三张 · 3 张</span><span class="dotx"></span><span class="cards-t">皇后 正位 · 星币六 · 圣杯二</span><span class="star">★</span></div>
+                <p class="note">「温柔与耐心在此刻比效率更有用。」</p>
+              </div>
+            </a>
+          </div>
+
+          <div class="dgroup">
+            <div class="dgh"><span>11 月 · 最近</span><i></i></div>
+
+            <a class="entry" href="#">
+              <div class="thumbs">
+                <span class="t"><img src="../../agent/cards/minor-wands-nine.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/major-17.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/minor-cups-seven.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span>
+              </div>
+              <div class="b">
+                <div class="e1"><span class="q">这份工作还要不要继续做下去</span><span class="tm">11/27 23:40</span></div>
+                <div class="e2"><span class="sp">方向 · 4 张</span><span class="dotx"></span><span class="cards-t">权杖九正 · 星星逆 · 圣杯七逆 …</span></div>
+              </div>
+            </a>
+
+            <a class="entry" href="#">
+              <div class="thumbs">
+                <span class="t"><img src="../../agent/cards/major-17.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span>
+              </div>
+              <div class="b">
+                <div class="e1"><span class="q">我是不是把期待定得太高了</span><span class="tm">11/24 22:31</span></div>
+                <div class="e2"><span class="sp">是否 · 2 张</span><span class="dotx"></span><span class="cards-t">星星逆 · 皇后正</span></div>
+              </div>
+            </a>
+
+            <a class="entry" href="#">
+              <div class="thumbs">
+                <span class="t rev"><img src="../../agent/cards/minor-wands-nine.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/minor-cups-seven.jpeg" alt=""></span>
+                <span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span>
+              </div>
+              <div class="b">
+                <div class="e1"><span class="q">和一个老朋友的关系，最近有点僵</span><span class="tm">11/19 20:58</span></div>
+                <div class="e2"><span class="sp">关系 · 5 张</span><span class="dotx"></span><span class="cards-t">权杖九逆 · 圣杯七正 · 皇后正 …</span></div>
+              </div>
+            </a>
+          </div>
+
+          <div class="dgroup">
+            <div class="dgh"><span>更早</span><i></i></div>
+            <a class="entry" href="#">
+              <div class="thumbs"><span class="t"><img src="../../agent/cards/major-03.jpeg" alt=""></span><span class="t"><img src="../../agent/cards/major-17.jpeg" alt=""></span></div>
+              <div class="b">
+                <div class="e1"><span class="q">九月刚开始的时候，问过一次「今年会怎样」</span><span class="tm">09/12 21:20</span></div>
+                <div class="e2"><span class="sp">四季牌阵 · 4 张</span><span class="dotx"></span><span class="cards-t">皇后正 · 星星逆 · 权杖九正 …</span></div>
+              </div>
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="arch-side">
+        <div class="as-h"><h2>这一叠的统计</h2><span class="n">47 次</span></div>
+        <div class="stat">
+          <div class="st"><span class="k">最常问的类型</span><span class="v g">选择与方向</span></div>
+          <div class="st"><span class="k">最常用的牌阵</span><span class="v">三张 · 14 次</span></div>
+          <div class="st"><span class="k">出现最多的牌</span><span class="v">星星 · 9 次</span></div>
+          <div class="st"><span class="k">逆位比例</span><span class="v">38%</span></div>
+          <div class="st"><span class="k">第一次</span><span class="v">09/12</span></div>
+        </div>
+
+        <div class="bars">
+          <i style="height:22%"></i><i style="height:38%"></i><i style="height:30%"></i><i style="height:64%"></i>
+          <i style="height:48%"></i><i style="height:86%"></i><i style="height:70%"></i><i style="height:54%"></i>
+          <i style="height:42%"></i><i style="height:58%"></i><i style="height:34%"></i><i style="height:26%"></i>
+        </div>
+        <div class="bars-cap"><span>9 月</span><span>12 月</span></div>
+
+        <div class="most">
+          <div class="mh">问得最多的三件事</div>
+          <div class="mrow"><span>工作与选择</span><span class="mb"><i style="width:88%"></i></span><span class="mn">18</span></div>
+          <div class="mrow"><span>关系</span><span class="mb"><i style="width:52%"></i></span><span class="mn">11</span></div>
+          <div class="mrow"><span>自己的状态</span><span class="mb"><i style="width:44%"></i></span><span class="mn">9</span></div>
+        </div>
+
+        <p class="note-b">统计只从这台机器上的记录里算，不会上传，也不会拿去训练任何东西。</p>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<script src="sky.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>对话 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.daymark{
+  align-self:center;margin:18px 0 6px;
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:var(--fs-12);letter-spacing:.1em;
+  color:rgba(145,139,159,.66);white-space:nowrap;
+}
+.daymark::before,.daymark::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,226,214,.14),transparent)}
+
+/* 开场 */
+.greeting{position:relative;padding:16px 0 8px}
+.greeting h2{
+  margin:0;font-family:var(--serif);font-weight:400;
+  font-size:clamp(27px,2.1vw,31px);line-height:1.64;letter-spacing:.02em;color:#F4EFE4;
+  max-width:15.5em;
+}
+.greeting h2 em{font-style:normal;color:var(--gold-bright)}
+.greeting .sub{margin:14px 0 0;font-size:var(--fs-15);line-height:1.85;color:rgba(214,209,200,.86)}
+.float-cards{position:absolute;right:0;top:-6px;display:flex;gap:0;pointer-events:none}
+.float-cards .tcard{width:82px;box-shadow:0 26px 50px -26px rgba(0,0,0,.95),0 0 0 1px rgba(201,168,106,.16)}
+.float-cards .tcard:nth-child(1){transform:rotate(-7deg) translateY(9px);animation:cardFloatA 11s ease-in-out infinite}
+.float-cards .tcard:nth-child(2){transform:rotate(5deg);margin-left:-22px;animation:cardFloatB 13s ease-in-out infinite}
+@keyframes cardFloatA{0%,100%{transform:rotate(-7deg) translateY(9px)}50%{transform:rotate(-6deg) translateY(2px)}}
+@keyframes cardFloatB{0%,100%{transform:rotate(5deg)}50%{transform:rotate(6deg) translateY(-7px)}}
+
+.who-line{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.who-line i{width:24px;height:1px;background:linear-gradient(90deg,rgba(201,168,106,.55),transparent)}
+.who-line span{font-size:var(--fs-12);letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+
+/* 发言 */
+.turn{display:flex;gap:0;padding:14px 0}
+.turn .body{min-width:0;max-width:34em}
+.turn p{
+  margin:0 0 12px;font-size:var(--fs-15);line-height:1.95;color:#E1DBCD;letter-spacing:.01em;
+}
+.turn p:last-child{margin-bottom:0}
+.turn em{font-style:normal;color:var(--gold-bright);border-bottom:1px solid rgba(201,168,106,.3);padding-bottom:1px}
+.turn.me{justify-content:flex-end;padding-left:78px}
+.turn.me .body{max-width:31em}
+.turn.me p{
+  padding:14px 18px;border-radius:14px 14px 4px 14px;
+  background:linear-gradient(150deg,#1A1626,#14111E);border:1px solid rgba(201,168,106,.13);
+  color:#E9E3D6;
+}
+.turn .hdr{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.turn .hdr .av{
+  width:20px;height:20px;border-radius:50%;flex:none;
+  border:1px solid rgba(201,168,106,.5);display:grid;place-items:center;
+  font-family:var(--serif);font-size:12px;line-height:1;color:var(--gold);
+}
+.turn .hdr .nm{font-size:var(--fs-12);letter-spacing:.2em;color:rgba(201,168,106,.86)}
+.turn .hdr .tm{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.45)}
+.turn.me .hdr .nm{color:rgba(214,209,200,.66);letter-spacing:.14em}
+.turn-tools{display:flex;gap:14px;margin-top:10px}
+.tool{
+  display:inline-flex;align-items:center;gap:5px;min-height:24px;
+  font-size:var(--fs-12);color:rgba(145,139,159,.6);letter-spacing:.04em;white-space:nowrap;
+}
+.tool svg{width:13px;height:13px}
+.tool:hover{color:var(--gold)}
+.tool.go{color:rgba(201,168,106,.9);border-bottom:1px solid rgba(201,168,106,.28)}
+
+/* 建议牌阵 */
+.suggest{
+  margin:20px 0 4px;padding:15px 16px 16px;
+  border:1px solid rgba(201,168,106,.2);border-radius:var(--r-sm);
+  background:linear-gradient(150deg,rgba(201,168,106,.055),rgba(255,255,255,.012));
+}
+.suggest-h{
+  display:flex;align-items:center;gap:7px;margin-bottom:12px;
+  font-size:var(--fs-12);letter-spacing:.16em;color:rgba(201,168,106,.8);
+}
+.suggest-h svg{width:12px;height:12px}
+.spread-row{display:flex;flex-direction:column;gap:6px}
+.spread-pick{
+  display:flex;align-items:center;gap:10px;min-height:42px;padding:0 13px;
+  border:1px solid rgba(232,226,214,.1);border-radius:var(--r-xs);
+  background:rgba(8,7,13,.4);transition:border-color .16s,background .16s;
+}
+.spread-pick:hover{border-color:rgba(201,168,106,.34);background:rgba(201,168,106,.05)}
+.spread-pick .nm{font-size:var(--fs-14);color:var(--text-2);letter-spacing:.04em}
+.spread-pick .ct{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.66);margin-left:auto}
+.spread-pick .go{font-size:var(--fs-12);color:var(--gold);opacity:0;transition:opacity .16s}
+.spread-pick:hover .go{opacity:1}
+.spread-pick.is-on{border-color:rgba(201,168,106,.55);background:rgba(201,168,106,.09)}
+.spread-pick.is-on .nm{color:var(--gold-bright)}
+.suggest .fn{margin-top:11px;font-size:var(--fs-12);color:rgba(145,139,159,.66);line-height:1.6}
+.suggest .fn b{font-weight:400;color:rgba(127,174,139,.9)}
+
+/* 输入 */
+.composer{padding-bottom:14px}
+.composer-inner{position:relative;padding-top:13px;border-top:1px solid var(--line-soft)}
+.composer-box{
+  border:1px solid rgba(232,226,214,.14);border-radius:var(--r-md);
+  background:rgba(16,14,25,.9);
+  transition:border-color .18s,box-shadow .18s;
+}
+.composer-box:focus-within{border-color:rgba(201,168,106,.42);box-shadow:0 0 0 3px rgba(201,168,106,.06)}
+.composer textarea{
+  display:block;width:100%;height:52px;padding:15px 16px 0;border:0;background:transparent;
+  font-family:var(--sans);font-size:var(--fs-14);line-height:1.6;color:var(--text);resize:none;outline:none;
+}
+.composer textarea::placeholder{color:rgba(145,139,159,.6)}
+.composer-bar{display:flex;align-items:center;gap:8px;padding:6px 9px 9px}
+.composer-bar .tip{font-size:var(--fs-12);color:rgba(145,139,159,.62);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{
+  width:28px;height:28px;flex:none;border-radius:var(--r-xs);display:grid;place-items:center;
+  color:rgba(145,139,159,.76);transition:color .16s,background .16s;
+}
+.icon-btn svg{width:14px;height:14px}
+.icon-btn:hover{color:var(--text);background:rgba(238,230,214,.05)}
+.send{
+  margin-left:auto;width:32px;height:32px;flex:none;border-radius:var(--r-xs);
+  display:grid;place-items:center;
+  border:1px solid rgba(0,0,0,.24);background:var(--gold-fill);color:var(--gold-ink);
+  box-shadow:var(--edge-brass),0 10px 20px -14px rgba(201,168,106,.85);
+  transition:background .16s,transform .16s;
+}
+.send svg{width:15px;height:15px}
+.send:hover{background:var(--gold-fill-hi);transform:translateY(-1px)}
+.composer-note{
+  display:flex;justify-content:space-between;gap:16px;padding:9px 2px 0;
+  font-size:var(--fs-12);color:rgba(145,139,159,.6);letter-spacing:.02em;
+}
+.composer-note a{display:inline-flex;align-items:center;min-height:24px;color:rgba(201,168,106,.72);border-bottom:1px solid rgba(201,168,106,.22)}
+.composer-note a:hover{color:var(--gold-bright)}
+
+/* 右栏 */
+.spread-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
+.spread-title .t{font-family:var(--serif);font-size:var(--fs-18);letter-spacing:.06em;color:var(--text)}
+.spread-title .n{font-family:var(--mono);font-size:var(--fs-12);color:var(--gold-dim);letter-spacing:.06em}
+.steps{display:flex;flex-direction:column;margin-top:8px}
+.step{position:relative;display:flex;align-items:center;gap:10px;min-height:33px;padding:0 2px}
+.step .num{
+  width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12px;line-height:1;
+  color:rgba(145,139,159,.75);border:1px solid rgba(232,226,214,.16);
+}
+.step .txt{min-width:0;font-size:var(--fs-13);color:var(--text-2);letter-spacing:.03em;line-height:1.5;white-space:nowrap}
+.step .sub{margin-left:auto;font-size:var(--fs-12);color:rgba(145,139,159,.55);white-space:nowrap}
+.step::before{content:"";position:absolute;left:10px;top:-7px;width:1px;height:13px;background:rgba(232,226,214,.1)}
+.step:first-child::before{display:none}
+.step.is-next .num{border-color:rgba(201,168,106,.75);color:var(--gold-bright);background:rgba(201,168,106,.12)}
+.step.is-next .txt{color:var(--gold-bright)}
+.step.done .num{border-color:rgba(127,174,139,.45);color:rgba(127,174,139,.9)}
+.seed{
+  margin-top:14px;padding:9px 11px;border:1px dashed rgba(232,226,214,.14);
+  font-size:var(--fs-12);color:rgba(145,139,159,.6);letter-spacing:.04em;
+}
+.seed b{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.16em;color:rgba(201,168,106,.7);margin-right:8px}
+
+.today-card{
+  margin-top:12px;padding:12px 13px 13px;border:1px solid rgba(232,226,214,.1);
+  border-radius:var(--r-sm);background:rgba(255,255,255,.015);
+}
+.today-line{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.today-line .tm{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.6)}
+.today-line .tl{margin-left:auto;font-size:var(--fs-12);color:rgba(145,139,159,.55)}
+.today-body{display:flex;gap:11px}
+.today-body .tcard{width:46px;flex:none}
+.today-meta{min-width:0}
+.today-meta .nm{font-family:var(--serif);font-size:var(--fs-15);color:var(--text);letter-spacing:.04em;line-height:1.3}
+.today-meta .kw{font-size:var(--fs-12);color:rgba(145,139,159,.66);margin-top:3px;line-height:1.5}
+.today-text{margin:10px 0 0;font-size:var(--fs-13);line-height:1.78;color:rgba(214,209,200,.8)}
+
+.mem{margin-top:12px}
+.mem-item{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.mem-item:last-child{border-bottom:0}
+.mem-item .tick{font-family:var(--mono);font-size:12px;color:rgba(201,168,106,.55);flex:none;padding-top:2px}
+.mem-item .tx{font-size:var(--fs-12);line-height:1.72;color:rgba(214,209,200,.76)}
+.mem-item .src{display:block;margin-top:3px;font-size:var(--fs-12);color:rgba(145,139,159,.48)}
+@media (max-height:820px){.mem{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="shell has-aside">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item is-active" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">模型</span><span class="v ok"><span class="dot"></span>v4-pro</span></div>
+      <div class="foot-note"><span class="k">只在这台机器</span><span class="v">127.0.0.1:8765</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>对话</h1>
+      <span class="sep"></span>
+      <span class="meta">十月的一个晚上 · 第三轮</span>
+      <div class="topbar-right">
+        <a class="btn btn-quiet" href="#">朗读</a>
+        <a class="btn" href="home.html"><svg><use href="#i-plus"></use></svg>新的一次</a>
+      </div>
+    </header>
+
+    <div class="convo">
+      <div class="convo-inner">
+
+        <div class="daymark">12 月 2 日 · 周二</div>
+
+        <div class="greeting">
+          <div class="float-cards">
+            <div class="tcard"><img src="../../agent/cards/major-17.jpeg" alt="星星"></div>
+            <div class="tcard"><img src="../../agent/cards/major-03.jpeg" alt="皇后"></div>
+          </div>
+          <div class="who-line"><i></i><span>Olivia</span></div>
+          <h2>晚上好。牌在抽屉里，<br>不用急着抽<em>——先说说今天。</em></h2>
+          <p class="sub">说得慢一点也没关系，我在。</p>
+        </div>
+
+        <div class="turn me">
+          <div class="body">
+            <div class="hdr"><span class="nm">你</span><span class="tm">21:48</span></div>
+            <p>组里给了个机会，让我接一个新项目。说不上好还是不好，就是拿不定主意。接了怕撑不住，不接又怕错过。</p>
+          </div>
+        </div>
+
+        <div class="turn">
+          <div class="body">
+            <div class="hdr"><span class="av">O</span><span class="nm">Olivia</span><span class="tm">21:49</span></div>
+            <p>听起来不是「哪个更好」的问题，是<em>两边各有一样你舍不得的东西</em>：一边是机会，一边是自己的余力。</p>
+            <p>这种时候三张看得太轻，凯尔特十字又太重。我建议<em>二选一</em>——六个位置，把 A、B 各走一遍，最后一张问的是「比 A/B 更值得放进视野的那个东西」。</p>
+
+            <div class="suggest">
+              <div class="suggest-h"><svg><use href="#i-spark"></use></svg>适合这副处境的牌阵</div>
+              <div class="spread-row">
+                <a class="spread-pick is-on" href="draw.html">
+                  <span class="nm">二选一</span><span class="ct">6 张</span><span class="go">用它</span>
+                </a>
+                <a class="spread-pick" href="spreads.html">
+                  <span class="nm">三张</span><span class="ct">3 张</span><span class="go">看说明</span>
+                </a>
+                <a class="spread-pick" href="spreads.html">
+                  <span class="nm">身心四层</span><span class="ct">5 张</span><span class="go">看说明</span>
+                </a>
+              </div>
+              <div class="fn">抽牌在本地完成，<b>不调用模型</b>，零 API</div>
+            </div>
+
+            <div class="turn-tools">
+              <a class="tool go" href="draw.html">去抽牌</a>
+              <a class="tool" href="spreads.html">换一个牌阵</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="turn me">
+          <div class="body">
+            <div class="hdr"><span class="nm">你</span><span class="tm">21:52</span></div>
+            <p>好，那就二选一吧。</p>
+          </div>
+        </div>
+
+        <div class="turn">
+          <div class="body">
+            <div class="hdr"><span class="av">O</span><span class="nm">Olivia</span><span class="tm">21:52</span></div>
+            <p>好。牌桌上已经铺开了——<em>78 张，背面朝上</em>，顺序每次都是重新洗过的。你亲手挑六张，或者点一下交给我随机。</p>
+            <p>挑完，先别急着说问题。<em>牌先摆出来，问题后说。</em></p>
+            <div class="turn-tools">
+              <a class="tool go" href="draw.html">去牌桌挑牌</a>
+              <span class="tool">78 张里的前 23 张</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="composer-box">
+          <textarea placeholder="说你想说的……（Enter 发送，Shift + Enter 换行）" aria-label="输入消息"></textarea>
+          <div class="composer-bar">
+            <a class="icon-btn" href="spreads.html" aria-label="换牌阵"><svg><use href="#i-layers"></use></svg></a>
+            <span class="tip">牌桌已就绪 · 二选一 · 六张</span>
+            <a class="send" href="draw.html" aria-label="发送"><svg><use href="#i-arrow-up"></use></svg></a>
+          </div>
+        </div>
+        <div class="composer-note">
+          <span>她不会替你决定，也不会预测具体的事。</span>
+          <a href="settings.html#safety">安全边界与求助资源</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="aside">
+    <div class="aside-h">
+      <h2>这次牌阵</h2>
+      <a class="link" href="draw.html">去抽牌<svg><use href="#i-chev"></use></svg></a>
+    </div>
+
+    <div class="spread-title">
+      <span class="t">二选一</span>
+      <span class="n">0 / 6</span>
+    </div>
+
+    <div class="steps">
+      <div class="step is-next"><span class="num">1</span><span class="txt">当前处境</span><span class="sub">你站的地方</span></div>
+      <div class="step"><span class="num">2</span><span class="txt">选项 A 的过程</span><span class="sub">会经历什么</span></div>
+      <div class="step"><span class="num">3</span><span class="txt">选项 A 的结果</span><span class="sub">落到哪里</span></div>
+      <div class="step"><span class="num">4</span><span class="txt">选项 B 的过程</span><span class="sub">会经历什么</span></div>
+      <div class="step"><span class="num">5</span><span class="txt">选项 B 的结果</span><span class="sub">落到哪里</span></div>
+      <div class="step"><span class="num">6</span><span class="txt">真正该考虑的</span><span class="sub">比 A / B 更大</span></div>
+    </div>
+
+    <div class="seed"><b>SEED</b>未生成 · 抽牌后写入</div>
+
+    <div class="aside-sec">
+      <div class="aside-h"><h2>今日一牌</h2><span class="link">22:00 送达</span></div>
+      <div class="today-card">
+        <div class="today-line">
+          <span class="tm">12 / 02</span>
+          <span class="tl">睡前</span>
+        </div>
+        <div class="today-body">
+          <div class="tcard is-rev"><img src="../../agent/cards/major-17.jpeg" alt="星星 逆位"></div>
+          <div class="today-meta">
+            <div class="nm">星星 · 逆位</div>
+            <div class="kw">希望 / 疗愈 · 十七号</div>
+          </div>
+        </div>
+        <p class="today-text">不是看不见未来，是今天太累了，暂时提不起劲。把期待降到「今天比昨天好一点」就够了。</p>
+      </div>
+    </div>
+
+    <div class="aside-sec mem">
+      <div class="aside-h"><h2>她记得的</h2><a class="link" href="archive.html">全部</a></div>
+      <div class="mem-item"><span class="tick">01</span><span class="tx">你不喜欢被直接给结论，更想自己把选项看清楚。<span class="src">11 月 18 日 · 你亲口说的</span></span></div>
+      <div class="mem-item"><span class="tick">02</span><span class="tx">最近三个月在准备转岗，压力主要来自「怕辜负」。<span class="src">11 月 29 日 · 抽牌时提到</span></span></div>
+      <div class="mem-item"><span class="tick">03</span><span class="tx">希望抽完牌后问一句「现在的心情」。<span class="src">10 月 12 日 · 设置</span></span></div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="sky.js"></script>
+</body>
+</html>

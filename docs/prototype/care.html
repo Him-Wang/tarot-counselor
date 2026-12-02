@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>关怀 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.care{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 318px}
+
+.care-main{min-width:0;overflow-y:auto;position:relative;z-index:2;padding:24px 30px 46px}
+.care-inner{max-width:720px;margin:0 auto}
+
+/* 页头 */
+.ch{margin-bottom:20px}
+.ch .k{font-size:var(--fs-12);letter-spacing:.26em;color:rgba(201,168,106,.86);margin-bottom:9px}
+.ch h1{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--fs-26);letter-spacing:.04em;line-height:1.34;color:#F2EDE2}
+.ch p{margin:9px 0 0;font-size:var(--fs-13);line-height:1.78;color:rgba(145,139,159,.88);max-width:58ch}
+
+/* 概览条 */
+.overview{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  margin:18px 0 24px;border:1px solid var(--line-soft);border-radius:var(--r-xs);overflow:hidden;
+  background:var(--line-soft);
+}
+.ov{padding:11px 13px;background:rgba(255,255,255,.016)}
+.ov .n{font-family:var(--mono);font-size:var(--fs-20);color:var(--gold-bright);line-height:1.1;letter-spacing:.02em}
+.ov .l{font-size:var(--fs-11);color:rgba(145,139,159,.68);margin-top:5px;letter-spacing:.08em;white-space:nowrap}
+
+/* 条目 */
+.care-list{display:flex;flex-direction:column;gap:9px}
+.citem{
+  position:relative;display:flex;gap:14px;padding:14px 15px;
+  border:1px solid rgba(232,226,214,.09);border-radius:var(--r-xs);
+  background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(255,255,255,.006));
+  transition:border-color .18s,background .18s;
+}
+.citem:hover{border-color:rgba(201,168,106,.34);background:linear-gradient(180deg,rgba(201,168,106,.055),rgba(255,255,255,.01))}
+.citem .ic{
+  width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(201,168,106,.26);color:rgba(201,168,106,.9);
+  background:radial-gradient(circle at 50% 30%,rgba(201,168,106,.16),transparent 72%);
+}
+.citem .ic svg{width:14px;height:14px}
+.citem .body{min-width:0;flex:1}
+.citem .row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.citem .kd{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.14em;color:rgba(201,168,106,.7);flex:none;padding:1px 5px;border:1px solid rgba(201,168,106,.24);border-radius:2px}
+.citem .ti{font-size:var(--fs-14);color:var(--text);letter-spacing:.03em;line-height:1.5}
+.citem .st{margin-left:auto;font-size:var(--fs-11);color:rgba(145,139,159,.62);white-space:nowrap;flex:none}
+.citem .st.warm{color:rgba(216,160,94,.95)}
+.citem .ds{margin:5px 0 0;font-size:var(--fs-12);line-height:1.72;color:rgba(145,139,159,.84)}
+.citem .ft{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.citem .ft .btn{min-height:26px;padding:0 9px;font-size:var(--fs-11)}
+
+/* 进度 */
+.prog{display:flex;align-items:center;gap:9px;margin-top:9px}
+.pbar{flex:1;height:2px;background:rgba(232,226,214,.09);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,rgba(201,168,106,.5),var(--gold));box-shadow:0 0 8px rgba(201,168,106,.4)}
+.pnum{font-family:var(--mono);font-size:var(--fs-11);color:rgba(201,168,106,.8);flex:none}
+.psteps{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.pstep{display:flex;align-items:center;gap:5px;font-size:var(--fs-11);color:rgba(145,139,159,.6)}
+.pstep i{width:4px;height:4px;border-radius:50%;background:rgba(145,139,159,.35)}
+.pstep.done{color:rgba(214,209,200,.8)}
+.pstep.done i{background:var(--gold);box-shadow:0 0 6px rgba(201,168,106,.7)}
+
+/* 分区标题 */
+.sect{margin:26px 0 11px;display:flex;align-items:center;gap:10px}
+.sect h2{font-family:var(--serif);font-weight:400;font-size:var(--fs-16);letter-spacing:.1em;color:var(--text);white-space:nowrap}
+.sect i{flex:1;height:1px;background:linear-gradient(90deg,rgba(232,226,214,.12),transparent)}
+.sect span{font-family:var(--mono);font-size:var(--fs-11);color:rgba(145,139,159,.5)}
+
+/* 她记得的 */
+.facts{display:flex;flex-direction:column;gap:1px;border:1px solid var(--line-soft);border-radius:var(--r-xs);overflow:hidden;background:var(--line-soft)}
+.fact{display:flex;gap:10px;padding:11px 13px;background:rgba(255,255,255,.014)}
+.fact .fk{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(145,139,159,.55);flex:none;width:56px;padding-top:2px}
+.fact .fv{font-size:var(--fs-13);line-height:1.7;color:var(--text-2);min-width:0}
+
+/* 右栏 */
+.care-side{
+  position:relative;z-index:2;min-height:0;overflow-y:auto;padding:24px 20px 30px;
+  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
+}
+.cs-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cs-h h2{font-size:var(--fs-12);letter-spacing:.22em;color:var(--gold);font-weight:400;white-space:nowrap}
+.cs-h .n{font-family:var(--mono);font-size:var(--fs-11);color:var(--gold-dim)}
+.setting{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.setting:last-child{border-bottom:0}
+.setting .sn{font-size:var(--fs-13);color:var(--text-2);min-width:0}
+.setting .sn span{display:block;font-size:var(--fs-11);color:rgba(145,139,159,.6);margin-top:2px}
+.setting .sw{
+  margin-left:auto;flex:none;width:30px;height:17px;border-radius:9px;position:relative;
+  background:rgba(232,226,214,.1);border:1px solid rgba(232,226,214,.12);transition:background .18s;
+}
+.setting .sw::after{
+  content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;
+  background:rgba(214,209,200,.6);transition:transform .18s var(--ease-out),background .18s;
+}
+.setting .sw.on{background:rgba(201,168,106,.36);border-color:rgba(201,168,106,.5)}
+.setting .sw.on::after{transform:translateX(13px);background:var(--gold-bright)}
+
+.bound-card{
+  margin-top:18px;padding:13px 14px;border:1px solid rgba(201,168,106,.18);border-radius:var(--r-xs);
+  background:linear-gradient(155deg,rgba(201,168,106,.055),rgba(255,255,255,.01));
+}
+.bound-card .bk{font-size:var(--fs-11);letter-spacing:.2em;color:rgba(201,168,106,.8);margin-bottom:7px}
+.bound-card p{margin:0;font-size:var(--fs-12);line-height:1.78;color:rgba(214,209,200,.78)}
+.bound-card p + p{margin-top:7px}
+
+.side-note{margin-top:14px;font-size:var(--fs-11);line-height:1.7;color:rgba(145,139,159,.55)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2A1.2 1.2 0 015.2 4H10a2 2 0 012 2v14a2 2 0 00-2-2H4V5.2z"/><path d="M20 5.2A1.2 1.2 0 0018.8 4H14a2 2 0 00-2 2v14a2 2 0 012-2h6V5.2z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item is-active" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">下次提醒</span><span class="v">今天 22:00</span></div>
+      <div class="foot-note"><span class="k">只在本地</span><span class="v ok"><span class="dot"></span>不上传</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>关怀</h1>
+      <span class="sep"></span>
+      <span class="meta">她会记得，但不催你</span>
+      <div class="topbar-right">
+        <a class="btn btn-quiet" href="settings.html"><svg><use href="#i-sliders"></use></svg>提醒设置</a>
+        <a class="btn" href="home.html">回到对话</a>
+      </div>
+    </header>
+
+    <div class="care">
+      <div class="care-main">
+        <div class="care-inner">
+
+          <div class="ch">
+            <div class="k">CARE · 关怀</div>
+            <h1>她记得你说过的事，<br>但不会催你</h1>
+            <p>这里的每一条都是你自己放上来的：一个想在固定时间看见的问题、一件过几天想被问一句的事、一个想走完的目标。她只在你答应的时候开口。</p>
+          </div>
+
+          <div class="overview">
+            <div class="ov"><div class="n">2</div><div class="l">在盯的事</div></div>
+            <div class="ov"><div class="n">12</div><div class="l">连续每日一牌</div></div>
+            <div class="ov"><div class="n">3 / 5</div><div class="l">目标进度</div></div>
+            <div class="ov"><div class="n">0</div><div class="l">被打断的次数</div></div>
+          </div>
+
+          <div class="care-list">
+
+            <div class="citem">
+              <div class="ic"><svg><use href="#i-clock"></use></svg></div>
+              <div class="body">
+                <div class="row1"><span class="kd">定时</span><span class="ti">每日一牌 · 睡前 22:00</span><span class="st">今天 22:00</span></div>
+                <p class="ds">每天一张，不解读，只把牌放那儿。你要是想说两句就说，不说也不算断。</p>
+                <div class="ft"><a class="btn" href="#">改时间</a><a class="btn btn-quiet" href="#">今天先不看</a></div>
+              </div>
+            </div>
+
+            <div class="citem">
+              <div class="ic"><svg><use href="#i-eye"></use></svg></div>
+              <div class="body">
+                <div class="row1"><span class="kd">盯事</span><span class="ti">新项目这个决定，后来怎么样了</span><span class="st warm">三天后问你</span></div>
+                <p class="ds">从 11/29 的「二选一」那一次记下的。三天后她只会问一句「那件事后来怎么样了」，不会追着要答案。</p>
+                <div class="ft"><a class="btn" href="reading.html">看那次抽牌</a><a class="btn btn-quiet" href="#">改成一周后</a><a class="btn btn-quiet" href="#">不用问了</a></div>
+              </div>
+            </div>
+
+            <div class="citem">
+              <div class="ic"><svg><use href="#i-flag"></use></svg></div>
+              <div class="body">
+                <div class="row1"><span class="kd">目标</span><span class="ti">把转岗材料整理完</span><span class="st">3 / 5 步</span></div>
+                <p class="ds">你自己拆的五步。她不会提醒你「该做了」，只会在你回来的时候，把上一次停在哪一步告诉你。</p>
+                <div class="prog"><div class="pbar"><i style="width:60%"></i></div><span class="pnum">60%</span></div>
+                <div class="psteps">
+                  <span class="pstep done"><i></i>整理项目清单</span>
+                  <span class="pstep done"><i></i>写一版自我介绍</span>
+                  <span class="pstep done"><i></i>找两个人聊</span>
+                  <span class="pstep"><i></i>补齐数据</span>
+                  <span class="pstep"><i></i>投出去</span>
+                </div>
+                <div class="ft"><a class="btn" href="#">标一步完成</a><a class="btn btn-quiet" href="#">改目标</a></div>
+              </div>
+            </div>
+
+            <div class="citem">
+              <div class="ic"><svg><use href="#i-book"></use></svg></div>
+              <div class="body">
+                <div class="row1"><span class="kd">档案</span><span class="ti">她记得的关于你的事</span><span class="st">7 条 · 可删</span></div>
+                <p class="ds">这些不是她猜的，是你自己说过的。每一条都能单独删掉，删掉之后她在对话里也不会再提。</p>
+                <div class="ft"><a class="btn" href="#facts">逐条查看</a><a class="btn btn-quiet" href="settings.html">全部清空</a></div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="sect" id="facts"><h2>她记得的</h2><i></i><span>最近 30 天</span></div>
+          <div class="facts">
+            <div class="fact"><span class="fk">处境</span><span class="fv">最近三个月在准备转岗，压力主要来自「怕辜负别人的期待」。</span></div>
+            <div class="fact"><span class="fk">习惯</span><span class="fv">晚上十点以后才空下来，喜欢先聊两句再看牌。</span></div>
+            <div class="fact"><span class="fk">偏好</span><span class="fv">不喜欢被追问「你到底想要什么」，更喜欢被问具体的事。</span></div>
+            <div class="fact"><span class="fk">在犹豫</span><span class="fv">接不接组里那个新项目（11/29 抽过二选一）。</span></div>
+            <div class="fact"><span class="fk">在推进</span><span class="fv">转岗材料，五步走到第三步。</span></div>
+            <div class="fact"><span class="fk">在意的人</span><span class="fv">妈妈最近身体不太好，提过两次。</span></div>
+            <div class="fact"><span class="fk">不要提</span><span class="fv">上一份工作的离职原因。</span></div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="care-side">
+        <div class="cs-h"><h2>她什么时候可以开口</h2><span class="n">2 开</span></div>
+
+        <div class="setting">
+          <span class="sn">每日一牌提醒<span>睡前 22:00，一天一次</span></span>
+          <span class="sw on"></span>
+        </div>
+        <div class="setting">
+          <span class="sn">盯的事到点问一句<span>只问一次，不追问</span></span>
+          <span class="sw on"></span>
+        </div>
+        <div class="setting">
+          <span class="sn">目标进度提示<span>只在你回来说话时提</span></span>
+          <span class="sw"></span>
+        </div>
+        <div class="setting">
+          <span class="sn">早晚问候<span>不要，对话从你说开始</span></span>
+          <span class="sw"></span>
+        </div>
+
+        <div class="bound-card">
+          <div class="bk">边界</div>
+          <p>她不会主动打电话、发消息到别的地方，也不会把这里的任何一条内容发出去。</p>
+          <p>所有提醒只在这台机器的这个页面里发生。关掉页面，她就不说话了。</p>
+        </div>
+
+        <p class="side-note">你可以随时把某一条「盯的事」删掉，或者让它沉默。删掉就是真的删掉，不留底。</p>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<script src="sky.js"></script>
+</body>
+</html>

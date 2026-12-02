@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>抽牌 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-13);color:rgba(145,139,159,.8);min-height:26px}
+.crumb a{color:rgba(145,139,159,.8);padding:4px 2px}
+.crumb a:hover{color:var(--gold)}
+.crumb svg{width:11px;height:11px;opacity:.4}
+.crumb .now{color:var(--text);letter-spacing:.06em}
+.counter{
+  display:flex;align-items:baseline;gap:4px;padding:0 10px;height:26px;border-radius:2px;
+  border:1px solid rgba(201,168,106,.28);background:rgba(201,168,106,.05);
+  font-size:var(--fs-12);color:var(--gold-dim);letter-spacing:.06em;
+}
+.counter b{font-family:var(--mono);font-size:var(--fs-15);font-weight:400;color:var(--gold-bright);line-height:1;font-variant-numeric:tabular-nums}
+
+/* 换牌阵 */
+.spick{position:relative;display:inline-flex;align-items:center;gap:6px}
+.spick select{
+  appearance:none;-webkit-appearance:none;
+  height:30px;padding:0 26px 0 11px;border-radius:2px;cursor:pointer;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.02);
+  font-family:var(--sans);font-size:var(--fs-13);color:var(--text-2);letter-spacing:.04em;
+}
+.spick select:hover{border-color:rgba(201,168,106,.42);color:var(--gold-bright)}
+.spick select:focus-visible{outline:1px solid var(--gold);outline-offset:1px}
+.spick option{background:#14111e;color:#D6D1C8}
+.spick .caret{position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.5}
+.spick .caret svg{width:10px;height:10px}
+
+/* 抽牌台 */
+.draw{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 286px}
+.stage{position:relative;min-height:0;display:flex;flex-direction:column;padding:0 0 0 26px}
+.stage-glow{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(42% 34% at 46% 30%, rgba(201,168,106,.075), transparent 68%),
+    radial-gradient(64% 30% at 46% 100%, rgba(201,168,106,.05), transparent 64%);
+}
+
+/* 页头 */
+.spread-head{flex:none;position:relative;z-index:2;padding:18px 26px 0 0}
+.spread-head .lkicker{font-size:var(--fs-12);letter-spacing:.24em;color:rgba(201,168,106,.86);margin-bottom:7px}
+.spread-head h2{
+  margin:0;font-family:var(--serif);font-weight:400;
+  font-size:var(--fs-21);letter-spacing:.05em;line-height:1.34;color:#F2EDE2;
+}
+.spread-head .desc{margin:7px 0 0;font-size:var(--fs-13);line-height:1.7;color:rgba(145,139,159,.9);max-width:58ch}
+
+/* 牌阵画布 */
+.board-wrap{position:relative;z-index:1;flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px 34px 10px 0}
+.board{position:relative;flex:none;margin:0}
+.slot2{position:absolute}
+.slot2 .frame{
+  position:relative;width:100%;height:100%;border-radius:3px;
+  border:1px dashed rgba(232,226,214,.16);background:rgba(255,255,255,.014);
+  display:grid;place-items:center;
+  transition:border-color .24s var(--ease-out),background .24s var(--ease-out),box-shadow .24s var(--ease-out);
+}
+.slot2 .frame .idx{font-family:var(--mono);font-size:var(--fs-12);letter-spacing:.1em;color:rgba(232,226,214,.26)}
+.slot2 .frame.filled{border-color:transparent;border-style:solid;background:none}
+.slot2 .frame .tcard{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
+.slot2 .frame .num{
+  position:absolute;left:0;top:0;z-index:4;min-width:18px;height:18px;padding:0 4px;
+  display:grid;place-items:center;border-bottom-right-radius:3px;
+  background:rgba(8,7,13,.84);color:var(--gold);
+  font-family:var(--mono);font-size:var(--fs-12);line-height:1;
+}
+.slot2.next .frame{
+  border-style:solid;border-color:rgba(201,168,106,.6);
+  background:rgba(201,168,106,.055);
+  box-shadow:0 0 0 4px rgba(201,168,106,.05),0 0 32px -12px rgba(201,168,106,.55);
+}
+.slot2.next .frame .idx{color:var(--gold)}
+.slot2:hover{position:absolute;z-index:40}
+.slot2.rot .frame{transform:rotate(90deg)}
+.slot2.rot{z-index:6}
+
+.revtag{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:3;
+  padding:1px 4px;border-radius:2px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;line-height:1.4;
+  color:var(--danger);background:rgba(8,7,13,.88);border:1px solid rgba(201,120,106,.42);
+  white-space:nowrap;
+}
+.rot .revtag{transform:translateX(-50%) rotate(-90deg)}
+
+.pos-tip{
+  position:absolute;left:50%;bottom:calc(100% + 9px);z-index:60;width:200px;
+  transform:translateX(-50%) translateY(4px);
+  padding:9px 11px;border-radius:var(--r-sm);
+  background:rgba(18,16,26,.98);border:1px solid var(--line-2);box-shadow:var(--shadow-2);
+  font-size:var(--fs-12);line-height:1.65;color:rgba(214,209,200,.9);text-align:left;
+  opacity:0;pointer-events:none;
+  transition:opacity .16s var(--ease-out),transform .16s var(--ease-out);
+}
+.pos-tip b{display:block;margin-bottom:2px;font-weight:400;color:var(--gold);letter-spacing:.03em}
+.slot2:hover .pos-tip{opacity:1;transform:translateX(-50%) translateY(0)}
+.slot2.tip-down .pos-tip{bottom:auto;top:calc(100% + 9px)}
+
+/* 牌叠 */
+.deck-wrap{position:relative;z-index:2;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 26px 0 0}
+.deck-arc{width:min(460px,100%);--arc-h:164px;--arc-cy:70px;--arc-cw:47px}
+.deck-caption{
+  display:flex;align-items:center;gap:6px;margin-bottom:2px;
+  font-size:var(--fs-12);color:rgba(145,139,159,.86);letter-spacing:.03em;white-space:nowrap;
+}
+.deck-caption svg{width:12px;height:12px;opacity:.7}
+.deck-caption.done{color:rgba(201,168,106,.9)}
+
+/* 底栏 */
+.actions{
+  position:relative;z-index:5;flex:none;display:flex;align-items:center;gap:9px;
+  margin:10px 26px 0 0;padding:12px 0 14px;border-top:1px solid var(--line-soft);
+}
+.actions .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.actions .note{font-size:var(--fs-13);color:rgba(145,139,159,.82)}
+.actions .note b{font-family:var(--mono);font-weight:400;color:var(--gold-bright)}
+.actions .note.warn{color:rgba(201,168,106,.92)}
+
+/* 右侧：牌位表 */
+.pos-panel{
+  position:relative;z-index:2;min-height:0;display:flex;flex-direction:column;
+  padding:18px 22px 14px 20px;
+  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
+}
+.pp-h{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
+.pp-h .k{font-size:var(--fs-12);letter-spacing:.2em;color:rgba(201,168,106,.86);white-space:nowrap}
+.pp-h .n{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.7)}
+.pp-list{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 6px 0;margin-right:-6px}
+.prow{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid rgba(232,226,214,.05)}
+.prow:last-child{border-bottom:0}
+.prow .pn{
+  width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:var(--fs-12);color:rgba(201,168,106,.8);
+  border:1px solid rgba(201,168,106,.22);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.prow .pt{min-width:0}
+.prow .pt b{display:block;font-weight:400;font-size:var(--fs-13);color:rgba(214,209,200,.92);letter-spacing:.03em;line-height:1.4}
+.prow .pt span{display:block;font-size:var(--fs-12);line-height:1.6;color:rgba(145,139,159,.68);margin-top:2px}
+.prow.is-next .pn{color:var(--gold-bright);border-color:rgba(201,168,106,.62);background:rgba(201,168,106,.1)}
+.prow.is-next .pt b{color:var(--gold-bright)}
+.prow.is-done .pn{color:rgba(145,139,159,.5);border-color:rgba(232,226,214,.12)}
+.prow.is-done .pt b{color:rgba(214,209,200,.55)}
+.prow.is-done .pt span{color:rgba(145,139,159,.4)}
+.prow.is-done .pn::after{content:"";width:5px;height:5px;border-radius:50%;background:rgba(201,168,106,.5);position:absolute}
+.prow.is-done .pn span{display:none}
+.pp-foot{flex:none;padding-top:11px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:7px}
+.pp-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:var(--fs-12);color:rgba(145,139,159,.72)}
+.pp-line b{font-family:var(--mono);font-weight:400;color:rgba(214,209,200,.86);letter-spacing:.04em}
+.pp-note{font-size:var(--fs-12);line-height:1.65;color:rgba(145,139,159,.58)}
+
+@media (max-width:1180px){.draw{grid-template-columns:minmax(0,1fr) 250px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V5.5a1.5 1.5 0 013 0V11M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6.5a1.5 1.5 0 013 0V15a5 5 0 01-5 5h-1a5 5 0 01-5-5v-3a1.5 1.5 0 013 0"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10a5 5 0 010 10H8"/><path d="M8 5L4 9l4 4"/></symbol>
+</defs></svg>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item is-active" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">这次抽牌</span><span class="v ok"><span class="dot"></span>零 API</span></div>
+      <div class="foot-note"><span class="k">随机源</span><span class="v">os.urandom</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">
+        <a href="home.html">对话</a><svg><use href="#i-chev"></use></svg>
+        <span class="now">抽牌</span>
+      </div>
+      <span class="sep"></span>
+      <div class="counter"><b id="cnt">0</b><span id="cntAll">/ 6</span></div>
+      <div class="topbar-right">
+        <label class="spick">
+          <select id="spreadSel" aria-label="换一个牌阵"></select>
+          <span class="caret"><svg><use href="#i-caret"></use></svg></span>
+        </label>
+        <a class="btn btn-quiet" href="spreads.html">牌阵库</a>
+      </div>
+    </header>
+
+    <div class="draw">
+      <section class="stage">
+        <div class="stage-glow"></div>
+
+        <div class="spread-head">
+          <div class="lkicker" id="kicker">二选一 · 六个位置</div>
+          <h2>先把牌摆出来，问题后说</h2>
+          <p class="desc" id="desc"></p>
+        </div>
+
+        <div class="board-wrap" id="boardWrap">
+          <div class="board" id="board"></div>
+        </div>
+
+        <div class="deck-wrap">
+          <div class="deck-caption" id="deckCap"><svg><use href="#i-hand"></use></svg>从这一叠里挑 · 不放回 · 逆位随机</div>
+          <div class="deck-arc" id="arc"></div>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-gold" href="#" id="randomBtn"><svg><use href="#i-dice"></use></svg>一键真随机</a>
+          <a class="btn btn-quiet" href="#" id="undoBtn"><svg><use href="#i-undo"></use></svg>撤回上一张</a>
+          <div class="right">
+            <span class="note" id="leftNote">还剩 <b id="left">6</b> 个位置</span>
+            <a class="btn btn-primary" href="reading.html" id="goBtn">摆好了，去问问题<svg><use href="#i-chev"></use></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <aside class="pos-panel">
+        <div class="pp-h"><span class="k">牌位表</span><span class="n" id="ppCount">6 个位置</span></div>
+        <div class="pp-list" id="ppList"></div>
+        <div class="pp-foot">
+          <div class="pp-line"><span>牌阵</span><b id="pfName">二选一</b></div>
+          <div class="pp-line"><span>布局</span><b id="pfGrid">5 × 4</b></div>
+          <div class="pp-note">坐标来自 <span class="mono">spreads.py</span> 的 LAYOUTS。牌摆在哪个格子上，是按牌阵本身的几何来的。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<script src="spreads-data.js"></script>
+<script>
+(function(){
+  var DATA = window.SPREADS || [];
+  var qs = new URLSearchParams(location.search);
+  var want = qs.get('s');
+  var S = null;
+  for (var i = 0; i < DATA.length; i++) if (DATA[i].n === want) S = DATA[i];
+  /* 从对话/牌阵库过来时带 ?s=；没有就默认二选一 */
+  if (!S) for (var k = 0; k < DATA.length; k++) if (DATA[k].n === '二选一') S = DATA[k];
+  if (!S) S = DATA[0];
+
+  var L = S.l, N = S.p.length;
+  var board = document.getElementById('board');
+  var wrap  = document.getElementById('boardWrap');
+  var RATIO = 711 / 420;
+
+  /* ---- 顶栏与页头 ---- */
+  document.title = S.n + ' · 抽牌 · Olivia';
+  document.getElementById('kicker').textContent = S.c + ' · ' + N + ' 个位置';
+  document.getElementById('desc').textContent = S.d;
+  document.getElementById('cntAll').textContent = '/ ' + N;
+  document.getElementById('ppCount').textContent = N + ' 个位置';
+  document.getElementById('pfName').textContent = S.n;
+  document.getElementById('pfGrid').textContent = L.cols + ' × ' + L.rows;
+
+  var sel = document.getElementById('spreadSel');
+  var groups = {};
+  DATA.forEach(function(d){ (groups[d.c] = groups[d.c] || []).push(d); });
+  Object.keys(groups).forEach(function(cat){
+    var og = document.createElement('optgroup');
+    og.label = cat;
+    groups[cat].forEach(function(d){
+      var o = document.createElement('option');
+      o.value = d.n; o.textContent = d.n + '（' + d.p.length + ' 张）';
+      if (d.n === S.n) o.selected = true;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  sel.addEventListener('change', function(){
+    location.href = 'draw.html?s=' + encodeURIComponent(sel.value);
+  });
+
+  /* ---- 牌位表（右栏） ---- */
+  var ppList = document.getElementById('ppList');
+  S.p.forEach(function(p, i){
+    var row = document.createElement('div');
+    row.className = 'prow';
+    row.dataset.i = i;
+    row.innerHTML = '<span class="pn"><span>' + (i+1) + '</span></span>' +
+      '<span class="pt"><b>' + p[0] + '</b><span>' + p[1] + '</span></span>';
+    ppList.appendChild(row);
+  });
+
+  /* ---- 建牌位 ---- */
+  var slots = [];
+  var gx = L.gap ? L.gap[1] : 14, gy = L.gap ? L.gap[0] : 14;
+
+  S.p.forEach(function(p, i){
+    var cell = L.cells[i] || [i+1, 1];
+    var el = document.createElement('div');
+    el.className = 'slot2' + (cell[2] === 90 ? ' rot' : '');
+    el.style.gridColumn = cell[0];
+    el.style.gridRow = cell[1];
+    el.innerHTML =
+      '<div class="frame"><span class="idx">' + String(i+1).padStart(2,'0') + '</span></div>' +
+      '<div class="pos-tip"><b>' + String(i+1).padStart(2,'0') + ' · ' + p[0] + '</b>' + p[1] + '</div>';
+    if (cell[1] === 1) el.classList.add('tip-down');
+    board.appendChild(el);
+    slots.push({el: el, col: cell[0], row: cell[1], rot: cell[2] === 90, filled: false});
+  });
+
+  /* ---- 只渲染一次牌背 ---- */
+  var ARC_N = 17, ARC_SPAN = 70, ARC_R = 260;
+  var arc = document.getElementById('arc');
+  for (var a = 0; a < ARC_N; a++){
+    var deg = -ARC_SPAN/2 + ARC_SPAN*a/(ARC_N-1);
+    var rad = deg*Math.PI/180;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dc';
+    b.setAttribute('aria-label', '第 ' + (a+1) + ' 张牌背');
+    b.style.setProperty('--rot', deg + 'deg');
+    b.style.setProperty('--tx', (Math.sin(rad)*ARC_R).toFixed(2) + 'px');
+    b.style.setProperty('--ty', ((1-Math.cos(rad))*ARC_R*0.30).toFixed(2) + 'px');
+    b.style.zIndex = String(40 - Math.abs(a-(ARC_N-1)/2));
+    b.innerHTML = '<span class="card-back" style="position:absolute;inset:0;border-radius:5px"></span><span class="glyph">\u2726</span>';
+    b.addEventListener('click', function(){ draw(this); });
+    arc.appendChild(b);
+  }
+
+  /* ---- 尺寸与坐标：按牌阵真实 cols/rows 算格子 ---- */
+  var CW = 0, CH = 0;
+  function measure(){
+    var availW = wrap.clientWidth - 44;
+    var availH = wrap.clientHeight - 40;
+    var cwW = (availW - (L.cols - 1)*gx) / L.cols;
+    var cwH = ((availH - (L.rows - 1)*gy) / L.rows) / RATIO;
+    var cw = Math.min(cwW, cwH, 116);
+    /* 牌再小也得看得清是哪一张；放不下就让画布自己滚，不缩成邮票 */
+    cw = Math.max(cw, 52);
+    CW = Math.round(cw * 100) / 100;
+    CH = Math.round(CW * RATIO * 100) / 100;
+
+    board.style.width  = Math.round(CW*L.cols + gx*(L.cols-1)) + 'px';
+    board.style.height = Math.round(CH*L.rows + gy*(L.rows-1)) + 'px';
+
+    slots.forEach(function(s){
+      s.el.style.width  = CW + 'px';
+      s.el.style.height = CH + 'px';
+      s.el.style.left = Math.round((s.col-1)*(CW+gx)) + 'px';
+      s.el.style.top  = Math.round((s.row-1)*(CH+gy)) + 'px';
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(wrap);
+  window.addEventListener('resize', measure);
+  /* 字体与牌背图片落地后高度会变，首次量一次，再补两次 */
+  measure();
+  requestAnimationFrame(measure);
+  setTimeout(measure, 140);
+  window.addEventListener('load', measure);
+
+  /* ---- 抽牌 ---- */
+  var POOL = [
+    {src:'../../agent/cards/major-03.jpeg', name:'皇后',     rev:false},
+    {src:'../../agent/cards/minor-wands-nine.jpeg', name:'权杖九',   rev:false},
+    {src:'../../agent/cards/major-17.jpeg',    name:'星星',     rev:true},
+    {src:'../../agent/cards/minor-cups-seven.jpeg',  name:'圣杯七',   rev:true},
+    {src:'../../agent/cards/major-03.jpeg', name:'皇后',     rev:true},
+    {src:'../../agent/cards/minor-wands-nine.jpeg', name:'权杖九',   rev:true},
+    {src:'../../agent/cards/major-17.jpeg',    name:'星星',     rev:false},
+    {src:'../../agent/cards/minor-cups-seven.jpeg',  name:'圣杯七',   rev:false}
+  ];
+  var pickIdx = 0;
+
+  function nextSlot(){
+    for (var k = 0; k < slots.length; k++) if (!slots[k].filled) return slots[k];
+    return null;
+  }
+  function update(){
+    var done = slots.filter(function(s){ return s.filled; }).length;
+    document.getElementById('cnt').textContent = done;
+    var note = document.getElementById('leftNote');
+    var n = nextSlot();
+    slots.forEach(function(s){ s.el.classList.remove('next'); });
+    if (n) n.el.classList.add('next');
+
+    [].slice.call(ppList.children).forEach(function(row, i){
+      row.classList.toggle('is-done', slots[i].filled);
+      row.classList.toggle('is-next', !!n && slots.indexOf(n) === i);
+    });
+
+    var cap = document.getElementById('deckCap');
+    var go = document.getElementById('goBtn');
+    if (!n){
+      cap.className = 'deck-caption done';
+      cap.innerHTML = '<svg><use href="#i-spark"></use></svg>六个位置都摆好了';
+      note.className = 'note warn';
+      note.textContent = '牌已经摆满，可以开始问了';
+      go.classList.add('is-ready');
+    } else {
+      cap.className = 'deck-caption';
+      cap.innerHTML = '<svg><use href="#i-hand"></use></svg>从 ' + (ARC_N - done) + ' 张里挑一张 · 不放回 · 逆位随机';
+      note.className = 'note';
+      note.innerHTML = '还剩 <b>' + (N - done) + '</b> 个位置';
+    }
+  }
+  function fill(s){
+    var c = POOL[pickIdx++ % POOL.length];
+    var f = s.el.querySelector('.frame');
+    f.classList.add('filled');
+    f.innerHTML =
+      '<span class="num">' + String(slots.indexOf(s)+1).padStart(2,'0') + '</span>' +
+      (c.rev ? '<span class="revtag">逆位</span>' : '') +
+      '<div class="tcard' + (c.rev ? ' is-rev' : '') + '"><img src="' + c.src + '" alt="' + c.name + '">' +
+      '</div>';
+    s.el.querySelector('.pos-tip').style.display = 'none';
+    s.filled = true;
+    update();
+  }
+  function draw(el){
+    var s = nextSlot();
+    if (!s) return;
+    if (el) el.classList.add('is-picked');
+    fill(s);
+  }
+  document.getElementById('randomBtn').addEventListener('click', function(e){
+    e.preventDefault();
+    var avail = [].slice.call(document.querySelectorAll('.dc:not(.is-picked)'));
+    if (!avail.length || !nextSlot()) return;
+    avail[Math.floor(Math.random()*avail.length)].classList.add('is-picked');
+    fill(nextSlot());
+  });
+  document.getElementById('undoBtn').addEventListener('click', function(e){
+    e.preventDefault();
+    var last = null;
+    slots.forEach(function(s){ if (s.filled) last = s; });
+    if (!last) return;
+    var f = last.el.querySelector('.frame');
+    f.classList.remove('filled');
+    f.innerHTML = '<span class="idx">' + String(slots.indexOf(last)+1).padStart(2,'0') + '</span>';
+    last.el.querySelector('.pos-tip').style.display = '';
+    last.filled = false;
+    var picked = [].slice.call(document.querySelectorAll('.dc.is-picked')).pop();
+    if (picked) picked.classList.remove('is-picked');
+    if (pickIdx > 0) pickIdx--;
+    update();
+  });
+
+  measure();
+  update();
+  /* 原型自检用：?demo=n 先摆 n 张，看摆满之后的样子 */
+  var demo = parseInt(qs.get('demo') || '0', 10);
+  if (demo > 0){
+    for (var d = 0; d < Math.min(demo, N); d++){
+      fill(nextSlot());
+      var dc = document.querySelectorAll('.dc:not(.is-picked)');
+      if (dc.length) dc[dc.length - 1].classList.add('is-picked');
+    }
+    measure();
+  }
+  window.addEventListener('load', measure);
+})();
+</script>
+<script src="sky.js"></script>
+</body>
+</html>

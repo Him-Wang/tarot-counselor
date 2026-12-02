@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>牌阵库 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.library{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.lib-main{min-width:0;overflow-y:auto;padding:24px 30px 40px;position:relative;z-index:2}
+.lib-side{
+  position:relative;z-index:2;min-height:0;overflow-y:auto;padding:24px 22px 30px;
+  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
+}
+
+/* 页头 */
+.lib-head{margin-bottom:20px}
+.lib-head .k{font-size:var(--fs-12);letter-spacing:.26em;color:rgba(201,168,106,.86);margin-bottom:9px}
+.lib-head h1{
+  margin:0;font-family:var(--serif);font-weight:400;font-size:var(--fs-26);letter-spacing:.05em;
+  line-height:1.3;color:#F2EDE2;
+}
+.lib-head p{margin:9px 0 0;font-size:var(--fs-13);line-height:1.75;color:rgba(145,139,159,.9);max-width:58ch}
+
+/* 分类锚 */
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 22px}
+.cat{
+  display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 11px;
+  border:1px solid var(--line);border-radius:var(--r-pill);cursor:pointer;
+  font-family:var(--sans);font-size:var(--fs-12);color:rgba(214,209,200,.8);letter-spacing:.04em;
+  background:transparent;transition:border-color .16s,color .16s,background .16s;
+}
+.cat b{font-family:var(--mono);font-weight:400;font-size:var(--fs-12);color:rgba(145,139,159,.6)}
+.cat:hover{border-color:rgba(201,168,106,.4);color:var(--gold-bright)}
+.cat.on{border-color:rgba(201,168,106,.5);background:rgba(201,168,106,.08);color:var(--gold-bright)}
+.cat.on b{color:rgba(201,168,106,.7)}
+
+/* 分组 */
+.group{margin-bottom:24px;scroll-margin-top:12px}
+.group-h{display:flex;align-items:baseline;gap:9px;margin-bottom:11px}
+.group-h h2{font-family:var(--serif);font-weight:400;font-size:var(--fs-16);letter-spacing:.1em;color:var(--text);flex:none}
+.group-h span{font-family:var(--mono);font-size:var(--fs-12);color:rgba(201,168,106,.6);flex:none}
+.group-h i{flex:1;height:1px;align-self:center;background:linear-gradient(90deg,rgba(232,226,214,.13),transparent)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:8px}
+.scard{
+  position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;
+  padding:11px 13px 12px;min-height:86px;text-align:left;cursor:pointer;
+  border:1px solid rgba(232,226,214,.085);border-radius:var(--r-xs);
+  background:rgba(255,255,255,.013);font-family:inherit;
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.scard:hover{border-color:rgba(201,168,106,.42);background:rgba(201,168,106,.045);transform:translateY(-1px)}
+.scard .top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.scard .nm{font-size:var(--fs-14);color:var(--text-2);letter-spacing:.05em;white-space:nowrap}
+.scard:hover .nm{color:var(--gold-bright)}
+.scard .ct{margin-left:auto;flex:none;font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.55)}
+.scard .d{display:block;font-size:var(--fs-12);line-height:1.6;color:rgba(145,139,159,.82);margin-top:3px}
+.scard .body{min-width:0}
+.scard.is-on{border-color:rgba(201,168,106,.6);background:rgba(201,168,106,.075)}
+.scard.is-on .nm{color:var(--gold-bright)}
+
+/* 真实坐标缩略图 */
+.mini{
+  position:relative;flex:none;width:52px;height:64px;margin:0 auto;
+}
+.mini .cell{position:absolute;border-radius:1.5px;background:rgba(232,226,214,.2);box-shadow:inset 0 0 0 .5px rgba(10,9,16,.45)}
+.mini .cell.on{background:rgba(201,168,106,.5);box-shadow:none}
+.scard.is-on .mini .cell{background:rgba(201,168,106,.26)}
+.scard.is-on .mini .cell.on{background:var(--gold);box-shadow:0 0 8px -2px rgba(201,168,106,.7)}
+
+/* 右：详情 */
+.side-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.side-h .k{font-size:var(--fs-12);letter-spacing:.2em;color:rgba(201,168,106,.86);white-space:nowrap}
+.side-h .n{font-family:var(--mono);font-size:var(--fs-12);color:var(--gold-dim);white-space:nowrap}
+.side-title{font-family:var(--serif);font-size:var(--fs-20);font-weight:400;letter-spacing:.06em;color:#F2EDE2;margin:6px 0 0}
+.side-desc{margin:9px 0 0;font-size:var(--fs-13);line-height:1.8;color:rgba(214,209,200,.86)}
+.side-meta{display:flex;gap:6px;margin:12px 0 0;flex-wrap:wrap}
+.side-pos{margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft)}
+.side-pos .ph{font-size:var(--fs-12);letter-spacing:.14em;color:rgba(145,139,159,.7);margin-bottom:8px}
+.plist{display:flex;flex-direction:column}
+.prow{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--line-soft)}
+.prow:last-child{border-bottom:0}
+.prow .pn{
+  width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:var(--fs-12);color:rgba(201,168,106,.8);
+  border:1px solid rgba(201,168,106,.24);
+}
+.prow .pt{min-width:0}
+.prow .pt b{display:block;font-weight:400;font-size:var(--fs-13);color:var(--text-2);letter-spacing:.03em;line-height:1.4}
+.prow .pt span{display:block;font-size:var(--fs-12);line-height:1.6;color:rgba(145,139,159,.72);margin-top:2px}
+.side-go{margin-top:15px;width:100%}
+.side-note{margin-top:10px;font-size:var(--fs-12);line-height:1.7;color:rgba(145,139,159,.62)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item is-active" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">牌阵数</span><span class="v">39 种</span></div>
+      <div class="foot-note"><span class="k">全部本地</span><span class="v ok"><span class="dot"></span>可离线</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>牌阵库</h1>
+      <span class="sep"></span>
+      <span class="meta">39 种 · 每种都有自己的摆法</span>
+      <div class="topbar-right">
+        <a class="btn btn-primary" href="draw.html">开始抽牌<svg><use href="#i-arrow"></use></svg></a>
+      </div>
+    </header>
+
+    <div class="library">
+      <div class="lib-main" id="libMain">
+
+        <div class="lib-head">
+          <div class="k">SPREADS · 牌阵</div>
+          <h1>不知道要问什么的时候，先看牌怎么摆</h1>
+          <p>牌阵决定牌落在什么位置上，位置决定这张牌在回答什么。下面每个小图都是这个牌阵真实的格子——不是画着好看的示意图。</p>
+        </div>
+
+        <div class="cats" id="cats"></div>
+        <div id="groups"></div>
+
+      </div>
+
+      <aside class="lib-side">
+        <div class="side-h"><span class="k">当前选中的牌阵</span><span class="n" id="sideCount">6 张</span></div>
+        <h2 class="side-title" id="sideName">二选一</h2>
+        <p class="side-desc" id="sideDesc"></p>
+        <div class="side-meta" id="sideMeta"></div>
+
+        <div class="side-pos">
+          <div class="ph" id="sidePosH">六个位置分别在看什么</div>
+          <div class="plist" id="sideList"></div>
+        </div>
+
+        <a class="btn btn-primary side-go" href="draw.html" id="sideGo">用这个牌阵抽牌<svg><use href="#i-arrow"></use></svg></a>
+        <p class="side-note">抽牌只在本地完成，不调用模型。牌不会替你决定，它只把你在犹豫的东西摆到桌面上。</p>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<script src="spreads-data.js"></script>
+<script>
+(function(){
+  var DATA = window.SPREADS || [];
+  var CN = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三'];
+  var qs = new URLSearchParams(location.search);
+  var start = qs.get('s') || '二选一';
+  var current = null;
+
+  function cnNum(n){ return n <= 13 ? CN[n-1] : String(n); }
+
+  /* ---------- 真实坐标缩略图 ---------- */
+  function mini(d){
+    var L = d.l, W = 52, H = 64, pad = 2.5;
+    /* 卡面比例固定 1:1.58，先按宽算，再按高收紧，保证缩略图里的牌也是竖的 */
+    var cw = Math.min(
+      (W - pad*(L.cols-1)) / L.cols,
+      ((H - pad*(L.rows-1)) / L.rows) / 1.58,
+      12.5
+    );
+    var ch = cw * 1.58;
+    var w = cw*L.cols + pad*(L.cols-1);
+    var h = ch*L.rows + pad*(L.rows-1);
+    var ox = (W - w)/2, oy = (H - h)/2;
+    var out = '<span class="mini" style="width:'+W+'px;height:'+H+'px">';
+    L.cells.forEach(function(c, i){
+      var rot = c[2] === 90;
+      var x = ox + (c[0]-1)*(cw+pad);
+      var y = oy + (c[1]-1)*(ch+pad);
+      var ww = rot ? ch : cw, hh = rot ? cw : ch;
+      if (rot){ x += (cw-ch)/2; y += (ch-cw)/2; }
+      out += '<span class="cell'+(i===0?' on':'')+'" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+ww.toFixed(1)+'px;height:'+hh.toFixed(1)+'px"></span>';
+    });
+    return out + '</span>';
+  }
+
+  /* ---------- 分组渲染 ---------- */
+  var cats = [], groups = {};
+  DATA.forEach(function(d){
+    if (!groups[d.c]){ groups[d.c] = []; cats.push(d.c); }
+    groups[d.c].push(d);
+  });
+
+  var catBox = document.getElementById('cats');
+  cats.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cat' + (i === 0 ? ' on' : '');
+    b.innerHTML = c + '<b>' + groups[c].length + '</b>';
+    b.addEventListener('click', function(){
+      [].slice.call(catBox.children).forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var el = document.getElementById('g-' + i);
+      var m = document.getElementById('libMain');
+      if (el && m) m.scrollTo({top: Math.max(0, el.offsetTop - 16), behavior:'smooth'});
+    });
+    catBox.appendChild(b);
+  });
+
+  var gBox = document.getElementById('groups');
+  cats.forEach(function(c, i){
+    var sec = document.createElement('section');
+    sec.className = 'group';
+    sec.id = 'g-' + i;
+    sec.innerHTML = '<div class="group-h"><h2>' + c + '</h2><i></i><span>' + groups[c].length + '</span></div>';
+    var grid = document.createElement('div');
+    grid.className = 'cards';
+    groups[c].forEach(function(d){
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'scard';
+      card.dataset.name = d.n;
+      card.innerHTML = mini(d) + '<span class="body"><span class="top"><span class="nm">' + d.n +
+        '</span><span class="ct">' + d.p.length + ' 张</span></span><span class="d">' + d.d + '</span></span>';
+      card.addEventListener('click', function(){ select(d.n, true); });
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    gBox.appendChild(sec);
+  });
+
+  /* ---------- 一次抽牌的落点说明 ---------- */
+  var TIP = {
+    '单张': ['一个问题', '不需要先说明背景'],
+    '三张': ['时间线', '从左到右读'],
+    '凯尔特十字': ['复杂问题', '十张，最完整'],
+    '关系': ['两个人', '需要先说清楚对方是谁'],
+    '二选一': ['正在选', '两个选项都要说出来'],
+    '身心四层': ['说不清哪里不对', '不需要先说明背景'],
+    '四季牌阵': ['一个季度', '适合节气前后问'],
+    '是否': ['闭口问题', '答案先行，再看来路'],
+    '生命之树': ['一个答案怎么形成', '需要一点耐心'],
+    '时机': ['节奏', '不做日期预测'],
+    '方向': ['往哪走', '只看方位，不作事实断言'],
+    '财务': ['收支结构', '不是投资建议']
+  };
+
+  /* ---------- 选中 ---------- */
+  function select(name, scrollSide){
+    var d = null;
+    for (var i = 0; i < DATA.length; i++) if (DATA[i].n === name) d = DATA[i];
+    if (!d) return;
+    current = d;
+
+    [].slice.call(document.querySelectorAll('.scard')).forEach(function(c){
+      c.classList.toggle('is-on', c.dataset.name === d.n);
+    });
+
+    document.getElementById('sideCount').textContent = d.p.length + ' 张';
+    document.getElementById('sideName').textContent = d.n;
+    document.getElementById('sideDesc').textContent = d.d;
+    document.getElementById('sidePosH').textContent = cnNum(d.p.length) + '个位置分别在看什么';
+
+    var tip = TIP[d.n] || [d.c, '本地抽牌，零 API'];
+    document.getElementById('sideMeta').innerHTML =
+      '<span class="chip chip-gold">' + tip[0] + '</span><span class="chip">' + tip[1] + '</span>';
+
+    var list = document.getElementById('sideList');
+    list.innerHTML = '';
+    d.p.forEach(function(p, i){
+      var row = document.createElement('div');
+      row.className = 'prow';
+      row.innerHTML = '<span class="pn">' + (i+1) + '</span><span class="pt"><b>' + p[0] + '</b><span>' + p[1] + '</span></span>';
+      list.appendChild(row);
+    });
+
+    var go = document.getElementById('sideGo');
+    go.href = 'draw.html?s=' + encodeURIComponent(d.n);
+    if (scrollSide) document.querySelector('.lib-side').scrollTop = 0;
+  }
+
+  /* 只有从别处带 ?s= 进来时才定位；直接打开就是页头开始 */
+  select(start, true);
+  if (qs.get('s')) {
+    var hit = document.querySelector('.scard.is-on');
+    if (hit) setTimeout(function(){
+      var m = document.getElementById('libMain');
+      m.scrollTop = Math.max(0, hit.offsetTop - 120);
+    }, 60);
+  }
+})();
+</script>
+<script src="sky.js"></script>
+</body>
+</html>

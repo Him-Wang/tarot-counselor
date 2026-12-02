@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>设置 · Olivia</title>
+<link rel="stylesheet" href="../../agent/static/design-tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+body{overflow:hidden}
+
+.settings{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 316px}
+
+.set-main{min-width:0;overflow-y:auto;position:relative;z-index:2;padding:24px 30px 46px}
+.set-inner{max-width:700px;margin:0 auto}
+
+.sh{margin-bottom:20px}
+.sh .k{font-size:var(--fs-12);letter-spacing:.26em;color:rgba(201,168,106,.86);margin-bottom:9px}
+.sh h1{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--fs-26);letter-spacing:.04em;line-height:1.34;color:#F2EDE2}
+.sh p{margin:9px 0 0;font-size:var(--fs-13);line-height:1.78;color:rgba(145,139,159,.88);max-width:58ch}
+
+.set-group{margin-bottom:24px}
+.gh{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.gh h2{font-family:var(--serif);font-weight:400;font-size:var(--fs-16);letter-spacing:.1em;color:var(--text);white-space:nowrap}
+.gh i{flex:1;height:1px;background:linear-gradient(90deg,rgba(232,226,214,.12),transparent)}
+
+.rows{border:1px solid var(--line-soft);border-radius:var(--r-xs);overflow:hidden;background:var(--line-soft);display:flex;flex-direction:column;gap:1px}
+.rw{display:flex;align-items:center;gap:14px;padding:12px 14px;background:rgba(255,255,255,.015);transition:background .16s}
+.rw:hover{background:rgba(255,255,255,.026)}
+.rw .lb{min-width:0;flex:1}
+.rw .lb b{display:block;font-weight:400;font-size:var(--fs-14);color:var(--text-2);letter-spacing:.03em}
+.rw .lb span{display:block;font-size:var(--fs-12);line-height:1.65;color:rgba(145,139,159,.72);margin-top:3px}
+.rw .ctl{flex:none;display:flex;align-items:center;gap:7px}
+.rw .val{font-family:var(--mono);font-size:var(--fs-12);color:var(--gold-bright)}
+
+.sw{
+  width:32px;height:18px;border-radius:9px;position:relative;flex:none;cursor:pointer;
+  background:rgba(232,226,214,.1);border:1px solid rgba(232,226,214,.13);transition:background .18s,border-color .18s;
+}
+.sw::after{
+  content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:rgba(214,209,200,.55);transition:transform .18s var(--ease-out),background .18s;
+}
+.sw.on{background:rgba(201,168,106,.34);border-color:rgba(201,168,106,.52)}
+.sw.on::after{transform:translateX(14px);background:var(--gold-bright);box-shadow:0 0 8px rgba(201,168,106,.7)}
+
+.seg2{display:flex;border:1px solid var(--line);border-radius:var(--r-xs);overflow:hidden}
+.seg2 a{padding:0 10px;height:26px;display:flex;align-items:center;font-size:var(--fs-11);color:rgba(145,139,159,.82);letter-spacing:.05em}
+.seg2 a + a{border-left:1px solid var(--line)}
+.seg2 a.on{background:rgba(201,168,106,.12);color:var(--gold-bright)}
+
+.sel{
+  display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;
+  border:1px solid var(--line);border-radius:var(--r-xs);
+  font-size:var(--fs-12);color:var(--text-2);background:rgba(255,255,255,.014);
+}
+.sel svg{width:10px;height:10px;opacity:.5}
+
+/* 模型卡 */
+.model-card{
+  padding:14px;border:1px solid rgba(201,168,106,.22);border-radius:var(--r-xs);
+  background:linear-gradient(150deg,rgba(201,168,106,.06),rgba(255,255,255,.012));
+}
+.model-card .mc1{display:flex;align-items:center;gap:10px}
+.model-card .orb{
+  width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;
+  border:1px solid rgba(201,168,106,.4);color:var(--gold-bright);
+  background:radial-gradient(circle at 50% 32%,rgba(201,168,106,.24),transparent 72%);
+}
+.model-card .orb svg{width:13px;height:13px}
+.model-card .mn{font-size:var(--fs-14);color:var(--text);letter-spacing:.03em}
+.model-card .mn span{display:block;font-size:var(--fs-11);color:rgba(145,139,159,.65);margin-top:2px;letter-spacing:.04em}
+.model-card .state{
+  margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:var(--fs-11);color:rgba(127,174,139,.9);white-space:nowrap;
+}
+.model-card .mnote{margin:10px 0 0;font-size:var(--fs-12);line-height:1.74;color:rgba(145,139,159,.8);max-width:44em}
+.model-card .mact{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+
+/* 右 */
+.set-side{
+  position:relative;z-index:2;min-height:0;overflow-y:auto;padding:24px 20px 30px;
+  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
+}
+.ss-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ss-h h2{font-size:var(--fs-12);letter-spacing:.22em;color:var(--gold);font-weight:400;white-space:nowrap}
+.ss-h .n{font-family:var(--mono);font-size:var(--fs-11);color:var(--gold-dim)}
+.node{margin-top:16px;padding:13px 14px;border:1px solid var(--line-soft);border-radius:var(--r-xs);background:rgba(255,255,255,.014)}
+.node .nh{display:flex;align-items:center;gap:7px;font-size:var(--fs-12);letter-spacing:.14em;color:rgba(201,168,106,.82);margin-bottom:8px}
+.node .nh .dot{width:5px;height:5px}
+.node .kv{padding:3px 0}
+.node .kv .k{font-size:var(--fs-11)}
+.node .kv .v{font-size:var(--fs-11)}
+.node p{margin:9px 0 0;font-size:var(--fs-11);line-height:1.7;color:rgba(145,139,159,.6)}
+.danger-box{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.danger-box .dh{font-size:var(--fs-11);letter-spacing:.18em;color:rgba(201,123,106,.8);margin-bottom:9px}
+.danger-box .btn{width:100%;justify-content:flex-start;margin-bottom:6px;color:rgba(201,123,106,.9);border-color:rgba(201,123,106,.22)}
+.danger-box .btn:hover{background:rgba(201,123,106,.07);border-color:rgba(201,123,106,.45);color:#DDA093}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18.1l-1.9-5.9L4.2 10.3l5.9-1.9L12 2.5z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-8 7.5 9 9 0 01-3.3-.6L4 21l1.5-4.1A7.4 7.4 0 014 12.5 7.5 7.5 0 0112 5a7.5 7.5 0 018 7.5z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5V7H4V5.5z"/><path d="M5 7v11.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V7"/><path d="M10 11h4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.2-4.4-7.2-9.2A4.1 4.1 0 0112 8.4a4.1 4.1 0 017.2 2.4C19.2 15.6 12 20 12 20z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5A3 3 0 006.5 7.4 3 3 0 005 10.2c0 1 .5 1.9 1.3 2.5A3 3 0 007.5 18a3 3 0 004-1.6V6a1.5 1.5 0 00-2-1.5z"/><path d="M14.5 4.5A3 3 0 0117.5 7.4 3 3 0 0119 10.2c0 1-.5 1.9-1.3 2.5A3 3 0 0116.5 18a3 3 0 01-4-1.6"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
+      </div>
+    </div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" href="home.html"><svg><use href="#i-chat"></use></svg>对话<span class="count">3</span></a>
+      <a class="nav-item" href="spreads.html"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+      <a class="nav-item" href="draw.html"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" href="reading.html"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" href="care.html"><svg><use href="#i-heart"></use></svg>关怀<span class="count">2</span></a>
+      <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
+      <a class="nav-item is-active" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">版本</span><span class="v">v1.3.0</span></div>
+      <div class="foot-note"><span class="k">只在本地</span><span class="v ok"><span class="dot"></span>8765</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>设置</h1>
+      <span class="sep"></span>
+      <span class="meta">这台机器上的东西，都归你</span>
+      <div class="topbar-right">
+        <a class="btn btn-quiet" href="archive.html">看档案</a>
+        <a class="btn" href="home.html">完成</a>
+      </div>
+    </header>
+
+    <div class="settings">
+      <div class="set-main">
+        <div class="set-inner">
+
+          <div class="sh">
+            <div class="k">SETTINGS · 设置</div>
+            <h1>她的读法，和你愿意让她知道多少</h1>
+            <p>这里没有账号，也没有云端。所有开关改的都是这台机器上的行为：她读多深、记得什么、什么时候可以开口。</p>
+          </div>
+
+          <div class="set-group">
+            <div class="gh"><h2>模型</h2><i></i></div>
+            <div class="rows">
+              <div class="model-card">
+                <div class="mc1">
+                  <span class="orb"><svg><use href="#i-spark"></use></svg></span>
+                  <span class="mn">deepseek-v4-pro<span>本地接入 · 已连接 · 127.0.0.1</span></span>
+                  <span class="state"><span class="dot"></span>正常</span>
+                </div>
+                <p class="mnote">牌是本地抽的，不管模型在不在线都能抽。模型只负责把牌面讲成一段话。它看不到你的档案原文，只收到这一次抽到的牌和你说的话。</p>
+                <div class="mact"><a class="btn btn-gold" href="#">换一个模型</a><a class="btn btn-quiet" href="#">测试连接</a></div>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>解读长度</b><span>长一点会更绕，短一点更像牌面本身。</span></span>
+                <span class="ctl"><span class="seg2"><a href="#">短</a><a class="on" href="#">中</a><a href="#">长</a></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>语气</b><span>她不会安慰你，也不会凶你。</span></span>
+                <span class="ctl"><span class="sel">像朋友一样<svg><use href="#i-down"></use></svg></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="gh"><h2>记忆</h2><i></i></div>
+            <div class="rows">
+              <div class="rw">
+                <span class="lb"><b>记住聊过的内容</b><span>关掉之后，每次对话都从零开始，档案不动。</span></span>
+                <span class="ctl"><span class="sw on"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>记住关怀面板里的事</b><span>定时、盯事、目标、她记得的。</span></span>
+                <span class="ctl"><span class="sw on"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>跨设备配对</b><span>局域网内，同一副牌可以在手机上继续。</span></span>
+                <span class="ctl"><span class="sw"></span><span class="val">未配对</span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>记忆保留时长</b><span>超过这个时间的记录会被淡忘，不是删除。</span></span>
+                <span class="ctl"><span class="sel">180 天<svg><use href="#i-down"></use></svg></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="gh"><h2>开口的方式</h2><i></i></div>
+            <div class="rows">
+              <div class="rw">
+                <span class="lb"><b>每日一牌</b><span>睡前 22:00，一张，不解读。</span></span>
+                <span class="ctl"><span class="val">22:00</span><span class="sw on"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>盯的事到点问一句</b><span>只问一次，你回不回都算数。</span></span>
+                <span class="ctl"><span class="sw on"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>打开页面时先说话</b><span>关掉的话，对话从你开始。</span></span>
+                <span class="ctl"><span class="sw"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>危机内容优先处理</b><span>涉及自伤或伤害他人时，不发牌、不调用模型，先给求助资源。这一项不能关。</span></span>
+                <span class="ctl"><span class="tag tag-gold">始终开启</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="gh"><h2>外观</h2><i></i></div>
+            <div class="rows">
+              <div class="rw">
+                <span class="lb"><b>星空</b><span>牌桌背后的星点，会慢慢移动。</span></span>
+                <span class="ctl"><span class="seg2"><a href="#">关</a><a href="#">淡</a><a class="on" href="#">标准</a></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>减少动效</b><span>关掉牌的浮动、星空转动与切页过渡。</span></span>
+                <span class="ctl"><span class="sw"></span></span>
+              </div>
+              <div class="rw">
+                <span class="lb"><b>字号</b><span>正文与你说话的气泡一起变大。</span></span>
+                <span class="ctl"><span class="seg2"><a href="#">标准</a><a class="on" href="#">大</a><a href="#">更大</a></span></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="set-side">
+        <div class="ss-h"><h2>这台机器</h2><span class="n">v1.3.0</span></div>
+
+        <div class="node">
+          <div class="nh"><span class="dot"></span>本地服务</div>
+          <div class="kv"><span class="k">地址</span><span class="v">127.0.0.1:8765</span></div>
+          <div class="kv"><span class="k">运行</span><span class="v">已 3 天 4 小时</span></div>
+          <div class="kv"><span class="k">牌库</span><span class="v">78 / 78 张</span></div>
+          <div class="kv"><span class="k">牌阵</span><span class="v">39 种</span></div>
+          <p>关掉这个页面不等于关掉服务。要停的话，在托盘图标里退出。</p>
+        </div>
+
+        <div class="node">
+          <div class="nh">数据放在哪</div>
+          <div class="kv"><span class="k">档案</span><span class="v">本地 SQLite</span></div>
+          <div class="kv"><span class="k">关怀</span><span class="v">本地 JSON</span></div>
+          <div class="kv"><span class="k">上传</span><span class="v" style="color:rgba(145,139,159,.6)">无</span></div>
+          <p>没有账号，没有同步。换机器的时候，把整个数据文件夹拷过去就行。</p>
+        </div>
+
+        <div class="danger-box">
+          <div class="dh">危险操作</div>
+          <a class="btn" href="#">导出全部数据（JSON）</a>
+          <a class="btn" href="#">清空对话记录</a>
+          <a class="btn" href="#">清空全部档案与记忆</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<script src="sky.js"></script>
+</body>
+</html>
