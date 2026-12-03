@@ -693,6 +693,13 @@ body{overflow:hidden}
 }
 .setting .sw.on{background:rgba(201,168,106,.36);border-color:rgba(201,168,106,.5)}
 .setting .sw.on::after{transform:translateX(13px);background:var(--gold-bright)}
+/* 原生 checkbox 透明化并铺满整个开关：命中区 30×26（≥24×24），视觉由 checked 驱动 */
+.setting .sw input[type=checkbox]{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:30px;height:26px;margin:0;opacity:0;cursor:pointer;z-index:2;
+}
+.setting .sw:has(input:checked){background:rgba(201,168,106,.36);border-color:rgba(201,168,106,.5)}
+.setting .sw:has(input:checked)::after{transform:translateX(13px);background:var(--gold-bright)}
 
 .bound-card{
   margin-top:18px;padding:13px 14px;border:1px solid rgba(201,168,106,.18);border-radius:var(--r-xs);
@@ -829,6 +836,13 @@ body{overflow:hidden}
 }
 .sw.on{background:rgba(201,168,106,.34);border-color:rgba(201,168,106,.52)}
 .sw.on::after{transform:translateX(14px);background:var(--gold-bright);box-shadow:0 0 8px rgba(201,168,106,.7)}
+/* 原生 checkbox 透明化并铺满整个开关：命中区 32×26（≥24×24），视觉由 checked 驱动 */
+.sw input[type=checkbox]{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:32px;height:26px;margin:0;opacity:0;cursor:pointer;z-index:2;
+}
+.sw:has(input:checked){background:rgba(201,168,106,.34);border-color:rgba(201,168,106,.52)}
+.sw:has(input:checked)::after{transform:translateX(14px);background:var(--gold-bright);box-shadow:0 0 8px rgba(201,168,106,.7)}
 
 .seg2{display:flex;border:1px solid var(--line);border-radius:var(--r-xs);overflow:hidden}
 .seg2 a{padding:0 10px;height:26px;display:flex;align-items:center;font-size:var(--fs-11);color:rgba(145,139,159,.82);letter-spacing:.05em}

@@ -151,10 +151,15 @@ body::before{
 .topbar h1{
   font-family:var(--serif);font-weight:400;font-size:var(--fs-18);
   letter-spacing:.1em;color:var(--text);line-height:1.4;
+  white-space:nowrap;flex:none;
 }
-.topbar .sep{width:1px;height:14px;background:var(--line-2)}
-.topbar .meta{font-size:var(--fs-12);color:var(--muted-2);letter-spacing:.06em}
-.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topbar .sep{width:1px;height:14px;background:var(--line-2);flex:none}
+.topbar .meta{font-size:var(--fs-12);color:var(--muted-2);letter-spacing:.06em;white-space:nowrap;flex:none}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+/* 三栏布局下中栏变窄时，隐藏顶栏副标题，避免 h1/meta 被挤压断行或截断 */
+@media (min-width:721px) and (max-width:1200px){
+  .topbar .sep,.topbar .meta{display:none}
+}
 
 /* 中栏滚动区：内容在一列里居中，滚到底时不被输入框压住 */
 .convo{
