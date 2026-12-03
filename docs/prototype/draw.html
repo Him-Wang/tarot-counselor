@@ -180,6 +180,7 @@ body{overflow:hidden}
 
 @media (max-width:1180px){.draw{grid-template-columns:minmax(0,1fr) 250px}}
 </style>
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 
@@ -369,7 +370,7 @@ body{overflow:hidden}
   });
 
   /* ---- 只渲染一次牌背 ---- */
-  var ARC_N = 17, ARC_SPAN = 70, ARC_R = 260;
+  var ARC_N = 17, ARC_SPAN = 70, ARC_R = window.innerWidth <= 720 ? 196 : 260;
   var arc = document.getElementById('arc');
   for (var a = 0; a < ARC_N; a++){
     var deg = -ARC_SPAN/2 + ARC_SPAN*a/(ARC_N-1);
@@ -576,5 +577,6 @@ body{overflow:hidden}
 })();
 </script>
 <script src="sky.js"></script>
+<script src="mobile.js"></script>
 </body>
 </html>
