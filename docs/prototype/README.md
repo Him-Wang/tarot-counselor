@@ -5,11 +5,12 @@
 
 ## 怎么打开
 
-直接双击任意 `.html`，或者在仓库根目录起一个静态服务：
+直接双击任意 `.html` 就能打开——原型自带 `tokens.css` 和四张牌，不依赖任何服务或路径。
+也可以起一个静态服务：
 
 ```bash
-python -m http.server 8000
-# 打开 http://127.0.0.1:8000/docs/prototype/home.html
+cd docs/prototype && python -m http.server 8000
+# 打开 http://127.0.0.1:8000/home.html
 ```
 
 七屏之间互相能点：对话 → 抽牌 → 解读 → 牌阵库 / 关怀 / 占卜档案 / 设置。
@@ -24,18 +25,20 @@ python -m http.server 8000
 | `archive.html` | 占卜档案（历史、统计、最常出现的牌） |
 | `settings.html` | 设置（模型、记忆、开口方式、外观） |
 
-## 数据与素材都来自仓库本体
+## 数据与素材出处
 
-原型不自带一套设计，也不另画牌面：
+原型是**自包含**的：自带的 `tokens.css` 与 `assets/*.jpg` 就是从仓库拷出来的那一份，
+这样双击打开不会因为相对路径失效而掉样式、掉图片。出处如下：
 
-- **配色 / 字号 / 星空**：直接引用 `agent/static/design-tokens.css`，没有第二份变量表。
+- **配色 / 字号 / 星空**：`tokens.css` 与 `agent/static/design-tokens.css` 完全一致，没有另造一套变量。
   页面里的星空是那六层 `.sky`（`sky.js` 只负责插入这层 DOM，闪烁与自转全在 tokens 里）。
-- **牌面**：直接指向 `agent/cards/*.jpeg`（420×711 的 1909 RWS 扫描），逆位就是真旋转 180°。
-- **牌阵摆位**：`spreads-data.js` 是从 `agent/spreads.py` 的 `LAYOUTS` 抽出来的
+- **牌面**：`assets/*.jpg` 来自 `agent/cards/*.jpeg`（420×711 的 1909 RWS 扫描），逆位是真旋转 180°。
+- **牌阵摆位**：`spreads-data.js` 从 `agent/spreads.py` 的 `LAYOUTS` 抽出来
   （`cols × rows` + 每个牌位的 `(col, row)`，第三项 `90` 表示横放），
   所以抽牌页和牌阵库缩略图上的每个位置，都是这个牌阵本身长的那样，不是示意图形。
 
-改了 `spreads.py` 的布局要同步这份数据；`agent/static/design-tokens.css` 改了这里自动跟着变。
+改了 `spreads.py` 的布局要同步 `spreads-data.js`；改了仓库的 `design-tokens.css`，
+若希望原型跟着更新，把那一份重新拷成这里的 `tokens.css`。
 
 ## 已知没做
 
