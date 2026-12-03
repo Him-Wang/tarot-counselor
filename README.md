@@ -16,6 +16,8 @@
 
 <sub>[首页](docs/media/home.png) · [牌阵](docs/media/spreads.png) · [牌面](docs/media/cards.png) · [解读](docs/media/reading.png) · [设置](docs/media/settings.png) · [手机端](docs/media/mobile.png)</sub>
 
+<sub>上面的 GIF 与截图记录的是 2026-11-27 的界面（浅色主题），当前运行时已是暗色星象主题、窄屏另有一套独立布局；以 [界面一节](#界面桌面三栏--窄屏单栏两套独立布局) 与 [原型截图](docs/prototype/README.md) 为准。</sub>
+
 <sub>[English](README.en.md)</sub>
 
 </div>
