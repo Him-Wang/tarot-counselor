@@ -1,0 +1,215 @@
+/* ============================================================
+   Olivia · 窄屏专属界面（≤720px）
+   与桌面三栏完全不同的单栏结构：
+   - 左轨 → 底部 5 宫格标签栏；今日一牌常驻左下角
+   - 顶栏只留标题 + 一个主操作
+   - 三栏 / 双栏全部塌成单列纵向滚动，右栏内容回到正文流
+   本文件必须在各页内联 <style> 之后引入。
+   ============================================================ */
+
+@media (max-width: 720px){
+
+  /* ---------- 0. 复位滚动 ---------- */
+  html,body{
+    height:auto!important;min-height:100%!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+  }
+  body{font-size:15px;line-height:1.75;-webkit-text-size-adjust:100%}
+  body::before{position:fixed!important}
+
+  /* ---------- 1. 外壳：三栏 → 单列 ---------- */
+  .shell,.shell.has-aside{
+    display:block!important;height:auto!important;min-height:100dvh!important;
+    overflow:visible!important;
+    padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .rail{display:none!important}
+  .main{
+    display:block!important;width:100%!important;min-height:0!important;
+    overflow:visible!important;
+  }
+
+  /* ---------- 2. 顶栏：精简到标题 + 一个动作 ---------- */
+  .topbar{
+    position:sticky!important;top:0!important;z-index:500!important;
+    height:auto!important;min-height:52px!important;
+    padding:8px 16px!important;gap:8px!important;
+    background:rgba(10,9,16,.94)!important;
+    border-bottom:1px solid var(--line-soft)!important;
+    backdrop-filter:blur(14px)!important;
+  }
+  .topbar h1{font-size:17px!important;line-height:1.4!important;letter-spacing:.08em!important}
+  .topbar .sep,.topbar .meta{display:none!important}
+  .topbar .crumb{font-size:13px!important;min-height:28px!important}
+  .topbar-right{margin-left:auto!important;gap:6px!important}
+  .topbar-right .btn-quiet{display:none!important}
+  .topbar-right .btn{min-height:34px!important;padding:0 11px!important;font-size:12px!important}
+  .topbar-right .spick select{max-width:118px!important;font-size:12px!important}
+  .topbar .counter b{font-size:18px!important}
+
+  /* ---------- 3. 所有双栏 / 三栏容器塌成单列 ---------- */
+  .reader,.library,.care,.arch,.settings,.draw{
+    display:block!important;width:100%!important;height:auto!important;
+    min-height:0!important;overflow:visible!important;
+  }
+  .convo,.read-main,.lib-main,.care-main,.arch-main,.set-main,.stage{
+    display:block!important;height:auto!important;min-height:0!important;
+    overflow:visible!important;position:static!important;
+  }
+  .read-inner,.care-inner,.arch-inner,.set-inner,.convo-inner,.composer{
+    max-width:none!important;margin-left:0!important;margin-right:0!important;
+  }
+  .convo-inner{padding:14px 16px 20px!important}
+  .composer{padding:0 16px 10px!important}
+
+  /* 右栏整体回到正文流，紧跟在主内容之后 */
+  .aside,.read-side,.lib-side,.care-side,.arch-side,.set-side,.pos-panel{
+    display:block!important;position:static!important;
+    width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;
+    padding:18px 16px 24px!important;
+    border:0!important;border-top:1px solid var(--line-soft)!important;
+    box-shadow:none!important;background:transparent!important;
+  }
+  .aside-h{margin-bottom:12px!important}
+  .aside-sec{margin-top:18px!important;padding-top:18px!important}
+
+  /* ---------- 4. 对话页 ---------- */
+  .daymark{margin:10px 0 4px!important}
+  .greeting{padding-right:0!important}
+  .greeting .float-cards{display:none!important}
+  .greeting h2{font-size:21px!important;line-height:1.6!important;max-width:none!important}
+  .greeting .sub{font-size:13px!important}
+  .turn{padding:12px 0!important}
+  .turn .body,.turn.me .body{max-width:none!important;width:100%!important}
+  .turn .body p{font-size:15px!important;line-height:1.8!important}
+  .turn-tools{flex-wrap:wrap!important;gap:10px!important}
+  .suggest .spread-row{gap:5px!important}
+  .composer-box textarea{min-height:62px!important;font-size:15px!important}
+  .composer-note{flex-wrap:wrap!important;gap:6px!important;font-size:12px!important}
+  .steps{gap:0!important}
+  .step{min-height:36px!important}
+
+  /* ---------- 5. 抽牌页 ---------- */
+  .stage{padding:12px 16px 0!important}
+  .spread-head h2{font-size:20px!important;line-height:1.4!important}
+  .spread-head .desc{font-size:13px!important;line-height:1.7!important}
+  .board-wrap{
+    height:min(56vh,430px)!important;min-height:270px!important;
+    padding:10px 4px!important;overflow:auto!important;
+  }
+  .deck-wrap{padding:6px 0 0!important}
+  .deck-arc{width:100%!important;--arc-h:132px!important;--arc-cy:62px!important;--arc-cw:34px!important}
+  .deck-caption{font-size:12px!important;line-height:1.5!important}
+  .actions{flex-wrap:wrap!important;gap:8px!important;padding:10px 0 14px!important}
+  .actions .right{margin-left:0!important;gap:10px!important;flex-wrap:wrap!important}
+  .pos-tip{display:none!important}
+  .pp-h,.pp-mini-h{margin-bottom:8px!important}
+  .pp-canvas{width:100%!important}
+  .prow{padding:9px 0!important}
+
+  /* ---------- 6. 解读页 ---------- */
+  .read-main{padding:14px 16px 22px!important}
+  .strip{
+    display:flex!important;grid-template-columns:none!important;
+    gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    padding:0 0 14px!important;margin-bottom:18px!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .strip .mini{flex:0 0 66px!important}
+  .mini .mn{white-space:normal!important;font-size:12px!important;line-height:1.4!important}
+  .mini .rt{font-size:12px!important;line-height:1.3!important;white-space:nowrap!important}
+  .rh h1{font-size:23px!important;line-height:1.4!important}
+  .rh h1 small{font-size:13px!important}
+  .layer .lh{flex-wrap:wrap!important;gap:6px!important}
+  .layer .ls{margin-left:0!important}
+  .layer p{font-size:15px!important;line-height:1.85!important;max-width:none!important}
+  .bound{max-width:none!important;font-size:12px!important}
+  .rsb-canvas{width:100%!important}
+  .rsb-foot{font-size:12px!important}
+
+  /* ---------- 7. 牌阵库 ---------- */
+  .lib-main{padding:14px 16px 22px!important}
+  .lib-head h2{font-size:20px!important;line-height:1.4!important}
+  .cats{gap:6px!important;margin:14px 0 18px!important}
+  .cards{grid-template-columns:1fr!important;gap:8px!important}
+  .scard{grid-template-columns:54px minmax(0,1fr)!important;gap:12px!important;padding:11px 12px!important}
+  .scard .d{font-size:13px!important;line-height:1.6!important}
+  .group-h{margin:20px 0 10px!important}
+  .side-list .prow{padding:9px 0!important}
+
+  /* ---------- 8. 关怀 / 档案 / 设置 ---------- */
+  .care-main,.arch-main,.set-main{padding:14px 16px 22px!important}
+  .ch h1,.ah h1,.sh h1{font-size:20px!important;line-height:1.45!important;letter-spacing:.02em!important}
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .citem{padding:12px!important;gap:11px!important}
+  .citem .row1{gap:6px!important}
+  .toolbar{display:block!important}
+  .search{width:100%!important;margin-bottom:8px!important}
+  .seg{width:100%!important}
+  .seg a{flex:1!important;justify-content:center!important;min-height:34px!important}
+  .entry{gap:10px!important}
+  .entry .thumbs{gap:3px!important}
+  .entry .thumbs .t{width:29px!important}
+  .rw{flex-wrap:wrap!important;gap:9px!important;padding:11px 12px!important}
+  .rw .ctl{margin-left:auto!important}
+  .set-group{margin-bottom:22px!important}
+
+  /* ---------- 9. 底部标签栏 + 左下角今日一牌 ---------- */
+  .m-bar{
+    position:fixed!important;left:0;right:0;bottom:0;z-index:900!important;
+    display:grid!important;grid-template-columns:50px repeat(7,minmax(0,1fr))!important;
+    height:calc(62px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+    background:rgba(8,7,13,.97)!important;
+    border-top:1px solid rgba(201,168,106,.24)!important;
+    box-shadow:0 -12px 36px -24px rgba(0,0,0,.9)!important;
+    backdrop-filter:blur(16px)!important;
+  }
+  .m-bar a,.m-bar button{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:3px!important;
+    min-height:62px!important;padding:4px 0!important;
+    color:rgba(214,209,200,.62)!important;
+    font-family:var(--sans)!important;font-size:12px!important;letter-spacing:0!important;
+    text-decoration:none!important;line-height:1.2!important;white-space:nowrap!important;
+    background:transparent!important;border:0!important;cursor:pointer!important;
+  }
+  .m-bar a.on,.m-bar button.on{color:var(--gold-bright)!important}
+  .m-bar a.on::before{
+    content:"";position:absolute;top:0;width:22px;height:2px;
+    background:var(--gold);box-shadow:0 0 10px rgba(201,168,106,.6);
+  }
+  .m-bar a,.m-bar button{position:relative}
+  .m-bar svg{width:20px;height:20px;flex:none;opacity:.9}
+  .m-today img{
+    width:22px;height:35px;object-fit:cover;border-radius:2px;display:block;
+    box-shadow:0 0 0 1px rgba(201,168,106,.5),0 4px 10px -4px rgba(0,0,0,.9);
+  }
+  .m-today.rev img{transform:rotate(180deg)}
+  .m-today span{font-size:12px!important}
+
+  /* 左下角今日一牌展开卡 */
+  .m-today-pop{
+    position:fixed!important;left:10px!important;
+    bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;z-index:901!important;
+    width:min(304px,calc(100vw - 20px))!important;padding:13px!important;
+    background:rgba(16,14,25,.98)!important;
+    border:1px solid rgba(201,168,106,.36)!important;border-radius:8px!important;
+    box-shadow:0 22px 54px -22px rgba(0,0,0,.96)!important;
+  }
+  .m-today-pop .top{display:flex;gap:12px;align-items:flex-start}
+  .m-today-pop .top img{
+    width:52px;flex:none;aspect-ratio:420/711;object-fit:cover;border-radius:3px;
+    transform:rotate(180deg);box-shadow:0 0 0 1px rgba(201,168,106,.4);
+  }
+  .m-today-pop .nm{font-family:var(--serif);font-size:16px;color:var(--text);line-height:1.4}
+  .m-today-pop .kw{font-size:12px;color:var(--muted-2);margin-top:4px}
+  .m-today-pop p{font-size:12px;line-height:1.75;color:var(--text-2);margin:11px 0 0}
+  .m-today-pop .dt{font-family:var(--mono);font-size:12px;color:rgba(201,168,106,.72);letter-spacing:.08em}
+}
+
+/* 宽屏：JS 注入的移动端组件一律不出现 */
+@media (min-width: 721px){
+  .m-bar,.m-today-pop{display:none!important}
+}

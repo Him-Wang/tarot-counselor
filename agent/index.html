@@ -1,439 +1,488 @@
 <!DOCTYPE html>
-<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<!-- Copyright (c) 2026 Him-Wang -->
-
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Olivia · 私人塔罗咨询师</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A0910">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/static/icon.svg">
-<link rel="stylesheet" href="/static/design-tokens.css?v=18">
-<link rel="stylesheet" href="/static/design-components.css?v=7">
-<link rel="stylesheet" href="/static/app.css?v=43">
+<meta name="dsh-design" content="web">
+<title>Olivia · 奥莉薇娅</title>
+<link rel="stylesheet" href="/static/ui-tokens.css?v=1">
+<link rel="stylesheet" href="/static/ui-app.css?v=1">
+<link rel="stylesheet" href="/static/ui-screens.css?v=3">
+<link rel="stylesheet" href="/static/ui-mobile.css?v=1">
+<link rel="stylesheet" href="/static/ui-stage.css?v=1">
+<link rel="stylesheet" href="/static/ui-overlays.css?v=1">
+<style>
+/* ---------- 运行时接线补充件（原型里没有的部分） ---------- */
+body{overflow:hidden}
+#demoBanner{position:fixed;top:0;left:0;right:0;z-index:9999;padding:8px 14px;text-align:center;font-size:12px;background:#6b4a12;color:#fff;letter-spacing:.06em}
+/* 侧栏收起按钮（宽屏） */
+.rail-toggle,.aside-toggle{
+  display:inline-grid;place-items:center;width:28px;height:28px;flex:none;
+  border:1px solid rgba(232,226,214,.14);border-radius:var(--r-xs);
+  background:rgba(255,255,255,.02);color:var(--muted);cursor:pointer;
+  transition:color .16s,border-color .16s,background .16s;
+}
+.rail-toggle:hover,.aside-toggle:hover{color:var(--gold-bright);border-color:rgba(201,168,106,.4)}
+.rail-toggle svg,.aside-toggle svg{width:14px;height:14px}
+/* 收起后残留的再展开把手 */
+.rail-reopen{
+  position:fixed;top:14px;left:8px;z-index:120;display:none;
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(201,168,106,.4);background:var(--panel);color:var(--gold-bright);
+  box-shadow:var(--shadow-1);cursor:pointer;
+}
+.rail-reopen svg{width:15px;height:15px}
+body.rail-collapsed .rail-reopen{display:grid;place-items:center}
+body.rail-collapsed .shell{grid-template-columns:0 minmax(0,1fr)}
+body.rail-collapsed .shell.has-aside:not(.aside-collapsed):has(#board:not([hidden])){grid-template-columns:0 minmax(0,1fr) var(--aside)}
+body.rail-collapsed .rail{opacity:0;pointer-events:none;overflow:hidden}
+.aside-reopen{
+  position:fixed;top:14px;right:8px;z-index:120;display:none;
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(201,168,106,.4);background:var(--panel);color:var(--gold-bright);
+  box-shadow:var(--shadow-1);cursor:pointer;
+}
+.aside-reopen svg{width:15px;height:15px}
+body.aside-collapsed .aside{display:none}
+body.aside-collapsed .aside-reopen{display:grid;place-items:center}
+body.aside-collapsed .shell.has-aside{grid-template-columns:var(--rail) minmax(0,1fr)}
+/* 抽牌页：右栏牌位表在窄屏下折叠 */
+.bb-draw aside.aside{display:block}
+/* SSE 流与工具提示 */
+.tool-badge,.meta-line,.usage-line,.safety-line,.abort-note,.care-route,.msg-acts{font-size:var(--fs-12);color:var(--muted);margin-top:8px;line-height:1.6}
+.safety-line{color:var(--danger)}
+.tool-badge{color:rgba(127,174,139,.86)}
+.care-route{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid rgba(201,123,106,.35);border-radius:var(--r-sm);background:rgba(201,123,106,.06)}
+.care-route button{font-size:var(--fs-12);color:var(--gold);border:1px solid rgba(201,168,106,.3);border-radius:var(--r-xs);padding:5px 10px;background:transparent;cursor:pointer}
+.care-route button.primary{background:var(--gold-fill);color:var(--gold-ink);border-color:transparent}
+.msg-acts{display:flex;gap:14px}
+.msg-acts button{font-size:var(--fs-12);color:rgba(145,139,159,.66);background:transparent;border:0;border-bottom:1px solid rgba(145,139,159,.3);padding:2px 0;cursor:pointer}
+.msg-acts button:hover{color:var(--gold)}
+.emotion-ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.emotion-ask button{font-size:var(--fs-12);padding:6px 11px;border:1px solid rgba(201,168,106,.28);border-radius:var(--r-xs);background:rgba(201,168,106,.05);color:var(--gold-bright);cursor:pointer}
+/* 地图/牌桌上的按钮 */
+.draw-wrap{margin:12px 0}
+.stage-link{display:inline-flex;align-items:center;min-height:24px;font-size:var(--fs-12);color:var(--gold);border-bottom:1px solid rgba(201,168,106,.28);cursor:pointer}
+ /* 七屏 section：自身撑满 main；hidden 必须压过 display:flex */
+ .main>.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+ .main>.screen[hidden]{display:none!important}
+ body.aside-collapsed .bb-draw .draw{grid-template-columns:minmax(0,1fr)}
+</style>
 </head>
 <body>
-<aside id="demoBanner" class="demo-banner" role="status" aria-live="polite" hidden>
-  演示模式 · 你的对话与抽牌不会被保存，回复为本地离线整理，不是 AI 解读。
-</aside>
-<div class="sky" aria-hidden="true"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i></div>
+<div id="demoBanner" hidden>只读演示模式 · 不会写入任何数据</div>
+<div class="sky"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l6"></i></div>
 <div class="veil"></div>
-<div class="app">
-  <header>
-    <div class="rail-brand">
-      <div class="avatar">✦</div>
-      <div class="title"><b>Olivia</b><small>奥莉薇娅 · 私人塔罗师</small></div>
-    </div>
 
-    <button id="newBtn">新对话</button>
+<button class="rail-reopen" id="railReopen" aria-label="展开左栏" title="展开左栏">‹</button>
+<button class="aside-reopen" id="asideReopen" aria-label="展开右栏" title="展开右栏">›</button>
 
-    <div class="rail-navwrap">
-      <nav class="tools" aria-label="功能">
-        <button id="shelfBtn" title="会话簿：本机保存的历次对话">会话簿</button>
-        <button id="cardsBtn" title="78 张牌的本地牌义">牌义</button>
-        <button id="kbBtn" title="长期笔记与清单">知识库</button>
-        <button id="memoryBtn" title="她记住的关于你的事">记忆</button>
-      </nav>
+<!-- 图标库：原型各屏用到的 symbol 内联一份 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7z" fill="currentColor"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 5a3 3 0 00-3 3 3 3 0 00-1 6 3 3 0 003 3 3 3 0 001 2m5-14a3 3 0 013 3 3 3 0 011 6 3 3 0 01-3 3 3 3 0 01-1 2M9 19h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 6h16v3H4zm2 3v10h12V9M9 13h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</defs></svg>
 
-      <p class="rail-quote" aria-hidden="true">牌不会替你决定<span class="q-line"></span></p>
+<!-- ============ 桌面外壳 ============ -->
+<div class="shell has-aside" id="shell">
 
-      <div class="rail-foot">
-        <button id="shareBtn" title="把最后一副牌导出成图片">分享图</button>
-        <button id="settingsBtn">设置</button>
-        <button id="langBtn" title="切换界面与人格语言 / Switch language">EN</button>
+  <!-- 左轨 -->
+  <aside class="rail" id="rail">
+    <div class="brand">
+      <div class="brand-orb"><svg><use href="#i-spark"></use></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name">Olivia</div>
+        <div class="brand-sub">奥莉薇娅 · 本地牌桌</div>
       </div>
+      <button class="rail-toggle" id="railToggle" aria-label="收起左栏" title="收起左栏">‹</button>
     </div>
-
-    <div class="rail-status">
-      <span class="chip" id="backendChip">未配置</span>
-      <span class="chip" id="usageChip" title="今日 token 用量 / 预算" hidden></span>
-      <span class="offline-chip" id="offlineChip" title="模型不可用：抽牌与离线整理仍可正常使用" hidden>离线整理</span>
-      <span class="prophecy-chip" id="prophecyChip" title="预言模式已开启：解读仅供娱乐">预言模式 · 仅供娱乐</span>
-    </div>
-  </header>
-
-  <main class="work">
-    <aside class="board" id="board" aria-label="本次牌阵" hidden></aside>
-
-    <div class="chatpane">
-      <div id="chat">
-        <div class="msg assistant greeting"><div><div class="who">Olivia</div><div class="bub">你好，我是 Olivia（奥莉薇娅）。坐吧，慢慢说——今天是什么把你带到我这儿来的？</div></div></div>
+    <div class="rail-sec">牌桌</div>
+    <nav class="nav">
+      <a class="nav-item" data-screen="home" href="#/home"><svg><use href="#i-chat"></use></svg>对话</a>
+      <a class="nav-item" data-screen="draw" href="#/draw"><svg><use href="#i-spark"></use></svg>抽牌</a>
+      <a class="nav-item" data-screen="reading" href="#/reading"><svg><use href="#i-brain"></use></svg>这副牌在读</a>
+      <a class="nav-item" data-screen="spreads" href="#/spreads"><svg><use href="#i-layers"></use></svg>牌阵库<span class="count">39</span></a>
+    </nav>
+    <div class="rail-sec">档案</div>
+    <nav class="nav">
+      <a class="nav-item" data-screen="care" href="#/care"><svg><use href="#i-heart"></use></svg>关怀</a>
+      <a class="nav-item" data-screen="archive" href="#/archive"><svg><use href="#i-archive"></use></svg>占卜档案</a>
+      <a class="nav-item" data-screen="settings" href="#/settings"><svg><use href="#i-sliders"></use></svg>设置</a>
+    </nav>
+    <div class="rail-today" id="railToday">
+      <div class="rth"><span class="k">今日一牌</span><span class="d" id="railTodayDate"></span></div>
+      <div class="rtb">
+        <div class="tcard is-rev"><img id="railTodayImg" src="/cards/major-17.jpeg" alt="星星"></div>
+        <div class="rtm"><div class="nm" id="railTodayName">星星 · 逆位</div><div class="kw">希望 / 疗愈</div></div>
       </div>
+      <div class="rtt" id="railTodayText">把期待降到「今天比昨天好一点」就够了。</div>
+    </div>
+    <div class="rail-foot">
+      <div class="foot-note"><span class="k">模型</span><span class="v ok" id="railModel"><span class="dot"></span>未配置</span></div>
+      <div class="foot-note"><span class="k">只在这台机器</span><span class="v">127.0.0.1:8765</span></div>
+    </div>
+  </aside>
 
-      <div class="composer">
-        <div id="imgPreview" style="display:none"></div>
-        <div class="composer-row">
-          <label class="img-btn" title="附图（本机 OCR 或云端视觉模型读图）" data-zh-title="附图（本机 OCR 或云端视觉模型读图）"><input id="imgInput" type="file" accept="image/*" multiple hidden><span class="sr-only" data-i18n="附图">附图</span></label>
-          <textarea id="input" rows="1" placeholder="说说你的心事…"></textarea>
-          <button class="send" id="sendBtn">发送</button>
-          <button class="send stop" id="stopBtn" hidden title="停止这一轮回复">停止</button>
+  <!-- 主内容：一屏一个 section，靠 JS 切换 -->
+  <main class="main" id="main">
+
+    <!-- ---------- 对话 ---------- -->
+    <section class="screen bb-home" data-screen="home" hidden>
+      <header class="topbar">
+        <h1>对话</h1><span class="sep"></span><span class="meta" id="homeMeta">今晚 · 新的对话</span>
+        <div class="topbar-right">
+          <button class="btn btn-quiet" id="speakBtn">朗读</button>
+          <button class="btn" id="newChatBtn"><svg><use href="#i-plus"></use></svg>新的一次</button>
         </div>
-        <div class="hint"><span><kbd>Enter</kbd> <span data-i18n="发送">发送</span> · <kbd>Shift</kbd>+<kbd>Enter</kbd> <span data-i18n="换行">换行</span></span><span data-i18n="抽牌与牌义都在本地完成">抽牌与牌义都在本地完成</span></div>
+      </header>
+      <div class="convo" id="convo">
+        <div class="convo-inner">
+          <div class="daymark" id="daymark"></div>
+          <div class="greeting" id="greeting">
+            <div class="float-cards">
+              <div class="tcard"><img src="/cards/major-17.jpeg" alt="星星"></div>
+              <div class="tcard"><img src="/cards/major-03.jpeg" alt="皇后"></div>
+            </div>
+            <div class="who-line"><i></i><span>Olivia</span></div>
+            <h2>晚上好。牌在抽屉里，<br>不用急着抽<em>——先说说今天。</em></h2>
+            <p class="sub" id="greetingSub">说得慢一点也没关系，我在。</p>
+          </div>
+          <div id="chat"></div>
+        </div>
       </div>
-    </div>
+      <div class="composer" id="composer">
+        <div class="composer-inner">
+          <div class="composer-box">
+            <textarea id="input" placeholder="说你想说的……（Enter 发送，Shift + Enter 换行）" aria-label="输入消息"></textarea>
+            <div id="imgPreview" hidden></div>
+            <div class="composer-bar">
+              <label class="icon-btn" title="发一张图"><svg><use href="#i-plus"></use></svg><input type="file" id="imgInput" accept="image/*" hidden></label>
+              <a class="icon-btn" href="#/spreads" aria-label="换牌阵"><svg><use href="#i-layers"></use></svg></a>
+              <span class="tip" id="composerTip">牌桌已就绪 · 本地抽牌</span>
+              <button class="send" id="sendBtn" aria-label="发送"><svg><use href="#i-arrow-up"></use></svg></button>
+              <button class="btn btn-quiet" id="stopBtn" hidden>停止</button>
+            </div>
+          </div>
+          <div class="composer-note">
+            <span>她不会替你决定，也不会预测具体的事。</span>
+            <a href="#/settings">安全边界与求助资源</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 抽牌 ---------- -->
+    <section class="screen bb-draw" data-screen="draw" hidden>
+      <header class="topbar">
+        <h1>抽牌</h1><span class="sep"></span><span class="counter"><b id="cntDone">0</b> / <span id="cntAll">6</span></span>
+        <div class="topbar-right">
+          <label class="spick"><select id="spreadSelect" aria-label="选牌阵"></select></label>
+        </div>
+      </header>
+      <div class="draw">
+        <div class="stage">
+          <div class="board-wrap" id="boardWrap"><div class="board" id="board"></div></div>
+          <div class="deck-wrap">
+            <div class="deck-arc" id="deckArc"></div>
+            <div class="deck-foot">
+              <button class="btn btn-gold" id="randomBtn">一键真随机</button>
+              <button class="btn btn-quiet" id="resetBtn">撤回重选</button>
+              <span class="foot-note" id="leftNote">从牌叠里挑，或用系统熵直接抽</span>
+            </div>
+          </div>
+        </div>
+        <aside class="aside" id="drawAside">
+          <div class="aside-h"><h2>牌位</h2><button class="aside-toggle" id="asideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div class="pp-h" id="ppH">六张 · 二选一</div>
+          <div class="pp-list" id="ppList"></div>
+          <div class="pp-mini">
+            <div class="pp-mini-h"><span>牌阵示意</span><span id="ppMiniGrid">5 × 4</span></div>
+            <div class="pp-canvas" id="ppCanvas"></div>
+          </div>
+          <div class="pp-foot">
+            <div class="kv"><span>牌阵</span><b id="pfSpread">二选一</b></div>
+            <div class="kv"><span>布局</span><b id="pfGrid">5 × 4</b></div>
+            <div class="pp-note">坐标来自 spreads.py 的 LAYOUTS · 抽牌零 API</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- 这副牌在读 ---------- -->
+    <section class="screen bb-reading" data-screen="reading" hidden>
+      <header class="topbar">
+        <h1>这副牌在读</h1><span class="sep"></span><span class="meta" id="readMeta">二选一 · 六张</span>
+        <div class="topbar-right"><a class="btn" href="#/home">回到对话</a></div>
+      </header>
+      <div class="reader">
+        <div class="read-main">
+          <div class="read-inner" id="readInner">
+            <div class="rh"><span class="who">Olivia 的读法</span><h2 id="readTitle">先整副看一遍，再一张张往下读</h2></div>
+            <div class="strip" id="readStrip"></div>
+            <div class="layers" id="readLayers"></div>
+            <div class="pull" id="readPull"></div>
+            <div class="next" id="readNext"></div>
+            <div class="bound">她不会预测具体事件或日期，也不替你决定。牌说的是此刻的处境、可看见的选择，和你可以怎么走。</div>
+          </div>
+        </div>
+        <aside class="aside read-side" id="readAside">
+          <div class="aside-h"><h2>牌位与摆位</h2><button class="aside-toggle" id="readAsideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div class="rsb">
+            <div class="rsb-h"><span>这一副摆在哪</span><span id="rsbGrid">5 × 4</span></div>
+            <div class="rsb-canvas" id="rsbCanvas"></div>
+            <div class="rsb-foot">按牌阵的真实坐标摆放 · 点牌位跳到对应解读</div>
+          </div>
+          <div class="aside-h"><h2>位置在问什么</h2></div>
+          <div class="rrows" id="readRows"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- 牌阵库 ---------- -->
+    <section class="screen bb-library" data-screen="spreads" hidden>
+      <header class="topbar">
+        <h1>牌阵库</h1><span class="sep"></span><span class="meta">39 个牌阵 · 本地几何</span>
+      </header>
+      <div class="library">
+        <div class="lib-main" id="libMain">
+          <div class="lib-inner">
+            <div class="cats" id="cats"></div>
+            <div id="groups"></div>
+          </div>
+        </div>
+        <aside class="aside lib-side" id="libAside">
+          <div class="aside-h"><h2>选中牌阵</h2><button class="aside-toggle" id="libAsideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div class="side-name"><span id="sideCount">6 张</span><h2 id="sideName">二选一</h2><p id="sideDesc"></p></div>
+          <div class="side-tag" id="sideMeta"></div>
+          <div class="aside-h"><h2 id="sidePosH">6个位置分别在看什么</h2></div>
+          <div class="side-list" id="sideList"></div>
+          <a class="btn btn-gold side-go" id="sideGo" href="#/draw">用这个牌阵抽牌</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- 关怀 ---------- -->
+    <section class="screen bb-care" data-screen="care" hidden>
+      <header class="topbar">
+        <h1>关怀</h1><span class="sep"></span><span class="meta">定时、盯事、目标与档案</span>
+      </header>
+      <div class="care">
+        <div class="care-main">
+          <div class="care-inner">
+            <div class="ch"><h2>她记得的事，和你愿意让她记得的</h2><p>都只保存在这台机器。</p></div>
+            <div class="overview">
+              <div class="ov"><b id="careTasks">0</b><span>在盯的事</span></div>
+              <div class="ov"><b id="careStreak">0</b><span>连续每日一牌</span></div>
+              <div class="ov"><b id="careGoals">0</b><span>目标在推进</span></div>
+              <div class="ov"><b id="careUnread">0</b><span>未读提醒</span></div>
+            </div>
+            <div class="care-list" id="careList"></div>
+            <div class="aside-h"><h2>她记得的关于你的事</h2><span class="link" id="factCount">0 条</span></div>
+            <div id="facts"></div>
+          </div>
+        </div>
+        <aside class="aside care-side" id="careAside">
+          <div class="aside-h"><h2>提醒的开关</h2><button class="aside-toggle" id="careAsideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div class="setting"><div><b>每日一牌提醒</b><span>睡前 22:00</span></div><label class="sw"><input type="checkbox" id="careDailyCard"><i></i></label></div>
+          <div class="setting"><div><b>盯的事到点问一句</b><span>只在你说过的时间</span></div><label class="sw"><input type="checkbox" id="careWatchers"><i></i></label></div>
+          <div class="setting"><div><b>目标进度提示</b><span>推进时轻轻提一次</span></div><label class="sw"><input type="checkbox" id="careGoalNudge"><i></i></label></div>
+          <div class="bound-card">关怀面板只在触发危机时自动打开，平时没有入口，也不会打断你。这里的一切都能关掉。</div>
+          <button class="btn btn-quiet" id="careRefresh">刷新数据</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- 占卜档案 ---------- -->
+    <section class="screen bb-archive" data-screen="archive" hidden>
+      <header class="topbar">
+        <h1>占卜档案</h1><span class="sep"></span><span class="meta" id="arcMeta">保存在这台机器</span>
+      </header>
+      <div class="arch">
+        <div class="arch-main">
+          <div class="arch-inner">
+            <div class="ah"><h2>每一次问过的话，都留在这里</h2><p>她不会翻出来主动说，除非你要。</p></div>
+            <div class="toolbar">
+              <label class="search"><svg><use href="#i-archive"></use></svg><input id="arcSearch" placeholder="搜一句话、一张牌、一个问题"></label>
+              <div class="seg" id="arcSeg"><a class="on" data-f="all">全部</a><a data-f="draw">抽过牌</a><a data-f="star">星标</a></div>
+            </div>
+            <div id="arcList"></div>
+          </div>
+        </div>
+        <aside class="aside arch-side" id="archAside">
+          <div class="aside-h"><h2>这些日子问得最多</h2><button class="aside-toggle" id="archAsideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div id="arcStats"></div>
+          <div class="aside-h"><h2>常问的方向</h2></div>
+          <div id="arcTopics"></div>
+          <div class="note">只统计你已经问过的，不给建议、不预测。</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- 设置 ---------- -->
+    <section class="screen bb-settings" data-screen="settings" hidden>
+      <header class="topbar">
+        <h1>设置</h1><span class="sep"></span><span class="meta">都在这台机器</span>
+      </header>
+      <div class="settings">
+        <div class="set-main">
+          <div class="set-inner" id="setInner">
+            <div class="sh"><h2>她的读法，和你愿意让她知道多少</h2><p>所有设置只写进本地配置。</p></div>
+            <div class="set-group">
+              <div class="sg-h">模型</div>
+              <div class="model-card">
+                <div><b id="modelName">deepseek-v4-pro</b><span id="modelBase">本地接入 · 127.0.0.1</span></div>
+                <span class="state" id="modelState">未配置</span>
+              </div>
+              <label class="field"><span>接口地址</span><input id="cfgBaseUrl" placeholder="https://api.example.com/v1"></label>
+              <label class="field"><span>模型</span><input id="cfgModel" placeholder="模型名"></label>
+              <label class="field"><span>密钥</span><input type="password" id="cfgApiKey" placeholder="留空保留已保存的密钥"></label>
+              <div class="sg-acts"><button class="btn btn-quiet" id="testConnBtn">测试连接</button><button class="btn btn-gold" id="saveCfgBtn">保存</button><span class="mnote" id="cfgStatus"></span></div>
+            </div>
+            <div class="set-group">
+              <div class="sg-h">记忆</div>
+              <div class="setting"><div><b>记住聊过的内容</b><span>只在这台机器</span></div><label class="sw"><input type="checkbox" id="memEnabled" checked><i></i></label></div>
+              <div class="setting"><div><b>关怀面板里的事</b><span>你亲口说的才记</span></div><label class="sw"><input type="checkbox" id="careMemory" checked><i></i></label></div>
+              <div class="sg-acts"><button class="btn btn-quiet" id="exportBtn">导出全部数据</button><label class="btn btn-quiet">导入备份<input type="file" id="importInput" hidden></label></div>
+            </div>
+            <div class="set-group" id="safety">
+              <div class="sg-h">开口的方式</div>
+              <div class="setting"><div><b>每日一牌</b><span>睡前 22:00</span></div><label class="sw"><input type="checkbox" id="dailyCard" checked><i></i></label></div>
+              <div class="setting"><div><b>盯的事到点问一句</b><span>只在你说过的时间</span></div><label class="sw"><input type="checkbox" id="watcherNudge" checked><i></i></label></div>
+              <div class="setting"><div><b>危机内容优先处理</b><span>不发牌、不调模型、不写记忆</span></div><span class="tag tag-gold">始终开启</span></div>
+            </div>
+            <div class="set-group">
+              <div class="sg-h">外观</div>
+              <div class="setting"><div><b>减少动效</b><span>关掉漂浮与闪烁</span></div><label class="sw"><input type="checkbox" id="reduceMotion"><i></i></label></div>
+              <label class="field"><span>语言</span><select id="langSelect"><option value="zh">中文</option><option value="en">English</option></select></label>
+            </div>
+          </div>
+        </div>
+        <aside class="aside set-side" id="setAside">
+          <div class="aside-h"><h2>这台机器</h2><button class="aside-toggle" id="setAsideToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+          <div class="kv"><span>地址</span><b>127.0.0.1:8765</b></div>
+          <div class="kv"><span>版本</span><b id="svVersion">1.3.0</b></div>
+          <div class="kv"><span>牌库</span><b>78 / 78</b></div>
+          <div class="kv"><span>牌阵</span><b id="svSpreads">39 种</b></div>
+          <div class="aside-h"><h2>数据放在哪</h2></div>
+          <div class="kv"><span>聊天与记忆</span><b>本地文件</b></div>
+          <div class="kv"><span>上传</span><b>无</b></div>
+          <div class="danger-box">清除数据与密钥只影响这台机器；导出备份请先保存好文件。</div>
+          <button class="btn btn-quiet" id="clearKeyBtn">清除已保存的密钥</button>
+        </aside>
+      </div>
+    </section>
+
   </main>
-</div>
 
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="title-overlay">
-  <div class="sheet">
-    <h2 id="title-overlay">接入设置</h2>
-    <p class="desc">选择后端并填入你自己的 API key。密钥只保存在本机 <code>agent/config.json</code>，不会上传。</p>
+  <!-- 右栏（对话屏）：本次牌阵 -->
+  <aside class="aside" id="board" hidden>
+    <div class="aside-h"><h2>这次牌阵</h2><button class="aside-toggle" id="boardToggle" aria-label="收起右栏" title="收起右栏">›</button></div>
+    <div class="spread-title"><span class="t" id="boardName">还没抽牌</span><span class="n" id="boardCount"></span></div>
+    <div class="steps" id="boardSteps"></div>
+    <div class="seed"><b>SEED</b>本地抽牌 · 零 API</div>
+    <div class="aside-h"><h2>她记得的</h2><a class="link" href="#/archive">全部</a></div>
+    <div class="mem" id="boardMem"></div>
+  </aside>
 
-    <div class="field">
-      <label>后端预设</label>
-      <select id="preset">
-        <option value="deepseek-flash">DeepSeek Flash（快·省）</option>
-        <option value="deepseek-v4-pro">DeepSeek V4 Pro（强）</option>
-        <option value="deepseek-chat">DeepSeek Chat（旧版）</option>
-        <option value="ollama">本机 Ollama</option>
-        <option value="anthropic">Anthropic Claude（原生协议）</option>
-        <option value="gemini">Google Gemini（原生协议）</option>
-        <option value="custom">自定义（OpenAI 兼容）</option>
-      </select>
-      <div class="note" id="presetNote"></div>
-    </div>
+</div><!-- /shell -->
 
-    <div class="field">
-      <label>模型协议</label>
-      <select id="protocol">
-        <option value="auto">自动识别（按接口地址猜）</option>
-        <option value="openai">OpenAI 兼容（/chat/completions）</option>
-        <option value="anthropic">Anthropic Messages API</option>
-        <option value="gemini">Gemini generateContent（SSE）</option>
-      </select>
-      <div class="note">只有选了对应协议，才会用原生流式与工具调用格式；「自动」按接口地址识别。</div>
-    </div>
-
-    <div class="field">
-      <label>接口地址 base_url</label>
-      <input id="baseUrl" placeholder="https://api.deepseek.com/v1">
-    </div>
-    <div class="row">
-      <div class="field"><label>模型 model（可下拉选，也可手填）</label><input id="model" list="modelChoices" placeholder="deepseek-flash"><datalist id="modelChoices"><option value="deepseek-flash"><option value="deepseek-v4-pro"><option value="deepseek-chat"><option value="deepseek-reasoner"></datalist></div>
-      <div class="field">
-        <label>API key</label>
-        <input id="apiKey" type="password" placeholder="sk-…（留空则不覆盖已保存的）">
-        <div class="key-note"><span id="keyState">未保存密钥</span><button type="button" id="clearKeyBtn" class="link-btn" hidden>清除已保存的密钥</button></div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="field"><label>temperature</label><input id="temp" type="number" step="0.1" value="0.8"></div>
-      <div class="field"><label>超时（秒）</label><input id="timeout" type="number" value="120"></div>
-    </div>
-    <!-- 工具调用同样默认开启、不可关闭：隐藏的 checked+disabled 输入框兼容 collectConfig() -->
-    <input type="checkbox" id="toolsEnabled" checked disabled style="display:none">
-    <div class="switch switch-static" title="工具调用默认开启，不可关闭"><svg class="lock-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.1"></circle><path d="M6.3 10.5l2.6 2.6 4.9-5.4"></path></svg><div class="lock-body"><span class="lock-name"><span data-i18n="工具调用">工具调用</span><span class="lock-tag" data-i18n="默认开启 · 不可关闭">默认开启 · 不可关闭</span></span><span class="lock-sub" data-i18n="检索 / 记忆 / 知识库 / 危机检查 · 抽牌始终在本地">检索 / 记忆 / 知识库 / 危机检查 · 抽牌始终在本地</span></div></div>
-    <!-- 语气系统默认开启、不可关闭：保留隐藏的 checked+disabled 输入框以兼容 collectConfig()，UI 上只做说明 -->
-    <input type="checkbox" id="toneEnabled" checked disabled style="display:none">
-    <div class="switch switch-static" title="语气系统默认开启，不可关闭"><svg class="lock-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.1"></circle><path d="M6.3 10.5l2.6 2.6 4.9-5.4"></path></svg><div class="lock-body"><span class="lock-name"><span data-i18n="语气系统">语气系统</span><span class="lock-tag" data-i18n="默认开启 · 不可关闭">默认开启 · 不可关闭</span></span><span class="lock-sub" data-i18n="奥莉薇娅的女性塔罗师口吻 + 自然非暴力沟通">奥莉薇娅的女性塔罗师口吻 + 自然非暴力沟通</span></div></div>
-    <p class="desc" style="margin:4px 0 12px;font-size:var(--fs-caption)">Olivia 始终用更贴近真人的女性塔罗师语气说话，自然地先听见你的感受、再给方向；不喊术语、不演角色。这是她的一部分，无法关闭。</p>
-    <label class="switch"><input type="checkbox" id="prophecyEnabled"> 🔮 预言模式 <span style="color:var(--warn-ink)">（仅供娱乐，可随时开关）</span></label>
-    <p class="desc" style="margin:4px 0 12px;font-size:var(--fs-caption)">开启后，Olivia 会用"展望/趋势"的口吻解牌并附上"仅供娱乐"提示。<b>医疗、法律、财务、危机等安全边界仍然不放开</b>；关闭即恢复"不预测具体事件"的常规模式。</p>
-
-    <label class="switch"><input type="checkbox" id="occultEnabled"> <span aria-hidden="true">◈</span> <span data-i18n="神秘学模式">神秘学模式</span> <span style="color:var(--warn-ink)" data-i18n="（通灵 / 召唤 / 仪式 · 可随时开关）">（通灵 / 召唤 / 仪式 · 可随时开关）</span></label>
-    <p class="desc" style="margin:4px 0 12px;font-size:var(--fs-caption)" data-i18n="开启后可以正面聊通灵、召唤、仪式与神秘学体系，也可以用塔罗照见这类经验；不给可能伤到人的实操步骤，也不冒充通灵者。医疗、法律、财务与危机边界仍不放开。语境库在 agent/knowledge/occult/，随时可以往里放资料。">开启后可以正面聊通灵、召唤、仪式与神秘学体系，也可以用塔罗照见这类经验；不给可能伤到人的实操步骤，也不冒充通灵者。医疗、法律、财务与危机边界仍不放开。语境库在 agent/knowledge/occult/，随时可以往里放资料。</p>
-
-    <div class="field" style="margin:18px 0 4px;border-top:1px solid var(--line);padding-top:16px">
-      <label><span data-i18n="主动关怀">主动关怀</span> <span id="careBadge" class="care-badge" hidden>0</span></label>
-      <p class="desc" style="margin:4px 0 8px;font-size:var(--fs-caption)" data-i18n="定时问候、每天一张牌、盯事提醒；到点写好的消息进收件箱。关怀页只在触发危机时自动跳转，平时没有入口，也不会打断你。">定时问候、每天一张牌、盯事提醒；到点写好的消息进收件箱。<b>关怀页只在触发危机时自动跳转</b>，平时没有入口，也不会打断你。</p>
-      <button id="careSettingsBtn" type="button" class="btn btn--sm care-entry-btn" data-i18n="打开「主动关怀」设置">打开「主动关怀」设置</button>
-    </div>
-
-    <details style="margin:14px 0;border-top:1px solid var(--line);padding-top:12px">
-      <summary style="cursor:pointer;color:var(--accent-ink)">👁 看图：本机 OCR + 云端视觉（选填）</summary>
-      <p class="desc" style="margin:8px 0">纯文本模型也能"看图"。<b>默认就能读文字截图</b>：图先过本机 OCR，把上面的字读出来交给主模型，离线、不上传。画面类的内容（照片、构图、颜色）才需要下面这些云端视觉模型。</p>
-      <div class="status" id="ocrStatus"></div>
-      <label class="switch"><input type="checkbox" id="visionEnabled"> 启用云端视觉识别</label>
-      <div class="field"><label>视觉 API 预设</label>
-        <select id="visionPreset">
-          <option value="custom">自定义（OpenAI 兼容）</option>
-          <option value="openai">OpenAI (gpt-4o-mini)</option>
-          <option value="qwen">通义千问 VL</option>
-          <option value="glm">智谱 GLM-4V</option>
-          <option value="moonshot">Moonshot 视觉</option>
-        </select>
-      </div>
-      <div class="field"><label>接口地址</label><input id="visionBase" placeholder="https://api.openai.com/v1"></div>
-      <div class="row">
-        <div class="field"><label>视觉模型</label><input id="visionModel" placeholder="gpt-4o-mini"></div>
-        <div class="field"><label>API key</label><input id="visionKey" type="password" placeholder="留空则不覆盖"></div>
-      </div>
-      <div class="status" id="visionStatus"></div>
-      <button id="visionSaveBtn" style="margin-top:8px">保存视觉设置</button>
-    </details>
-
-    <div class="status" id="testStatus"></div>
-    <div class="field" style="margin-top:14px">
-      <label>已加载的专业资料（knowledge/）</label>
-      <div class="doclist" id="docList">加载中…</div>
-    </div>
-
-    <details style="margin:14px 0;border-top:1px solid var(--line);padding-top:12px">
-      <summary style="cursor:pointer;color:var(--accent-ink)">成本与上下文（每日预算 / 历史裁剪）</summary>
-      <div class="row" style="margin-top:10px">
-        <div class="field"><label>每日 token 预算（0 = 不限制）</label><input id="budget" type="number" min="0" step="1000" value="0"></div>
-        <div class="field"><label>单轮最大输出 token（0 = 后端默认）</label><input id="maxOut" type="number" min="0" step="128" value="0"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>最多带多少条历史</label><input id="maxHist" type="number" min="2" value="20"></div>
-        <div class="field"><label>历史字符上限</label><input id="maxChars" type="number" min="2000" step="1000" value="24000"></div>
-      </div>
-      <div class="status" id="usageStatus"></div>
-      <label class="switch"><input type="checkbox" id="secondCheck"> 模糊表达时再做一次安全分类（会多一次很小的模型调用）</label>
-    </details>
-
-    <details style="margin:14px 0;border-top:1px solid var(--line);padding-top:12px">
-      <summary style="cursor:pointer;color:var(--accent-ink)">数据备份与迁移（记忆 / 笔记 / 定时 / 盯事）</summary>
-      <p class="desc" style="margin:8px 0">导出文件包含你的画像、线索、抽牌历史、笔记、定时任务与盯事规则，<b>不包含 API key</b>。导入为合并模式，不会清空现有数据。</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="exportAllBtn">导出全部数据</button>
-        <label class="img-btn" style="cursor:pointer;padding:8px 14px;border-radius:var(--radius-sm);box-shadow:var(--sh-xs)">导入备份<input id="importAllInput" type="file" accept="application/json,.json" hidden></label>
-      </div>
-      <div class="status" id="backupStatus"></div>
-    </details>
-
-    <div class="actions">
-      <button id="testBtn">测试连接</button>
-      <button id="closeBtn">取消</button>
-      <button class="primary" id="saveBtn">保存</button>
-    </div>
+<!-- 覆盖层：真实功能入口（设置/记忆/知识库/会话簿/关怀/抽牌舞台等）保留于 DOM，UI 通过按钮打开 -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="接入设置">
+  <div class="ov-box">
+    <div class="ov-h"><h2>接入设置</h2><button id="closeBtn" class="ov-x" aria-label="关闭">×</button></div>
+    <label class="field"><span>预设</span><select id="preset"><option>deepseek</option><option>openai</option><option>custom</option></select></label>
+    <label class="field"><span>接口地址</span><input id="baseUrl" placeholder="https://api.example.com/v1"></label>
+    <label class="field"><span>模型</span><input id="model" placeholder="模型名"></label>
+    <label class="field"><span>密钥</span><input type="password" id="apiKey" placeholder="留空保留已保存的密钥"><span id="keyState" class="mnote"></span></label>
+    <button id="clearKeyBtn2" class="link-btn">清除已保存的密钥</button>
+    <label class="field"><span>温度</span><input type="number" id="temp" min="0" max="2" step="0.1" value="0.8"></label>
+    <label class="check"><input type="checkbox" id="toolsEnabled" checked><span>启用工具</span></label>
+    <label class="check"><input type="checkbox" id="toneEnabled"><span>语气设定</span></label>
+    <label class="check"><input type="checkbox" id="prophecyEnabled"><span>预言模式 · 仅供娱乐</span></label>
+    <label class="check"><input type="checkbox" id="occultEnabled"><span>神秘学模式</span></label>
+    <button id="careSettingsBtn" class="btn btn-quiet">打开「主动关怀」</button>
+    <div id="docList" class="mnote"></div>
+    <div class="ov-acts"><button id="testBtn" class="btn btn-quiet">测试连接</button><span id="testStatus" class="mnote"></span><button id="saveBtn" class="btn btn-gold">保存</button></div>
+    <div class="ov-acts"><button id="exportAllBtn" class="btn btn-quiet">导出全部</button><label class="btn btn-quiet">导入<input type="file" id="importAllInput" hidden></label><span id="backupStatus" class="mnote"></span></div>
   </div>
 </div>
 
-<div class="overlay" id="memOverlay" role="dialog" aria-modal="true" aria-labelledby="title-memOverlay">
-  <div class="sheet">
-    <h2 id="title-memOverlay">记忆管理</h2>
-    <p class="desc">Olivia 记住的关于你的信息只存在本机 <code>agent/data/memory.db</code>。你可以在这里查看、固定、删除或全部清空。</p>
-    <label class="switch"><input type="checkbox" id="memEnabled"> 启用长期记忆</label>
-    <div class="mem-tabs">
-      <button data-tab="facts" class="active">线索</button>
-      <button data-tab="draws">抽牌历史</button>
-      <button data-tab="profile">画像</button>
-    </div>
-    <div class="mem-list" id="memList">加载中…</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <button id="memAddBtn">＋ 添加线索</button>
-      <button id="memTidyBtn">整理去重</button>
-      <button id="memForgetBtn">忘掉最近 3 条</button>
-      <button class="danger" id="memClearBtn">清空全部</button>
-    </div>
-    <div class="status" id="memStatus"></div>
-    <div class="actions"><button class="primary" id="memCloseBtn">完成</button></div>
+<div class="overlay" id="memOverlay" role="dialog" aria-modal="true" aria-label="记忆管理">
+  <div class="ov-box">
+    <div class="ov-h"><h2>记忆管理</h2><button id="memCloseBtn" class="ov-x" aria-label="关闭">×</button></div>
+    <label class="check"><input type="checkbox" id="memEnabled2" checked><span>记住聊过的内容</span></label>
+    <div class="mem-tabs"><button data-tab="facts" class="active">关于你的事</button><button data-tab="draws">抽过的牌</button><button data-tab="profile">画像</button></div>
+    <div id="memList" class="ov-list"></div>
+    <div class="ov-acts"><button id="memAddBtn" class="btn btn-quiet">添加一条</button><button id="memTidyBtn" class="btn btn-quiet">整理去重</button><button id="memForgetBtn" class="btn btn-quiet">忘掉最近的</button><button id="memClearBtn" class="btn btn-quiet">清空记忆</button></div>
+    <div id="memStatus" class="mnote"></div>
   </div>
 </div>
 
-<div class="overlay" id="kbOverlay" role="dialog" aria-modal="true" aria-labelledby="title-kbOverlay">
-  <div class="sheet">
-    <h2 id="title-kbOverlay">个人知识库 · 归档</h2>
-    <p class="desc">长期保存重要笔记、清单与决定，本机 <code>agent/data/kb.db</code>。聊天里说"记到知识库"会自动归档，也能在这里手动管理；Olivia 会在相关时自然引用。</p>
-    <div class="mem-list" id="kbList">加载中…</div>
-    <div class="row" style="margin-top:12px">
-      <div class="field"><label>标题</label><input id="kbTitle" placeholder="例如：我的边界清单"></div>
-      <div class="field"><label>标签</label><input id="kbTags" placeholder="健康, 工作"></div>
-    </div>
-    <div class="field"><label>内容</label><textarea id="kbContent" placeholder="要归档的内容……" style="border:1px solid var(--line);border-radius:8px"></textarea></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button id="kbAddBtn" class="primary">＋ 添加笔记</button>
-      <button id="kbArchiveBtn">从记忆归档</button>
-      <button id="kbExportBtn">导出 Markdown</button>
-    </div>
-    <div class="status" id="kbStatus"></div>
-    <div class="actions"><button class="primary" id="kbCloseBtn">完成</button></div>
+<div class="overlay" id="kbOverlay" role="dialog" aria-modal="true" aria-label="个人知识库">
+  <div class="ov-box">
+    <div class="ov-h"><h2>个人知识库</h2><button id="kbCloseBtn" class="ov-x" aria-label="关闭">×</button></div>
+    <div id="kbList" class="ov-list"></div>
+    <label class="field"><span>标题</span><input id="kbTitle"></label>
+    <label class="field"><span>标签</span><input id="kbTags"></label>
+    <label class="field"><span>内容</span><textarea id="kbContent"></textarea></label>
+    <div class="ov-acts"><button id="kbAddBtn" class="btn btn-gold">加入</button><button id="kbArchiveBtn" class="btn btn-quiet">归档记忆</button><button id="kbExportBtn" class="btn btn-quiet">导出</button></div>
+    <div id="kbStatus" class="mnote"></div>
   </div>
 </div>
 
-<div class="overlay" id="shelfOverlay" role="dialog" aria-modal="true" aria-labelledby="title-shelfOverlay">
-  <div class="sheet">
-    <h2 id="title-shelfOverlay">会话簿</h2>
-    <p class="desc">每次对话都留一本册子，只存在这台电脑的浏览器里。刷新、关页都还在；点开地址栏的 <code>#/chat/…</code> 也能直接回到那一页。API 密钥不随册子保存。</p>
-    <div id="shelfList">加载中…</div>
-    <div class="actions">
-      <button id="shelfNewBtn">＋ 新的一页</button>
-      <button class="primary" id="shelfCloseBtn">关闭</button>
-    </div>
+<div class="overlay" id="shelfOverlay" role="dialog" aria-modal="true" aria-label="会话簿">
+  <div class="ov-box">
+    <div class="ov-h"><h2>会话簿</h2><button id="shelfCloseBtn" class="ov-x" aria-label="关闭">×</button></div>
+    <div id="shelfList" class="ov-list"></div>
+    <button id="shelfNewBtn" class="btn btn-gold">新对话</button>
   </div>
 </div>
 
-<div class="overlay" id="careOverlay" role="dialog" aria-modal="true" aria-labelledby="title-careOverlay">
-  <div class="sheet">
-    <h2 id="title-careOverlay">主动关怀 · Always-on</h2>
-    <p class="desc">让 Olivia 在后台定时主动关心你。到点后它会结合记忆写一条消息，存进收件箱并弹桌面通知。只在本机运行，静默时段不打扰。</p>
-    <label class="switch"><input type="checkbox" id="careMaster"> 启用主动关怀（总开关）</label>
-    <div class="row">
-      <div class="field"><label>静默开始</label><input id="quietStart" placeholder="22:00"></div>
-      <div class="field"><label>静默结束</label><input id="quietEnd" placeholder="08:00"></div>
-    </div>
-    <div class="status" id="careStatus"></div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">目标 · 下一步 <span class="desc" style="font-weight:400">（你定方向，Olivia 只回访、不替你推进）</span></h3>
-    <p class="desc" style="margin:4px 0">这里放你正在推进的事。每个目标有状态和下一步；标注「建议」的下一步是 Olivia 提的，只有你点头才算数。</p>
-    <div id="goalList" class="mem-list">加载中…</div>
-    <div class="row" style="margin-top:10px">
-      <div class="field"><label>目标</label><input id="goalTitle" placeholder="例如：准备心理咨询考试"></div>
-      <div class="field"><label>背景备注（可选）</label><input id="goalNote" placeholder="为什么重要、时间线…"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button id="goalAddBtn">＋ 新建目标</button>
-    </div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">定时任务</h3>
-    <div id="taskList" class="mem-list">加载中…</div>
-    <div class="row" style="margin-top:10px">
-      <div class="field"><label>名称</label><input id="taskName" placeholder="早安问候"></div>
-      <div class="field"><label>意图（关心什么）</label><input id="taskIntent" placeholder="问候我，提醒今天照顾好自己"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>频率</label>
-        <select id="taskKind">
-          <option value="daily">每天</option>
-          <option value="weekly">每周</option>
-          <option value="interval">每隔 N 分钟</option>
-          <option value="once">仅一次</option>
-        </select>
-      </div>
-      <div class="field" id="taskWeekdayField" style="display:none"><label>星期</label>
-        <select id="taskWeekday">
-          <option value="0">周一</option><option value="1">周二</option>
-          <option value="2">周三</option><option value="3">周四</option>
-          <option value="4">周五</option><option value="5">周六</option>
-          <option value="6">周日</option>
-        </select>
-      </div>
-      <div class="field"><label id="taskTimeLabel">时间 / 间隔</label><input id="taskTime" placeholder="09:00 或 120"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button id="taskAddBtn">＋ 添加任务</button>
-      <button id="careRunBtn">立即检查一次</button>
-    </div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">每日一牌</h3>
-    <p class="desc" style="margin:4px 0">每天到点，Olivia 在本地客观抽一张牌写进收件箱。不调用模型，没有 key 也照常送达。</p>
-    <div class="row">
-      <div class="field"><label>推送时间</label><input id="dailyCardTime" placeholder="08:00" value="08:00"></div>
-      <div class="field" style="display:flex;align-items:flex-end"><button id="dailyCardBtn">开启每日一牌</button></div>
-    </div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">盯事 · 条件触发 <span class="desc" style="font-weight:400">（盯住一件事，满足条件才提醒）</span></h3>
-    <p class="desc" style="margin:4px 0">不用模型，纯规则判断：定时抓取网页 / RSS / JSON 接口 / 天气，命中条件才写进收件箱。数据源失败不会打扰你。</p>
-    <div id="watcherList" class="mem-list">加载中…</div>
-    <div class="row" style="margin-top:10px">
-      <div class="field"><label>名称</label><input id="watchName" placeholder="北京天气"></div>
-      <div class="field"><label>提醒我（意图）</label><input id="watchIntent" placeholder="降温了记得加衣服"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>数据源</label>
-        <select id="watchSource">
-          <option value="http">网页 / 文本</option>
-          <option value="rss">RSS / Atom 订阅</option>
-          <option value="json">JSON 接口</option>
-          <option value="weather">天气（无需 key）</option>
-        </select>
-      </div>
-      <div class="field"><label>规则</label>
-        <select id="watchRule">
-          <option value="contains">包含关键词</option>
-          <option value="not_contains">不含关键词</option>
-          <option value="regex">正则匹配</option>
-          <option value="gt">数值 &gt;</option>
-          <option value="gte">数值 ≥</option>
-          <option value="lt">数值 &lt;</option>
-          <option value="lte">数值 ≤</option>
-          <option value="changed">内容变化</option>
-          <option value="new_item">新条目（RSS）</option>
-          <option value="always">每次都触发</option>
-        </select>
-      </div>
-    </div>
-    <div class="field"><label id="watchUrlLabel">网址</label><input id="watchUrl" placeholder="https://example.com/news"></div>
-    <div class="row">
-      <div class="field"><label>关键词 / 正则</label><input id="watchKeyword" placeholder="涨价"></div>
-      <div class="field"><label>数值阈值</label><input id="watchThreshold" placeholder="例如 10"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>城市（天气源）</label><input id="watchCity" placeholder="北京"></div>
-      <div class="field"><label>字段路径（JSON 源）</label><input id="watchField" placeholder="current.temperature_2m"></div>
-    </div>
-    <div class="row">
-      <div class="field"><label>检查间隔（分钟）</label><input id="watchInterval" placeholder="60"></div>
-      <div class="field"><label>触发冷却（分钟）</label><input id="watchCooldown" placeholder="60"></div>
-    </div>
-    <p class="desc" id="watchHint" style="margin:6px 0"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button id="watchAddBtn">＋ 添加盯事</button>
-      <button id="watchCheckBtn">立即检查</button>
-      <button id="watchClearLogBtn">清空日志</button>
-    </div>
-    <h4 style="font-size:var(--fs-small);margin:14px 0 6px;color:var(--muted)">最近判定</h4>
-    <div id="watchLog" class="mem-list">加载中…</div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">主动汇报 · 收件箱 <span id="careUnread" class="care-badge" hidden>0</span></h3>
-    <p class="desc" style="margin:4px 0">Olivia 在后台到点或盯事命中时写来的消息。关联的目标会一并标在消息上。这里只是汇报，决定仍在你手里。</p>
-    <div id="outboxList" class="mem-list care-flow">加载中…</div>
-    <div class="care-foot">
-      <button id="outboxReadBtn">全部标为已读</button>
-    </div>
-
-    <h3 style="font-size:var(--fs-body);font-weight:700;color:var(--accent-ink);margin:16px 0 8px">占卜档案 <span class="desc" style="font-weight:400">（按用户 / 主题回看历史解读）</span></h3>
-    <p class="desc" style="margin:4px 0">每次占卜的时间、问题、牌阵、要点与情绪标签都留在这里，只存本机。情绪标签只记你亲口说过的。</p>
-    <div class="row" style="margin-top:8px">
-      <div class="field"><label>用户</label><input id="arcUser" placeholder="留空看全部"></div>
-      <div class="field"><label>主题 / 关键词</label><input id="arcTopic" placeholder="例如：工作、焦虑"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button id="arcSearchBtn">检索档案</button>
-    </div>
-    <div id="arcList" class="mem-list" style="margin-top:8px">点「检索档案」查看历史。</div>
-    <div class="actions"><button class="primary" id="careCloseBtn">完成</button></div>
+<div class="overlay" id="careOverlay" role="dialog" aria-modal="true" aria-label="主动关怀">
+  <div class="ov-box">
+    <div class="ov-h"><h2>主动关怀</h2><button id="careCloseBtn" class="ov-x" aria-label="关闭">×</button></div>
+    <label class="check"><input type="checkbox" id="careMaster"><span>开启主动关怀</span></label>
+    <label class="field"><span>静音开始</span><input type="time" id="quietStart" value="22:00"></label>
+    <label class="field"><span>静音结束</span><input type="time" id="quietEnd" value="08:00"></label>
+    <div id="careStatus" class="mnote"></div>
+    <div class="aside-h"><h2>目标</h2></div>
+    <div id="goalList" class="ov-list"></div>
+    <label class="field"><span>目标名</span><input id="goalTitle"></label>
+    <label class="field"><span>备注</span><input id="goalNote"></label>
+    <button id="goalAddBtn" class="btn btn-quiet">加目标</button>
+    <div class="aside-h"><h2>定时任务</h2></div>
+    <div id="taskList" class="ov-list"></div>
+    <label class="field"><span>任务名</span><input id="taskName"></label>
+    <label class="field"><span>意图</span><input id="taskIntent"></label>
+    <label class="field"><span>时间</span><input type="time" id="taskTime"></label>
+    <button id="taskAddBtn" class="btn btn-quiet">加任务</button>
+    <div class="ov-acts"><button id="careRunBtn" class="btn btn-gold">现在跑一次</button></div>
+    <div id="watchLog" class="mnote"></div>
   </div>
 </div>
 
-<!-- 全屏牌阵舞台：仿参考仓库的大画布，扇形牌堆环绕中央 grid 牌阵。
-     原生 dialog 提供焦点管理 / Esc 关闭 / top layer，无需自建陷阱。 -->
-<dialog id="stageDialog" class="stage-dialog" aria-labelledby="stageTitle">
-  <div class="stage-top">
-    <div class="stage-heading">
-      <div class="stage-kicker">牌阵 · SPREAD</div>
-      <h2 id="stageTitle">抽牌</h2>
-      <div class="stage-sub" id="stageSub"></div>
-    </div>
-    <button type="button" class="stage-close" id="stageClose" aria-label="关闭牌阵">✕</button>
-  </div>
-  <div class="stage-plane" id="stagePlane">
-    <div class="stage-center" id="stageCenter">
-      <div class="stage-grid-scroll" id="stageGridScroll">
-        <div class="stage-grid" id="stageGrid"></div>
-      </div>
-      <div class="stage-deck" id="stageDeck" role="group" aria-label="牌堆：轻点一张抽牌"></div>
-    </div>
-  </div>
-  <div class="stage-foot">
-    <span class="stage-hint" id="stageHint"></span>
-    <button type="button" class="stage-btn" id="stageShuffle">重选 · 重新洗牌</button>
-    <button type="button" class="stage-btn gold" id="stageRandom">🎲 一键真随机</button>
-  </div>
-  <!-- 点牌后的牌意浮层：必须放在 dialog 内部，否则 showModal 的 top layer 会把它盖住。
-       锚定在被点牌附近，clamp 在视口内。 -->
-  <div class="stage-meaning" id="stageMeaning" hidden role="dialog" aria-label="这张牌的意思">
-    <button type="button" class="sm-close" id="smClose" aria-label="关闭">✕</button>
-    <div class="sm-kicker" id="smPos"></div>
-    <div class="sm-name" id="smName"></div>
-    <div class="sm-meta" id="smMeta"></div>
-    <div class="sm-text" id="smText"></div>
-  </div>
+<dialog id="stageDialog" class="stage-dialog">
+  <div class="stage-top"><h2 id="stageTitle">这副牌</h2><span id="stageSub"></span><button id="stageClose" class="ov-x" aria-label="关闭">×</button></div>
+  <div id="stageCenter"><div id="stageGridScroll"><div id="stageGrid"></div></div><div id="stageDeck"></div></div>
+  <div id="stageHint" class="mnote"></div>
+  <div class="ov-acts"><button id="stageShuffle" class="btn btn-quiet">重选</button><button id="stageRandom" class="btn btn-gold">一键真随机</button></div>
+  <div id="stageMeaning" hidden><button id="smClose" aria-label="关闭">×</button><h3 id="smPos"></h3><b id="smName"></b><span id="smMeta"></span><p id="smText"></p></div>
 </dialog>
 
-<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大牌">
-  <button class="lb-close" id="lbClose" title="关闭（Esc）">✕</button>
-  <div class="lb-inner">
-    <img id="lbImg" alt="">
-    <div class="lb-cap"><b id="lbName"></b><span id="lbPos"></span></div>
-  </div>
-</div>
+<div class="lightbox" id="lightbox" hidden><button id="lbClose" aria-label="关闭">×</button><img id="lbImg" alt=""><div><b id="lbName"></b><span id="lbPos"></span></div></div>
 
 <script src="/static/i18n.js?v=17"></script>
-<script src="/static/app.js?v=44"></script>
+<script src="/static/olivia-ui.js?v=4"></script>
 </body>
 </html>

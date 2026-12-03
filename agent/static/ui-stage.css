@@ -1,0 +1,148 @@
+/* ============================================================
+   Olivia · 抽牌舞台 / 全屏牌阵 / 灯箱
+   从旧 app.css 摘出并按新 SPA 的 DOM（#stageCenter>.slot）适配。
+   ============================================================ */
+
+/* ---------- 全屏牌阵 dialog ---------- */
+dialog.stage-dialog{
+  position:fixed;inset:0;margin:0;padding:0;
+  width:100%;height:100dvh;max-width:none;max-height:none;
+  border:0;background:transparent;color:var(--text);
+  overflow:hidden;
+}
+dialog.stage-dialog:modal{overscroll-behavior:contain}
+dialog.stage-dialog::backdrop{
+  background:radial-gradient(120% 90% at 50% 0%, #171327 0%, #0a0910 62%, #06050b 100%);
+  overscroll-behavior:contain;
+}
+dialog.stage-dialog[open]{
+  display:flex;flex-direction:column;
+  animation:stageIn .28s var(--ease) both;
+}
+@keyframes stageIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+
+.stage-top{
+  flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;
+  gap:16px;padding:22px clamp(18px,4vw,48px) 10px;
+}
+.stage-top h2{
+  margin:0 0 2px;font-family:var(--font-serif);font-weight:400;
+  font-size:clamp(20px,3vw,30px);letter-spacing:.04em;color:var(--text);
+}
+.stage-top>span{font-size:var(--fs-12);color:var(--muted);line-height:1.6}
+.stage-top .ov-x{
+  flex:0 0 auto;min-width:40px;min-height:40px;
+  border:1px solid var(--line-2);border-radius:50%;
+  background:rgba(8,7,13,.5);color:var(--text-2);font-size:18px;
+  cursor:pointer;transition:color .15s,border-color .15s;
+}
+.stage-top .ov-x:hover{color:var(--gold-bright);border-color:rgba(201,168,106,.5)}
+
+#stageCenter{
+  flex:1 1 auto;min-height:0;position:relative;
+  width:100%;max-width:960px;margin:0 auto;
+  padding:6px clamp(12px,4vw,48px) 18px;
+  overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(232,226,214,.18) transparent;
+}
+#stageGridScroll{overflow-x:auto;overscroll-behavior-x:contain;padding:0 0 8px}
+#stageGrid{
+  display:grid;gap:14px 10px;
+  width:max-content;min-width:100%;justify-content:center;margin:0 auto;
+  padding-top:150px; /* 给环绕牌堆留位置 */
+}
+/* JS 写 gridTemplateColumns/Rows；.slot 用 grid-column/row 定位 */
+#stageGrid .slot{
+  position:relative;
+  min-width:72px;min-height:122px;
+  border:1px dashed rgba(201,168,106,.28);border-radius:var(--radius-sm);
+  background:rgba(201,168,106,.03);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:6px;text-align:center;overflow:hidden;
+  transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;
+}
+#stageGrid .slot img{
+  width:100%;height:100%;object-fit:cover;display:block;flex:1 1 auto;min-height:0;
+}
+#stageGrid .slot .sn{
+  position:absolute;left:5px;top:5px;z-index:2;
+  min-width:19px;height:19px;padding:0 4px;border-radius:3px;
+  display:grid;place-items:center;font-family:var(--font-mono);font-size:11px;
+  color:var(--gold-bright);background:rgba(8,7,13,.72);
+}
+#stageGrid .slot .ph{font-size:var(--fs-12);color:var(--muted);line-height:1.35}
+#stageGrid .slot.rot img{transform:rotate(180deg)}
+#stageGrid .slot:hover{border-color:rgba(201,168,106,.6);box-shadow:0 12px 24px -12px rgba(0,0,0,.9)}
+
+/* 环绕弧形牌堆 */
+#stageDeck{
+  position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:100%;height:150px;pointer-events:none;z-index:60;
+}
+#stageDeck.is-dragging{cursor:grabbing}
+#stageDeck .stage-deck-card{
+  position:absolute;left:50%;top:76px;
+  width:58px;aspect-ratio:420/711;
+  padding:0;border:0;border-radius:7px;overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(240,214,150,.22) 0%, transparent 46%),
+    repeating-linear-gradient(45deg, rgba(201,168,106,.07) 0 5px, transparent 5px 11px),
+    linear-gradient(168deg, #1c1830 0%, #131126 55%, #0d0b18 100%);
+  box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 0 0 3px rgba(8,7,13,.8), inset 0 0 0 4px rgba(201,168,106,.22);
+  color:var(--gold-dim);font-size:18px;
+  transform:translate(-50%,-50%);transform-origin:50% 100%;
+  pointer-events:auto;cursor:pointer;
+  transition:box-shadow .18s var(--ease),transform .18s var(--ease);
+  will-change:transform;
+}
+#stageDeck .stage-deck-card:hover{box-shadow:0 12px 22px rgba(0,0,0,.6), inset 0 0 0 3px rgba(8,7,13,.8), inset 0 0 0 4px rgba(201,168,106,.6)}
+#stageDeck .stage-deck-card.picked{pointer-events:none;opacity:.35}
+
+.stage-dialog .mnote{padding:0 clamp(18px,4vw,48px) 6px;font-size:var(--fs-12);color:var(--muted)}
+.stage-dialog .ov-acts{
+  flex:0 0 auto;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  padding:12px clamp(18px,4vw,48px) max(18px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--line-soft);
+}
+
+/* 牌意浮层 */
+#stageMeaning{
+  position:fixed;z-index:10001;width:min(340px,calc(100vw - 28px));
+  max-height:min(70vh,460px);overflow:auto;overscroll-behavior:contain;
+  padding:18px;border:1px solid var(--line-2);border-radius:var(--radius-md);
+  background:var(--panel);box-shadow:var(--shadow-pop);
+  animation:sheetIn .18s var(--ease) both;
+}
+#stageMeaning[hidden]{display:none}
+@keyframes sheetIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#stageMeaning>button{
+  position:absolute;right:10px;top:10px;min-width:32px;min-height:32px;
+  border:1px solid var(--line-2);border-radius:50%;background:rgba(8,7,13,.5);
+  color:var(--text-2);cursor:pointer;
+}
+#stageMeaning h3{margin:0 0 2px;font:400 12px var(--font-sans);letter-spacing:.18em;color:var(--gold)}
+#stageMeaning b{display:block;font:400 20px var(--font-serif);margin:4px 0 2px}
+#stageMeaning span{font-size:var(--fs-12);color:var(--muted-2)}
+#stageMeaning p{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);font-size:var(--fs-13);line-height:1.75;color:var(--text-2)}
+
+/* ---------- 单张灯箱 ---------- */
+.lightbox{
+  position:fixed;inset:0;z-index:10002;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+  padding:24px;background:rgba(6,5,11,.92);backdrop-filter:blur(6px);
+}
+.lightbox[hidden]{display:none}
+.lightbox>button{
+  position:absolute;top:18px;right:18px;min-width:40px;min-height:40px;
+  border:1px solid var(--line-2);border-radius:50%;background:rgba(8,7,13,.5);
+  color:var(--text-2);font-size:18px;cursor:pointer;
+}
+.lightbox img{max-height:70vh;max-width:100%;object-fit:contain;border-radius:var(--radius-sm)}
+.lightbox>div{text-align:center}
+.lightbox b{display:block;font:400 20px var(--font-serif)}
+.lightbox span{font-size:var(--fs-12);color:var(--muted)}
+
+@media (prefers-reduced-motion:reduce){
+  dialog.stage-dialog[open],#stageMeaning,.lightbox{animation:none}
+  #stageGrid .slot:hover{transform:none}
+}
