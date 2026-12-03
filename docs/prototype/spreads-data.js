@@ -41,3 +41,25 @@ window.SPREADS = [
 {n:"前世今生",c:"神秘布局",d:"九张牌探索前世因缘与今生课题，揭示灵魂旅程与生命使命的深层连结。",l:{cols:9,rows:1,cells:[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1]]},p:[["前世因缘","过去生命留下的印记。"],["今生课题","这一生要面对的课题。"],["灵魂起点","灵魂带来的初始倾向。"],["关键转折","命运中的转折点。"],["重复模式","反复出现的模式。"],["天赋","与生俱来的资源。"],["阴影","需要被看见的阴影。"],["使命","生命想走的方向。"],["整合","把一切串起来的答案。"]]},
 {n:"四季牌阵",c:"季节牌阵",d:"用于春分、夏至、秋分或冬至，看接下来一个季度的状态与需要注意之处。",l:{cols:3,rows:3,cells:[[1,2],[2,3],[3,2],[2,1],[2,2]]},p:[["行动／欲望／能量","行动、欲望以及能量如何运用。"],["情感状态","这个季度的情感状态。"],["思维／理性／人际","思维状态、理性判断与人际关系。"],["工作／物质／生活／健康","工作、物质条件、日常生活与健康。"],["季度关键点","整个季度的能量与成长关键。"]]},
 ];
+
+/* 有些牌阵在 LAYOUTS 里占的网格比实际用到的宽（例如「二选一」是 5×4，
+   但第 2、4 列一个牌位都没有）。照原样摆，左右会空出大片、牌显得又瘦又散。
+   这里把没有牌位的整行/整列折掉，只影响显示，不改仓库里的真实坐标。 */
+window.foldEmpty = function(l){
+  if (!l || !l.cells || !l.cells.length) return l;
+  var cs = {}, rs = {};
+  l.cells.forEach(function(c){ cs[c[0]] = 1; rs[c[1]] = 1; });
+  var colMap = {}, rowMap = {}, nc = 0, nr = 0;
+  for (var i = 1; i <= l.cols; i++) if (cs[i]) colMap[i] = ++nc;
+  for (var j = 1; j <= l.rows; j++) if (rs[j]) rowMap[j] = ++nr;
+  if (nc === l.cols && nr === l.rows) return l;
+  return {
+    cols: nc, rows: nr, gap: l.gap,
+    cells: l.cells.map(function(c){
+      var a = [colMap[c[0]], rowMap[c[1]]];
+      if (c.length > 2) a.push(c[2]);
+      return a;
+    })
+  };
+};
+window.SPREADS.forEach(function(s){ s.l = window.foldEmpty(s.l); });

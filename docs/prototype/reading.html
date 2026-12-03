@@ -281,7 +281,7 @@ body{overflow:hidden}
 
       <aside class="read-side">
         <div class="rsb">
-          <div class="rsb-h"><span class="k">这一副摆在哪</span><span class="m">5 × 4</span></div>
+          <div class="rsb-h"><span class="k">这一副摆在哪</span><span class="m" id="rsbGrid"></span></div>
           <div class="rsb-canvas" id="rsbCanvas"></div>
           <div class="rsb-foot">按二选一的真实坐标摆的，金色那张是你正在读的。</div>
         </div>
@@ -334,6 +334,9 @@ body{overflow:hidden}
   var L = spread.l, GAP = 5, PAD = 0;
   var cells = [];
   var active = 0;
+
+  var gridLabel = document.getElementById('rsbGrid');
+  if (gridLabel) gridLabel.textContent = L.cols + ' × ' + L.rows;
 
   function render(){
     var W = canvas.clientWidth || 260;

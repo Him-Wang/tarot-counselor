@@ -390,16 +390,26 @@ body{overflow:hidden}
   /* ---- 尺寸与坐标：按牌阵真实 cols/rows 算格子 ---- */
   var CW = 0, CH = 0;
   function measure(){
-    /* 左右各留 22px 呼吸，上下留 18px；先按宽算，再按高收紧，取小者 */
+    /* 左右各留 22px 呼吸，上下留 18px */
     var availW = wrap.clientWidth - 44;
     var availH = wrap.clientHeight - 36;
-    var cwW = (availW - (L.cols - 1)*gx) / L.cols;
-    var cwH = ((availH - (L.rows - 1)*gy) / L.rows) / RATIO;
+
+    /* 仓库的 gap 是按 96px 牌宽定的（app.css 里 --cw:96px）。
+       这里换算成「相对牌宽的比例」再乘回去，大小屏的疏密才一致——
+       写死 14px 的话，牌大时显得挤、牌小时显得散。 */
+    var gxr = (L.gap ? L.gap[1] : 14) / 96;
+    var gyr = (L.gap ? L.gap[0] : 14) / 96;
+
+    var cwW = availW / (L.cols + (L.cols - 1) * gxr);
+    var cwH = availH / ((L.rows + (L.rows - 1) * gyr) * RATIO);
     var cw = Math.min(cwW, cwH, 118);
     /* 牌再小也得看得清是哪一张；放不下就让画布自己滚，不缩成邮票 */
     cw = Math.max(cw, 52);
+
     CW = Math.round(cw * 100) / 100;
     CH = Math.round(CW * RATIO * 100) / 100;
+    gx = Math.round(CW * gxr * 100) / 100;
+    gy = Math.round(CW * gyr * 100) / 100;
 
     board.style.width  = Math.round(CW*L.cols + gx*(L.cols-1)) + 'px';
     board.style.height = Math.round(CH*L.rows + gy*(L.rows-1)) + 'px';
