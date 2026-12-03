@@ -4,7 +4,7 @@
 
 ### 一个不替你决定的塔罗师
 
-牌在本地抽，记忆不出这台机器。  
+牌在本地抽，记忆不出这台机器。
 她只在你把问题说出口之后，才开始读。
 
 [![CI](https://github.com/Him-Wang/tarot-counselor/actions/workflows/ci.yml/badge.svg)](https://github.com/Him-Wang/tarot-counselor/actions/workflows/ci.yml)
@@ -22,11 +22,11 @@
 
 ---
 
-## 她不是「AI 算命」
+## 她是什么
 
-Olivia 由三样东西组成，缺一样都不成立：
+Olivia 是一个**本地优先的塔罗咨询师 agent**，由三样东西组成，缺一样都不成立：
 
-1. **一副真的牌。** 78 张 1909 年韦特（RWS）扫描，39 种传统牌阵，不放回随机，每次从操作系统内核熵真随机产生、不可复现。
+1. **一副真的牌。** 78 张 1909 年韦特（RWS）扫描，39 种传统牌阵，不放回随机，每次由操作系统内核熵真随机产生、不可复现。
 2. **一套真的方法。** 韦特牌义、牌位含义、牌间关系、逆位读法、宫廷牌视角，全部是可查的文件，不是模型临场编的解释。
 3. **一个会克制的 agent。** 抽牌、查牌、检索、记忆、笔记、提醒，9 个工具由模型判断何时调用；什么时候该停下来给求助资源，由服务端代码判断。
 
@@ -63,9 +63,7 @@ olivia            # 启动本地网页服务，打开 http://127.0.0.1:8765
 olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客户端接）
 ```
 
-纯标准库、零运行时依赖，支持 Python 3.9+。首次打开后在「设置」里填模型 key。
-
-第一次打开后点「设置」，填一个模型 key。抽牌、看牌、读牌位都不需要 key；只有「把牌读给你听」会调用模型。
+纯标准库、零运行时依赖，支持 Python 3.9+。首次打开后在「设置」里填模型 key；抽牌、看牌、读牌位都不需要 key，只有「把牌读给你听」会调用模型。
 
 ### 接哪个模型
 
@@ -81,11 +79,11 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 ---
 
-## 一次占卜，只有四个节拍
+## 一次占卜，四个节拍
 
-**一、抽牌。** 你点「抽牌」，她列出 39 个牌阵：单张、三张、凯尔特十字、生命之树、七脉轮、关系、二选一、是非、四季……每个牌位上悬浮写着「这个位置在问什么」。牌阵定下后，桌上铺开一副扇形牌堆：牌背朝上，展示顺序每次都用 `crypto.getRandomValues` 重新洗牌；拖动翻看，轻点一张，牌就飞进下一个牌位；挑满张数按挑选顺序落位。想省事就点「🎲 一键真随机」——由操作系统内核熵（`os.urandom`）抽牌，每次都不同、不可复现。牌不放回，逆位转 180°，按传统几何摆开。全程本地，零 API 调用。
+**一、抽牌。** 列出 39 个牌阵：单张、三张、凯尔特十字、生命之树、七脉轮、关系、二选一、是非、四季……每个牌位悬浮写着「这个位置在问什么」。牌阵定下后铺开扇形牌堆：牌背朝上，顺序每次用 `crypto.getRandomValues` 重新洗牌；拖动翻看、轻点一张，牌就飞进下一个牌位。想省事就点「🎲 一键真随机」——由操作系统内核熵（`os.urandom`）抽牌，不放回、不可复现。全程本地，零 API 调用。
 
-**二、等你开口。** 摆完她只问一句：「你有什么问题吗？」在你把问题说出口之前，她不会用牌去猜。这是两阶段抽牌的意义——先有牌，后有问。
+**二、等你开口。** 摆完她只问一句：「你有什么问题吗？」在你把问题说出口之前，她不会用牌去猜——这就是两阶段抽牌的意义。
 
 **三、读这副牌。** 落点固定为 **原本牌意 → 牌阵位置 → 你的问题 → 你的情境**。两张以上连读时，再从元素、数字阶段、大小牌对位、宫廷牌、叙事弧线五个角度看牌与牌的关系（`knowledge/meanings/牌间关系.md`）。这些是视角，不是套公式。
 
@@ -95,18 +93,11 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 ## 她凭什么可信
 
-**牌不是现编的。** 78 张牌面是公有领域扫描（`agent/cards/`，来源见 `SOURCE.md`）。两条抽牌路径互不干扰，正逆位都由操作系统内核熵（`os.urandom`）即时产生，不可预测、不可复现、没有任何可重放的数字：
-
-- **手选**：牌面由你亲手挑出，按挑选顺序落位，界面标「手选」。正逆位由 `random.SystemRandom()` 即时产生。
-- **一键真随机**：同样走 `random.SystemRandom()`，从 78 张里不放回随机抽取，每次都不同、无法复现。这也是每日一牌与 MCP `draw_cards` 的取值方式。
-
-**时间是真的。** 每轮都把当前日期与时刻注入上下文，所以「今晚睡前」「明早七点」有真实时间可依，不会拿训练数据里的年份瞎猜。
-
-**没 key 不装。** 模型连不上或没填 key 时，`agent/offline.py` 把你已经抽好的那副牌按「牌位 + 传统牌意」整理成文字，并明确标【离线整理】不是 AI 解读。她不会为了显得有用而编一段话。
-
-**记忆有边界。** 危机文本不进任何记忆表；「我不会自杀」这类否定句、梦到追杀这类梦境，不会被误判成危机。记错的东西可以删，也可以清空最近几条。
-
-**方法可查。** 解牌方法在 `knowledge/readings/`：读牌流程、单张深读、逆位读法、宫廷牌读法。牌义只做韦特体系，参考书目列在各文件头部；写法是读图后的原创重写。
+- **牌不是现编的。** 78 张牌面是公有领域扫描（`agent/cards/`，来源见 `SOURCE.md`）。手选与一键真随机两条路径互不干扰，正逆位都由 `random.SystemRandom()` 即时产生，不可预测、不可复现、无可重放。
+- **时间是真的。** 每轮注入当前日期与时刻，所以「今晚睡前」「明早七点」有真实时间可依，不会拿训练数据里的年份瞎猜。
+- **没 key 不装。** 模型连不上或没填 key 时，`agent/offline.py` 把你已抽好的那副牌按「牌位 + 传统牌意」整理成文字，明确标【离线整理】不是 AI 解读。她不会为了显得有用而编一段话。
+- **记忆有边界。** 危机文本不进任何记忆表；「我不会自杀」这类否定句、梦到追杀这类梦境，不会被误判成危机。记错的东西可以删，也可以清空最近几条。
+- **方法可查。** 解牌方法在 `knowledge/readings/`：读牌流程、单张深读、逆位读法、宫廷牌读法。牌义只做韦特体系，参考书目列在各文件头部；写法是读图后的原创重写。
 
 ---
 
@@ -125,15 +116,15 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 | `crisis_check` | 危机兜底（服务端 `safety.py` 是权威闸门） |
 | `schedule_reminder` | 一次 / 每天 / 每周 / 间隔 N 分钟的提醒 |
 
-所以她听得懂「明晚八点提醒我」「我上次问过什么」「死神这张牌什么意思」，而不只是聊牌。
+她听得懂「明晚八点提醒我」「我上次问过什么」「死神这张牌什么意思」，而不只是聊牌。
 
 **定时与盯事**（`scheduler.py` / `watchers.py`，在「关怀」面板）：到点写关怀进收件箱并弹 Windows 通知；安静时段默认 22:00–08:00，总开关默认关闭。盯事支持网页 / RSS / JSON / 天气，规则有 contains、regex、数值阈值、变了、有新条目；首次只建基线，不会一上来就误报。
 
-**目标—状态—下一步**（`goals.py`）：关怀面板里可以记下你正在推进的目标（进行中 / 暂停 / 已完成 / 已放下）和下一步。下一步分「你自己定的」和「Olivia 提的建议」——建议只有你点头才算数。定时任务和盯事可以关联到目标，到点/命中时的主动汇报会带上关联目标。Olivia 只会在对话与关怀里温和回访这些目标，**不替你决定、不擅自推进状态**；「确认做到」「改状态」只能你在界面上做。
+**目标—状态—下一步**（`goals.py`）：关怀面板里可以记下正在推进的目标（进行中 / 暂停 / 已完成 / 已放下）和下一步，区分「你自己定的」与「Olivia 提的建议」——建议只有你点头才算数。定时任务和盯事可以关联到目标，主动汇报会带上关联目标。Olivia 只温和回访，**不替你决定、不擅自推进状态**；「确认做到」「改状态」只能你在界面上做。
 
-**占卜档案**（`archive.py`）：每次解读完成后 Olivia 会问一句「现在的心情」——你点选情绪 chip 或自己打一个词，答复后才追加一条 JSON（时间、问题、牌阵、解读要点、情绪标签、牌面）；没答就暂不记。可在关怀面板按用户 / 主题 / 关键词回看。情绪标签只记你亲口说过的词，不猜测、不代选；危机内容不入库。档案只存本机 `agent/data/archive/`。
+**占卜档案**（`archive.py`）：每次解读完成后问一句「现在的心情」——你点选情绪 chip 或自己打一个词，答复后才追加一条 JSON（时间、问题、牌阵、解读要点、情绪标签、牌面）；没答就暂不记。可在关怀面板按用户 / 主题 / 关键词回看。情绪标签只记你亲口说过的词；危机内容不入库。档案只存本机 `agent/data/archive/`。
 
-**视觉（可选）**：填一个 OpenAI 兼容 VLM 的 key，图片先被转成客观文字描述，再作为线索交给主模型。主模型始终是纯文本，不假装自己看见了。
+**视觉（可选）**：填一个 OpenAI 兼容 VLM 的 key，图片先被转成客观文字描述，再作为线索交给主模型。主模型始终是纯文本，不假装自己看见了。没配云端视觉时，内置本地 OCR（`agent/plugin_ocr.py`，纯标准库）会先在本机把字读出来——优先 tesseract，否则走 Windows 10/11 自带 OCR；离线、不上传。
 
 ---
 
@@ -145,7 +136,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 数据全在 `agent/data/`：`memory.db`、`kb.db`、`scheduler.db`、`watchers.db`、`extras.jsonl`。删掉这些文件等于让她失忆，删掉安装目录就是彻底清除。
 
-设置里可以整体导出 / 导入一个 JSON：画像、线索、抽牌、对话、笔记、定时任务、盯事都在里面，**不含 key**。数据库用 WAL 并带 schema 版本号，升级时自动迁移。
+设置里可以整体导出 / 导入一个 JSON：画像、线索、抽牌、对话、笔记、定时任务、盯事都在里面，**不含 key**。数据库用 WAL 并带 schema 版本号，升级时自动迁移。也可以设口令导出加密备份 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 20 万轮 + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。
 
 ---
 
@@ -153,7 +144,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 默认 `127.0.0.1`，只有本机能访问，没有配对步骤。
 
-一旦把 `AGENT_HOST` 设成非回环地址（比如手机要连），启动时控制台会打印一个 8 位配对码，也存在 `agent/data/access_token`；`OLIVIA_TOKEN` 可以指定自己的。别的设备第一次打开要输入这串码，之后靠 HttpOnly Cookie 记住；脚本可以带 `X-Olivia-Token` 头。同一 IP 十分钟内错 8 次会被暂时挡住。
+一旦把 `AGENT_HOST` 设成非回环地址（比如手机要连），启动时控制台会打印一个 8 位配对码，也存在 `agent/data/access_token`；`OLIVIA_TOKEN` 可以指定自己的。别的设备第一次打开要输入这串码，之后靠 HttpOnly Cookie 记住；脚本可以带 `X-Olivia-Token` 头。同一 IP 十分钟内错 8 次会被暂时挡住。可选 `AGENT_TLS=1` 用纯标准库自签证书裹住 HTTP（`agent/tls_server.py`），自签仅加密传输，浏览器需手动放行。
 
 对话、记忆、笔记、key 都不上传、不过中间服务器。API key 落盘前加密：Windows 走 DPAPI，其它平台退化为收紧权限的包装。旧配置里的明文 key 会在下一次保存时自动迁移。
 
@@ -161,11 +152,22 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 ---
 
+## 界面：桌面三栏 / 窄屏单栏，两套独立布局
+
+正式界面在 `agent/static/`，设计系统以 `design-tokens.css`（暗色星象 + 香槟金 + 宋体）为唯一来源。
+
+- **宽屏（>720px）**：左轨导航 + 中栏对话/工作区 + 右栏上下文。牌阵按 `spreads.py` 里登记的**真实坐标**摆放（39 个牌阵的 `cols × rows` 与每牌位 `(col,row)`，横放牌另有标记），不是平铺成一行。
+- **窄屏（≤720px）**：完全独立的一套——单栏纵向滚动，底部 7 格标签栏（对话 / 抽牌 / 解读 / 牌阵库 / 关怀 / 档案 / 设置），今日一牌常驻左下角点开即看；右栏内容回到正文流。手机端 WebView 壳直接显示这一套，不重新实现任何逻辑。
+
+`docs/prototype/` 里是一套**静态 HTML 原型**，包含上述两版界面的七屏（home / draw / reading / spreads / care / archive / settings），双击即可打开，不依赖服务；用来看视觉与交互稿，不是运行时产物。素材出处与同步说明见 [原型 README](docs/prototype/README.md)。
+
+---
+
 ## 给别的程序用：MCP
 
 `agent/mcp_server.py` 是一个零依赖的 MCP stdio server，默认只读知识库并本地抽牌，不联网、不碰你的记忆与 key。
 
-有限写入是**显式 opt-in**：设置环境变量 `OLIVIA_MCP_WRITES=1` 才开放，白名单只有 `save_memory` / `schedule_reminder` / `goal_add` / `goal_suggest_step` / `archive_append`——都是「新增 / 提建议」，**没有**删除、清空、确认、推进状态工具。也就是说另一个 AI 客户端无权替你拍板，这守住 Olivia「不替你决定」的底线。不设环境变量时行为和以前完全一样（只读）。
+有限写入是**显式 opt-in**：设置环境变量 `OLIVIA_MCP_WRITES=1` 才开放，白名单只有 `save_memory` / `schedule_reminder` / `goal_add` / `goal_suggest_step` / `archive_append`——都是「新增 / 提建议」，**没有**删除、清空、确认、推进状态工具。另一个 AI 客户端无权替你拍板，这守住「不替你决定」的底线。不设环境变量时行为和以前完全一样（只读）。
 
 ```json
 {
@@ -187,20 +189,18 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 | `list_goals`（只读） | 目标、状态与下一步（区分自己定的 / 待确认的建议） |
 | `search_archive`（只读） | 按用户 / 主题 / 关键词检索占卜档案 |
 
-开启 `OLIVIA_MCP_WRITES=1` 后追加：`save_memory`、`schedule_reminder`、`goal_add`、`goal_suggest_step`（建议强制标记 suggested）、`archive_append`。
-
-自检：`python agent/mcp_server.py --selftest`。
+开启 `OLIVIA_MCP_WRITES=1` 后追加：`save_memory`、`schedule_reminder`、`goal_add`、`goal_suggest_step`（建议强制标记 suggested）、`archive_append`。自检：`python agent/mcp_server.py --selftest`。
 
 ### Streamable HTTP（远程客户端 / 浏览器）
 
-零依赖的 HTTP 传输，和 stdio 版共用同一套工具与权限边界。默认只绑定回环地址：
+零依赖的 HTTP 传输，和 stdio 版共用同一套工具与权限边界，默认只绑定回环地址：
 
 ```bash
 python agent/mcp_http.py
 # 端点：http://127.0.0.1:8766/mcp ；健康检查：http://127.0.0.1:8766/health
 ```
 
-可用 `MCP_HTTP_HOST` / `MCP_HTTP_PORT` 改地址端口（绑 `0.0.0.0` 会打印警告，请放在有认证的代理后）。POST `/mcp` 支持 JSON 或 SSE（`Accept: text/event-stream`）响应，GET/DELETE `/mcp` 返回 405。支持 CORS 预检。客户端配置示例：
+可用 `MCP_HTTP_HOST` / `MCP_HTTP_PORT` 改地址端口（绑 `0.0.0.0` 会打印警告，请放在有认证的代理后）。POST `/mcp` 支持 JSON 或 SSE（`Accept: text/event-stream`）响应，GET/DELETE `/mcp` 返回 405，支持 CORS 预检。客户端配置示例：
 
 ```json
 {"mcpServers": {"olivia-tarot": {"url": "http://127.0.0.1:8766/mcp"}}}
@@ -230,9 +230,7 @@ python tests/test_demo_mode.py    # 48 项：只读演示模式（配置夹取 /
 python tests/test_share_link.py   # 22 项：分享深链（编解码 / 损坏与超大 token 拒绝 / 只读快照）
 ```
 
-黑盒覆盖：危机请求不发牌 / 不调工具 / 先给资源；抽牌不放回；无 key 时解读轮标 offline 且不伪装 AI；历史里的危机残留不二次报警；牌图可访问、目录穿越被拒；`AGENT_HOST=0.0.0.0` 时未配对 401、错码限流、对码后 Cookie 放行。
-
-CI 在 Ubuntu 与 Windows 上跑 Python 3.9 / 3.12 四个组合。
+黑盒覆盖：危机请求不发牌 / 不调工具 / 先给资源；抽牌不放回；无 key 时解读轮标 offline 且不伪装 AI；历史里的危机残留不二次报警；牌图可访问、目录穿越被拒；`AGENT_HOST=0.0.0.0` 时未配对 401、错码限流、对码后 Cookie 放行。CI 在 Ubuntu 与 Windows 上跑 Python 3.9 / 3.12 四个组合。
 
 ---
 
@@ -240,13 +238,13 @@ CI 在 Ubuntu 与 Windows 上跑 Python 3.9 / 3.12 四个组合。
 
 ```
 agent/          HTTP 服务、三协议适配、工具、牌阵、牌义检索、记忆、定时、配对
-knowledge/      牌义、牌间关系、解牌方法、牌阵速查、伦理与转介
+knowledge/      牌义、牌间关系、解牌方法、牌阵速查、伦理与转介（含 en/ 英文库）
 prompts/        人格、语气、预言模式（中英）
 skills/         按需加载的 skill 形态
+docs/           架构、自托管、截图与演示；prototype/ 是双布局静态界面原型
 android/        WebView 薄客户端与免 Gradle 构建脚本
 installer/      Windows 单文件安装器
-tests/          白盒 + 黑盒自查
-docs/           架构、自托管、截图与演示
+tests/          白盒 + 黑盒 + 安全红队自查
 ```
 
 关键入口：[`agent/server.py`](agent/server.py)（编排与安全闸门）、[`agent/safety.py`](agent/safety.py)（危机分类）、[`agent/spreads.py`](agent/spreads.py)（39 个牌阵的唯一来源）、[`knowledge/INDEX.md`](knowledge/INDEX.md)（资料入口）。
