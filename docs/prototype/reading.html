@@ -104,6 +104,31 @@ body{overflow:hidden}
 .rs-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .rs-h h2{font-size:var(--fs-12);letter-spacing:.22em;color:var(--gold);font-weight:400;white-space:nowrap}
 .rs-h .n{font-family:var(--mono);font-size:var(--fs-12);color:var(--gold-dim)}
+
+/* 右：牌阵缩略摆位（真实坐标） */
+.rsb{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.rsb-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rsb-h .k{font-size:var(--fs-12);letter-spacing:.16em;color:rgba(201,168,106,.82);white-space:nowrap}
+.rsb-h .m{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.55);white-space:nowrap}
+.rsb-canvas{position:relative;margin:2px auto 0}
+.rsb-cell{
+  position:absolute;border-radius:2px;overflow:hidden;
+  background:rgba(255,255,255,.028);
+  box-shadow:0 0 0 1px rgba(232,226,214,.11),0 6px 14px -10px rgba(0,0,0,.9);
+  transition:box-shadow .18s var(--ease),opacity .18s var(--ease),transform .18s var(--ease);
+}
+.rsb-cell img{display:block;width:100%;height:100%;object-fit:cover}
+.rsb-cell.rev img{transform:rotate(180deg) scale(1.02)}
+.rsb-cell.rot img{transform:rotate(90deg) scale(1.42)}
+.rsb-cell.rot.rev img{transform:rotate(270deg) scale(1.42)}
+.rsb-cell.empty{background:rgba(255,255,255,.02);box-shadow:0 0 0 1px rgba(232,226,214,.08) inset}
+.rsb-cell.on{
+  box-shadow:0 0 0 1.5px rgba(201,168,106,.9),0 0 18px -6px rgba(201,168,106,.85);
+  z-index:3;
+}
+.rsb-cell:not(.on){opacity:.72}
+.rsb-cell:not(.on):hover{opacity:1}
+.rsb-foot{margin-top:9px;font-size:var(--fs-12);line-height:1.6;color:rgba(145,139,159,.55)}
 .rlist{display:flex;flex-direction:column}
 .rrow{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
 .rrow:last-child{border-bottom:0}
@@ -255,6 +280,12 @@ body{overflow:hidden}
       </div>
 
       <aside class="read-side">
+        <div class="rsb">
+          <div class="rsb-h"><span class="k">这一副摆在哪</span><span class="m">5 × 4</span></div>
+          <div class="rsb-canvas" id="rsbCanvas"></div>
+          <div class="rsb-foot">按二选一的真实坐标摆的，金色那张是你正在读的。</div>
+        </div>
+
         <div class="rs-h"><h2>这一副 · 六张</h2><span class="n">1 / 6</span></div>
         <div class="rlist">
           <a class="rrow on" href="#"><span class="rnum">01</span><span class="rt"><span class="rn">当前处境</span><span class="rp">圣杯七 逆位</span></span></a>
@@ -282,6 +313,76 @@ body{overflow:hidden}
 
 </div>
 
+<script src="spreads-data.js"></script>
+<script>
+/* 右栏袖珍牌阵：坐标直接用 spreads-data.js 里「二选一」的真实 cells，
+   牌面与左栏同一套文案，当前在读的那张亮起来。 */
+(function(){
+  var CARDS = [
+    {src:'assets/card-cups-7.jpg',  rev:true},
+    {src:'assets/card-empress.jpg', rev:false},
+    {src:'assets/card-wands-9.jpg', rev:false},
+    {src:'assets/card-star.jpg',    rev:true},
+    {src:'assets/card-empress.jpg', rev:true},
+    {src:'assets/card-wands-9.jpg', rev:true}
+  ];
+  var spread = null;
+  (window.SPREADS || []).forEach(function(s){ if (s.n === '二选一') spread = s; });
+  var canvas = document.getElementById('rsbCanvas');
+  if (!spread || !canvas) return;
+
+  var L = spread.l, GAP = 5, PAD = 0;
+  var cells = [];
+  var active = 0;
+
+  function render(){
+    var W = canvas.clientWidth || 260;
+    var cw = Math.min((W - PAD*2 - GAP*(L.cols-1)) / L.cols, 42);
+    var ch = cw * 1.65;
+    var w = cw*L.cols + GAP*(L.cols-1);
+    var h = ch*L.rows + GAP*(L.rows-1);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.innerHTML = '';
+
+    L.cells.forEach(function(c, i){
+      var rot = c[2] === 90;
+      var x = (c[0]-1)*(cw+GAP);
+      var y = (c[1]-1)*(ch+GAP);
+      var ww = rot ? ch : cw, hh = rot ? cw : ch;
+      if (rot){ x += (cw-ch)/2; y += (ch-cw)/2; }
+
+      var el = document.createElement('a');
+      el.href = '#';
+      el.className = 'rsb-cell' + (CARDS[i].rev ? ' rev' : '') + (rot ? ' rot' : '') + (i === active ? ' on' : '');
+      el.style.cssText = 'left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+ww.toFixed(1)+'px;height:'+hh.toFixed(1)+'px';
+      el.title = spread.p[i][0] + ' · ' + spread.p[i][1];
+      el.innerHTML = '<img src="'+CARDS[i].src+'" alt="'+spread.p[i][0]+'">';
+      el.addEventListener('click', function(e){ e.preventDefault(); setActive(i); });
+      canvas.appendChild(el);
+      cells[i] = el;
+    });
+  }
+
+  function setActive(i){
+    active = i;
+    cells.forEach(function(el, k){ if (el) el.classList.toggle('on', k === i); });
+    [].slice.call(document.querySelectorAll('.rrow')).forEach(function(r, k){
+      r.classList.toggle('on', k === i);
+    });
+    [].slice.call(document.querySelectorAll('.mini')).forEach(function(m, k){
+      m.classList.toggle('on', k === i);
+    });
+  }
+
+  [].slice.call(document.querySelectorAll('.rrow')).forEach(function(r, k){
+    r.addEventListener('mouseenter', function(){ setActive(k); });
+  });
+
+  render();
+  window.addEventListener('resize', render);
+})();
+</script>
 <script src="sky.js"></script>
 </body>
 </html>

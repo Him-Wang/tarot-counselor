@@ -181,6 +181,29 @@ body{overflow:hidden}
 .mem-item .tx{font-size:var(--fs-12);line-height:1.72;color:rgba(214,209,200,.76)}
 .mem-item .src{display:block;margin-top:3px;font-size:var(--fs-12);color:rgba(145,139,159,.48)}
 @media (max-height:820px){.mem{display:none}}
+
+/* 左轨：今日一牌（从右栏挪过来，做成竖轨里的窄卡） */
+.rail-today{
+  flex:none;margin-top:16px;padding:11px 10px 12px;
+  border:1px solid rgba(201,168,106,.16);border-radius:var(--r-sm);
+  background:linear-gradient(160deg, rgba(201,168,106,.06), rgba(255,255,255,.012));
+}
+.rail-today .rth{
+  display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+  margin-bottom:9px;
+}
+.rail-today .rth .k{font-size:var(--fs-12);letter-spacing:.14em;color:rgba(201,168,106,.82);white-space:nowrap}
+.rail-today .rth .d{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.45);white-space:nowrap}
+.rail-today .rtb{display:flex;gap:9px;align-items:flex-start}
+.rail-today .rtb .tcard{width:38px;flex:none}
+.rail-today .rtm{min-width:0;padding-top:1px}
+.rail-today .rtm .nm{font-family:var(--serif);font-size:var(--fs-13);color:var(--text);letter-spacing:.03em;line-height:1.35}
+.rail-today .rtm .kw{font-size:var(--fs-12);color:rgba(145,139,159,.6);margin-top:2px;line-height:1.4}
+.rail-today .rtt{
+  margin:9px 0 0;font-size:var(--fs-12);line-height:1.65;color:rgba(214,209,200,.72);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+@media (max-height:760px){.rail-today{display:none}}
 </style>
 </head>
 <body>
@@ -221,6 +244,18 @@ body{overflow:hidden}
       <a class="nav-item" href="archive.html"><svg><use href="#i-archive"></use></svg>占卜档案<span class="count">47</span></a>
       <a class="nav-item" href="settings.html"><svg><use href="#i-sliders"></use></svg>设置</a>
     </nav>
+    <div class="rail-today">
+      <div class="rth"><span class="k">今日一牌</span><span class="d">12/02</span></div>
+      <div class="rtb">
+        <div class="tcard is-rev"><img src="assets/card-star.jpg" alt="星星 逆位"></div>
+        <div class="rtm">
+          <div class="nm">星星 · 逆位</div>
+          <div class="kw">希望 / 疗愈 · 十七号</div>
+        </div>
+      </div>
+      <p class="rtt">不是看不见未来，是今天太累了，暂时提不起劲。把期待降到「今天比昨天好一点」就够了。</p>
+    </div>
+
     <div class="rail-foot">
       <div class="foot-note"><span class="k">模型</span><span class="v ok"><span class="dot"></span>v4-pro</span></div>
       <div class="foot-note"><span class="k">只在这台机器</span><span class="v">127.0.0.1:8765</span></div>
@@ -350,24 +385,6 @@ body{overflow:hidden}
     </div>
 
     <div class="seed"><b>SEED</b>未生成 · 抽牌后写入</div>
-
-    <div class="aside-sec">
-      <div class="aside-h"><h2>今日一牌</h2><span class="link">22:00 送达</span></div>
-      <div class="today-card">
-        <div class="today-line">
-          <span class="tm">12 / 02</span>
-          <span class="tl">睡前</span>
-        </div>
-        <div class="today-body">
-          <div class="tcard is-rev"><img src="assets/card-star.jpg" alt="星星 逆位"></div>
-          <div class="today-meta">
-            <div class="nm">星星 · 逆位</div>
-            <div class="kw">希望 / 疗愈 · 十七号</div>
-          </div>
-        </div>
-        <p class="today-text">不是看不见未来，是今天太累了，暂时提不起劲。把期待降到「今天比昨天好一点」就够了。</p>
-      </div>
-    </div>
 
     <div class="aside-sec mem">
       <div class="aside-h"><h2>她记得的</h2><a class="link" href="archive.html">全部</a></div>
