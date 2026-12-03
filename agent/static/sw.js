@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Him-Wang
  * sw.js — PWA 壳离线：缓存界面与牌图，/api/* 永不缓存。
  */
-const CACHE = 'olivia-shell-v7';
+const CACHE = 'olivia-shell-v8';
 const CORE = [
   '/',
   '/static/ui-tokens.css',

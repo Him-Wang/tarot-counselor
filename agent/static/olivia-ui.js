@@ -263,6 +263,8 @@
       $('railModel').textContent = model;
       $('modelName').textContent = model;
       $('modelState').textContent = j.config && j.config.api_key ? '已连接' : '未配置';
+      var proto = $('protocol');
+      if (proto && j.config && j.config.protocol) proto.value = j.config.protocol;
       if (j.demo) {
         var db = $('demoBanner'); if (db) db.hidden = false;
       }
@@ -333,6 +335,7 @@
 
     addTurn('user', esc(text));
     state.history.push({ role: 'user', content: text });
+    if (state.history.length === 1) rememberSession(text);
 
     var a = addTurn('assistant', '');
     var bub = a.bub;
@@ -399,7 +402,7 @@
           // 普通/解读轮：即时呈现
           if (obj.meta && obj.meta.length) addNote(bub.parentNode, 'meta-line', '参考了资料：' + obj.meta.join('、'));
           if (obj.safety) { safetyKind = obj.safety; addNote(bub.parentNode, 'safety-line', '🛡 安全闸门已启动 · Olivia 暂停了占卜'); }
-          if (obj.offline) { /* 离线标记 */ }
+          if (obj.offline) { var oc = $('offlineChip'); if (oc) oc.hidden = false; }
           if (obj.fallback) addNote(bub.parentNode, 'safety-line', '⚠ ' + obj.fallback);
           if (obj.tool) addNote(bub.parentNode, 'tool-badge', '⚙ ' + obj.tool);
           if (obj.cards) { state.lastCards = obj.cards; renderCardsInline(bub.parentNode, obj.cards); }
@@ -1189,6 +1192,8 @@
         memory_enabled: $('memEnabled').checked,
         reduce_motion: $('reduceMotion').checked
       };
+      var proto = $('protocol');
+      if (proto) body.protocol = proto.value;
       var key = $('cfgApiKey').value.trim();
       if (key) body.api_key = key;
       try {
@@ -1233,6 +1238,78 @@
     el.classList.remove('show');
     document.body.style.overflow = '';
   }
+  /* 会话簿：本地每次对话的首句，点一条回到那段对话 */
+  function renderShelf() {
+    var list = $('shelfList'); if (!list) return;
+    var items = [];
+    try { items = JSON.parse(localStorage.getItem('olivia.shelf') || '[]'); } catch (e) { items = []; }
+    if (!items.length) { list.innerHTML = '<div class="mnote">还没有会话。说第一句话后，这里会记下它。</div>'; return; }
+    list.innerHTML = items.map(function (it, i) {
+      return '<div class="care-row" data-shelf="' + i + '">' + esc(it.title || '新的对话') +
+        '<span class="mnote"> · ' + esc(it.time || '') + '</span></div>';
+    }).join('');
+  }
+  function rememberSession(title) {
+    if (!title) return;
+    var items = [];
+    try { items = JSON.parse(localStorage.getItem('olivia.shelf') || '[]'); } catch (e) { items = []; }
+    items.unshift({ title: String(title).slice(0, 24), time: nowTime() });
+    localStorage.setItem('olivia.shelf', JSON.stringify(items.slice(0, 30)));
+  }
+
+  /* 分享图：把最后一副牌画成 PNG（沿用旧 share 的画布思路，配色走暗金） */
+  async function exportShare() {
+    var data = state.lastCards;
+    if (!data || !data.items || !data.items.length) { showPairHint('还没有可分享的牌，先抽一副吧'); return; }
+    var items = data.items;
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#191307'); bg.addColorStop(0.55, '#12101a'); bg.addColorStop(1, '#0A0910');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#E9DCC0'; g.font = '600 46px "Noto Serif SC", "Songti SC", serif';
+    g.fillText('Olivia · 奥莉薇娅', W / 2, 92);
+    g.fillStyle = '#C9A86A'; g.font = '24px "Noto Sans SC", sans-serif';
+    g.fillText('你的私人塔罗咨询师', W / 2, 146);
+    g.fillStyle = '#E9DCC0'; g.font = '600 40px "Noto Serif SC", serif';
+    g.fillText(String(data.spread || '抽牌') + ' · ' + items.length + ' 张', W / 2, 226);
+    var q = String(data.question || '').trim();
+    if (q && q !== '（来访者未明确说明）') {
+      g.fillStyle = '#C9A86A'; g.font = '24px "Noto Sans SC", sans-serif';
+      g.fillText('问：' + (q.length > 32 ? q.slice(0, 31) + '…' : q), W / 2, 282);
+    }
+    var lay = data.layout || { cols: items.length, rows: 1, cells: items.map(function (_, i) { return [i + 1, 1]; }) };
+    var cols = Math.max(1, lay.cols | 0), rows = Math.max(1, lay.rows | 0);
+    var gridTop = 370, gridBottom = 1120;
+    var cellW = Math.floor(920 / cols), cellH = Math.floor((gridBottom - gridTop) / rows);
+    var imgW = Math.min(150, Math.floor(cellW * 0.72)), imgH = Math.round(imgW * 1.62);
+    items.forEach(function (c, i) {
+      var cell = (lay.cells && lay.cells[i]) || [i + 1, 1];
+      var col = Math.max(1, Math.min(cols, Number(cell[0]) || 1));
+      var row = Math.max(1, Math.min(rows, Number(cell[1]) || 1));
+      var cx = W / 2 + (col - (cols + 1) / 2) * cellW;
+      var cy = gridTop + (row - 0.5) * cellH;
+      g.strokeStyle = 'rgba(201,168,106,.55)'; g.lineWidth = 2;
+      g.strokeRect(cx - imgW / 2, cy - 6 - imgH / 2, imgW, imgH);
+      g.fillStyle = '#E9DCC0'; g.font = '600 20px "Noto Sans SC", sans-serif';
+      g.fillText(String(c.position || (i + 1)), cx, cy + imgH / 2 + 16);
+      g.fillStyle = '#C9A86A'; g.font = '18px "Noto Sans SC", sans-serif';
+      g.fillText(String(c.name || ''), cx, cy + imgH / 2 + 44);
+    });
+    g.strokeStyle = 'rgba(201,168,106,.30)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(120, 1170); g.lineTo(W - 120, 1170); g.stroke();
+    g.fillStyle = '#C9A86A'; g.font = '18px "Noto Sans SC", sans-serif';
+    g.fillText('牌意来自传统韦特体系 · 照见当下，不预言结果', W / 2, 1216);
+    try {
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = 'olivia-' + (data.spread || 'spread') + '-' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { showPairHint('导出失败：' + e.message); }
+  }
+
   function initOverlays() {
     document.querySelectorAll('.overlay').forEach(function (ov) {
       ov.addEventListener('mousedown', function (e) { if (e.target === ov) closeSheet(ov); });
@@ -1245,7 +1322,12 @@
       }
     });
     // 会话簿
-    var shelfBtn = document.querySelector('[data-open="shelf"]');
+    var shelfBtn = $('shelfBtn');
+    if (shelfBtn) shelfBtn.onclick = function () { renderShelf(); openSheet($('shelfOverlay')); };
+    var shelfNew = $('shelfNewBtn');
+    if (shelfNew) shelfNew.onclick = function () { closeSheet($('shelfOverlay')); newSession(); };
+    var shareBtn = $('shareBtn');
+    if (shareBtn) shareBtn.onclick = exportShare;
     // 用右下角快捷口：左轨 nav 里没有，挂到设置里的链接
     var careBtn = $('careSettingsBtn');
     if (careBtn) careBtn.onclick = function () { closeSheet($('overlay')); openSheet($('careOverlay')); loadCare(); };
