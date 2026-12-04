@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- Copyright (c) 2026 Him-Wang -->
+<!--
+  明文 http 是刻意的：Olivia 的服务跑在用户自己的局域网里（默认 127.0.0.1 / 10.0.2.2 /
+  电脑内网 IP），页面必须走 http 才能连上。地址由用户在 App 里填，不存在「访问任意
+  公站」的场景，所以这里全局放行 cleartext，而不是按域名白名单（局域网 IP 不固定）。
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.olivia.tarot"
-    android:versionCode="2"
-    android:versionName="1.2.0">
+    android:versionCode="13000"
+    android:versionName="1.3.0">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

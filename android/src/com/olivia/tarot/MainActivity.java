@@ -28,6 +28,7 @@ import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -52,6 +53,11 @@ import java.util.Locale;
  *
  * 服务跑在电脑上（python server.py，默认 8765），手机只是显示与输入。
  * 模拟器里电脑的地址是 10.0.2.2；真机上填电脑在局域网里的 IP。
+ *
+ * 设计要点：
+ * - 零逻辑：牌义 / 记忆 / 定时 / 离线整理都只有电脑上一份，这里只负责显示。
+ * - 明文 http 是刻意的：服务在局域网内，且地址由用户填（清单里 usesCleartextTraffic=true）。
+ * - WebView 调试只在 debuggable 构建里开（release 签名包自动关闭）。
  */
 public class MainActivity extends Activity {
 
@@ -79,8 +85,11 @@ public class MainActivity extends Activity {
             prefs.edit().putString(KEY_URL, override.trim()).apply();
         }
 
-        // 允许 chrome://inspect 连进来调试页面（仅本机 adb 转发可达）
-        if (Build.VERSION.SDK_INT >= 19) WebView.setWebContentsDebuggingEnabled(true);
+        // 只在 debuggable 构建里允许 chrome://inspect（release 签名包自动是关的）
+        if (Build.VERSION.SDK_INT >= 19
+                && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(243, 245, 250));
@@ -128,6 +137,15 @@ public class MainActivity extends Activity {
                 if (scheme.equals("http") || scheme.equals("https")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
+            }
+
+            // WebView 渲染进程崩溃（内存压力等）时重建页面，而不是整个 App 黑掉
+            @Override
+            public void onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                runOnUiThread(() -> {
+                    hideError();
+                    load(normalizeUrl(prefs.getString(KEY_URL, DEFAULT_URL)));
+                });
             }
         });
 
@@ -229,9 +247,7 @@ public class MainActivity extends Activity {
         Button go = new Button(this);
         go.setText("连接");
         go.setOnClickListener(v -> {
-            String u = urlInput.getText().toString().trim();
-            if (u.isEmpty()) u = DEFAULT_URL;
-            if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://" + u;
+            String u = normalizeUrl(urlInput.getText().toString().trim());
             prefs.edit().putString(KEY_URL, u).apply();
             hideError();
             load(u);
@@ -257,6 +273,14 @@ public class MainActivity extends Activity {
         sc.addView(errView);
         errView.setVisibility(View.GONE);
         return sc;
+    }
+
+    /** 只接受 http/https，补协议头；其余原样返回（交给页面报错）。 */
+    static String normalizeUrl(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return DEFAULT_URL;
+        String u = raw.trim();
+        if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://" + u;
+        return u;
     }
 
     private void load(String url) {
@@ -354,6 +378,7 @@ public class MainActivity extends Activity {
 
     /** 把页面导出的 data:image/png;base64 存进相册（Pictures/Olivia）。 */
     private void saveDataUrl(String url) {
+        OutputStream os = null;
         try {
             int comma = url.indexOf(',');
             if (comma < 0) { toast("图片数据是空的"); return; }
@@ -368,22 +393,24 @@ public class MainActivity extends Activity {
                 Uri uri = getContentResolver()
                         .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                 if (uri == null) { toast("相册写入失败"); return; }
-                OutputStream os = getContentResolver().openOutputStream(uri);
-                os.write(bytes);
-                os.close();
-                toast("已存进相册 Pictures/Olivia/" + name);
+                os = getContentResolver().openOutputStream(uri);
             } else {
                 File dir = new File(Environment.getExternalStoragePublicDirectory(
                         Environment.DIRECTORY_PICTURES), "Olivia");
                 if (!dir.exists() && !dir.mkdirs()) { toast("建目录失败：" + dir); return; }
                 File f = new File(dir, name);
-                FileOutputStream fo = new FileOutputStream(f);
-                fo.write(bytes);
-                fo.close();
-                toast("已保存：" + f.getAbsolutePath());
+                os = new FileOutputStream(f);
             }
+            if (os == null) { toast("相册写入失败"); return; }
+            os.write(bytes);
+            os.flush();
+            toast("已存进相册 Pictures/Olivia/" + name);
         } catch (Exception e) {
             toast("保存失败：" + e);
+        } finally {
+            if (os != null) {
+                try { os.close(); } catch (Exception ignored) { }
+            }
         }
     }
 

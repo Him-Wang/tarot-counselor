@@ -45,7 +45,7 @@ python server.py              # 端口默认 8765，可 AGENT_PORT=xxxx 改
 
 ## 自己出包
 
-不需要 Android Studio，也不需要 Gradle。只要有 **JDK 17** 和 **Android SDK**（`platforms/android-34` + `build-tools/34.0.0`）：
+不需要 Android Studio，也不需要 Gradle。只要有 **JDK 17**（或 11+）和 **Android SDK**（`platforms/android-*` + `build-tools/<version>`）：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 `
@@ -54,6 +54,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1 `
 ```
 
 脚本做四件事：`javac` 编 Java → `d8` 转 dex → `aapt2` 打包资源与清单 → `zipalign` + `apksigner` 签名并验签。
+
+**版本号从仓库根 `pyproject.toml` 读**（唯一事实源），同时 stamp 进 `AndroidManifest.xml` 与 APK——改版本只改一处，忘了同步也不会漂移。build-tools 与 JDK 都自动探测（`JAVA_HOME` / SDK 里的 `jdk/` / PATH 里的 `javac`，build-tools 取目录里最新的一档），不用手填路径。
 
 ### 签名
 
@@ -89,7 +91,8 @@ adb shell am start -n com.olivia.tarot/.MainActivity
 
 ## 调试
 
-- `WebView.setWebContentsDebuggingEnabled(true)` 已开，Chrome 打开 `chrome://inspect` 就能看到页面。
+- `chrome://inspect` 只在 **debuggable 构建**里可达（release 签名包自动关闭
+  `setWebContentsDebuggingEnabled`，防止别人连上你的手机看页面）。
 - 命令行可用 CDP：`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`
   （`pid` 用 `adb shell pidof com.olivia.tarot` 取），然后 `http://127.0.0.1:9222/json`。
 - 抓图：`adb shell screencap -p /sdcard/s.png` 再 `adb pull`；**不要用** `adb exec-out screencap -p > file`，PowerShell 会把换行改坏导致 PNG 失效。
@@ -101,3 +104,4 @@ adb shell am start -n com.olivia.tarot/.MainActivity
   模拟器常见情况是只装了联网发音人（`cmn-cn-x-ssa-*`），没网就不出声，但按钮仍会自己复位。
 - 页面「分享图 / 存这次解读」都走 `data:` URL + `DownloadListener` 落盘，不经过系统下载管理器，
   所以桌面上不会留下载通知，文件直接在相册里。
+- WebView 渲染进程崩溃（内存压力等）会自动重载页面，不黑屏；重载会丢当前对话的流式输出。

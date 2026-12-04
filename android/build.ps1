@@ -3,6 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File build.ps1
 #
 # Output: build\Olivia-release.apk
+#
+# 版本号从仓库根 pyproject.toml 读（唯一事实源），清单与 APK 一起 stamp。
 param(
     [string]$SdkRoot = "",
     [string]$Keystore = "keystore\olivia-release.jks",
@@ -14,23 +16,69 @@ $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
 
+# --- 版本：pyproject.toml 的唯一事实源 -------------------------------------
+$pyproject = Join-Path $here "..\pyproject.toml"
+if (-not (Test-Path $pyproject)) { throw "pyproject.toml not found next to android/" }
+$pp = Get-Content $pyproject -Raw
+if ($pp -notmatch '(?m)^\s*version\s*=\s*"(\d+)\.(\d+)\.(\d+)"') {
+    throw "cannot parse version from pyproject.toml"
+}
+$major, $minor, $patch = $Matches[1], $Matches[2], $Matches[3]
+$versionName = "$major.$minor.$patch"
+$versionCode = [int]$major * 10000 + [int]$minor * 100 + [int]$patch
+Write-Host "version: $versionName ($versionCode)"
+
+# --- SDK：自动找 ------------------------------------------------------------
 if (-not $SdkRoot) {
     foreach ($cand in @($env:ANDROID_SDK_ROOT, $env:ANDROID_HOME, "..\..\android\sdk")) {
-        if ($cand -and (Test-Path (Join-Path $cand "platforms\android-34\android.jar"))) { $SdkRoot = $cand; break }
+        if ($cand -and (Test-Path (Join-Path $cand "platforms"))) { $SdkRoot = $cand; break }
     }
     if (-not $SdkRoot) { throw "Android SDK not found: pass -SdkRoot or set ANDROID_SDK_ROOT" }
 }
+$sdk = (Resolve-Path $SdkRoot).Path
 
-$sdk  = (Resolve-Path $SdkRoot).Path
-$bt   = Join-Path $sdk "build-tools\34.0.0"
-$jar  = Join-Path $sdk "platforms\android-34\android.jar"
-$jdk  = Join-Path $sdk "jdk\jdk-17.0.21+9"
+# build-tools：取目录里最新的（不再硬编码 34.0.0）
+$btDir = Join-Path $sdk "build-tools"
+$bt = Get-ChildItem $btDir -Directory -ErrorAction SilentlyContinue |
+    Sort-Object Name -Descending | Select-Object -First 1
+if (-not $bt) { throw "no build-tools under $btDir" }
+$btPath = $bt.FullName
+Write-Host "build-tools: $($bt.Name)"
+
+# platform jar：取最高平台
+$platDir = Join-Path $sdk "platforms"
+$plat = Get-ChildItem $platDir -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName "android.jar") } |
+    Sort-Object { [int]($_.Name -replace 'android-', '') } -Descending | Select-Object -First 1
+if (-not $plat) { throw "no platforms/android-*/android.jar under $platDir" }
+$jar = Join-Path $plat.FullName "android.jar"
+Write-Host "platform: $($plat.Name)"
+
+# JDK：JAVA_HOME 优先，其次 sdk/jdk/*，其次 PATH 里的 javac
+$jdk = ""
+if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\javac.exe"))) {
+    $jdk = (Resolve-Path $env:JAVA_HOME).Path
+} else {
+    $jdkCand = Get-ChildItem (Join-Path $sdk "jdk") -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName "bin\javac.exe") } |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($jdkCand) { $jdk = $jdkCand.FullName }
+}
+if (-not $jdk) {
+    $onPath = Get-Command javac -ErrorAction SilentlyContinue
+    if ($onPath) { $jdk = Split-Path -Parent (Split-Path -Parent $onPath.Source) }
+}
+if (-not $jdk -or -not (Test-Path (Join-Path $jdk "bin\javac.exe"))) {
+    throw "no JDK found: set JAVA_HOME or put jdk/ under the SDK root"
+}
 $javac = Join-Path $jdk "bin\javac.exe"
 $keytool = Join-Path $jdk "bin\keytool.exe"
-$aapt2 = Join-Path $bt "aapt2.exe"
-$d8    = Join-Path $bt "d8.bat"
-$zip   = Join-Path $bt "zipalign.exe"
-$sign  = Join-Path $bt "apksigner.bat"
+Write-Host "jdk: $jdk"
+
+$aapt2 = Join-Path $btPath "aapt2.exe"
+$d8    = Join-Path $btPath "d8.bat"
+$zip   = Join-Path $btPath "zipalign.exe"
+$sign  = Join-Path $btPath "apksigner.bat"
 
 foreach ($p in @($javac, $aapt2, $d8, $zip, $sign, $jar)) {
     if (-not (Test-Path $p)) { throw "missing build tool: $p" }
@@ -63,7 +111,7 @@ if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
 & $aapt2 link -o (Join-Path $build "base.apk") -I $jar `
     --manifest (Join-Path $here "AndroidManifest.xml") `
     --min-sdk-version 24 --target-sdk-version 34 `
-    --version-code 2 --version-name 1.2.0 `
+    --version-code $versionCode --version-name $versionName `
     (Join-Path $build "res.zip")
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
@@ -102,4 +150,4 @@ if ($LASTEXITCODE -ne 0) { throw "signature verify failed" }
 $apk = Join-Path $build "Olivia-release.apk"
 $kb = [math]::Round((Get-Item $apk).Length / 1KB, 1)
 Write-Host ""
-Write-Host "OK -> $apk  ($kb KB)"
+Write-Host "OK -> $apk  ($kb KB)  v$versionName ($versionCode)"
