@@ -150,9 +150,7 @@
     document.querySelectorAll('.m-bar [data-screen]').forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('data-screen') === name);
     });
-    // 右栏只在对话/抽牌/解读/牌阵库显示；其余屏各自的内嵌右栏已在 section 里
-    var shell = $('shell');
-    if (shell) shell.classList.toggle('has-aside', name === 'home');
+    // 对话屏占满中栏（无右栏）；其余屏各自的内嵌右栏已在 section 里
     if (name === 'draw') refreshDraw();
     if (name === 'reading') refreshReading();
     if (name === 'spreads') refreshSpreads();
@@ -185,7 +183,7 @@
       var btn = $(toggleId);
       if (btn) btn.onclick = function () { body.classList.add('aside-collapsed'); };
     }
-    ['asideToggle', 'boardToggle', 'readAsideToggle', 'libAsideToggle',
+    ['asideToggle', 'readAsideToggle', 'libAsideToggle',
       'careAsideToggle', 'archAsideToggle', 'setAsideToggle'].forEach(bindAside);
     var asideReopen = $('asideReopen');
     if (asideReopen) asideReopen.onclick = function () { body.classList.remove('aside-collapsed'); };
