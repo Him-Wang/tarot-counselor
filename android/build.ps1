@@ -4,7 +4,8 @@
 #
 # Output: build\Olivia-release.apk
 #
-# 版本号从仓库根 pyproject.toml 读（唯一事实源），清单与 APK 一起 stamp。
+# Version is read from pyproject.toml at the repo root (single source of truth)
+# and stamped into both the manifest and the APK.
 param(
     [string]$SdkRoot = "",
     [string]$Keystore = "keystore\olivia-release.jks",
@@ -16,7 +17,7 @@ $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
 
-# --- 版本：pyproject.toml 的唯一事实源 -------------------------------------
+# --- Version: single source of truth in pyproject.toml ------------------------
 $pyproject = Join-Path $here "..\pyproject.toml"
 if (-not (Test-Path $pyproject)) { throw "pyproject.toml not found next to android/" }
 $pp = Get-Content $pyproject -Raw
@@ -28,7 +29,7 @@ $versionName = "$major.$minor.$patch"
 $versionCode = [int]$major * 10000 + [int]$minor * 100 + [int]$patch
 Write-Host "version: $versionName ($versionCode)"
 
-# --- SDK：自动找 ------------------------------------------------------------
+# --- SDK: auto-detect ---------------------------------------------------------
 if (-not $SdkRoot) {
     foreach ($cand in @($env:ANDROID_SDK_ROOT, $env:ANDROID_HOME, "..\..\android\sdk")) {
         if ($cand -and (Test-Path (Join-Path $cand "platforms"))) { $SdkRoot = $cand; break }
@@ -37,7 +38,7 @@ if (-not $SdkRoot) {
 }
 $sdk = (Resolve-Path $SdkRoot).Path
 
-# build-tools：取目录里最新的（不再硬编码 34.0.0）
+# build-tools: newest installed version, not a hardcoded one
 $btDir = Join-Path $sdk "build-tools"
 $bt = Get-ChildItem $btDir -Directory -ErrorAction SilentlyContinue |
     Sort-Object Name -Descending | Select-Object -First 1
@@ -45,7 +46,7 @@ if (-not $bt) { throw "no build-tools under $btDir" }
 $btPath = $bt.FullName
 Write-Host "build-tools: $($bt.Name)"
 
-# platform jar：取最高平台
+# platform jar: highest available platform
 $platDir = Join-Path $sdk "platforms"
 $plat = Get-ChildItem $platDir -Directory -ErrorAction SilentlyContinue |
     Where-Object { Test-Path (Join-Path $_.FullName "android.jar") } |
@@ -54,7 +55,7 @@ if (-not $plat) { throw "no platforms/android-*/android.jar under $platDir" }
 $jar = Join-Path $plat.FullName "android.jar"
 Write-Host "platform: $($plat.Name)"
 
-# JDK：JAVA_HOME 优先，其次 sdk/jdk/*，其次 PATH 里的 javac
+# JDK: JAVA_HOME first, then sdk/jdk/*, then javac on PATH
 $jdk = ""
 if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\javac.exe"))) {
     $jdk = (Resolve-Path $env:JAVA_HOME).Path

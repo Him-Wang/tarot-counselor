@@ -141,11 +141,12 @@ public class MainActivity extends Activity {
 
             // WebView 渲染进程崩溃（内存压力等）时重建页面，而不是整个 App 黑掉
             @Override
-            public void onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
                 runOnUiThread(() -> {
                     hideError();
                     load(normalizeUrl(prefs.getString(KEY_URL, DEFAULT_URL)));
                 });
+                return true;
             }
         });
 
