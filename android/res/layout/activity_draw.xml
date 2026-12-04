@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#0d0d12" android:padding="16dp">
+
+    <TextView android:id="@+id/spreadTitle" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="#c9a84c"
+        android:textSize="18sp" android:fontFamily="serif" android:layout_marginBottom="16dp"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout android:id="@+id/cardsContainer" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginBottom="16dp"/>
+    </ScrollView>
+
+    <Button android:id="@+id/readingBtn" android:layout_width="match_parent"
+        android:layout_height="52dp" android:text="查看解读"
+        android:textColor="#0d0d12" android:textSize="16sp"
+        android:background="#c9a84c" android:layout_marginBottom="8dp"/>
+
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent"
+        android:layout_height="44dp" android:text="返回"
+        android:textColor="#c9a84c" android:textSize="13sp"
+        android:background="#161620"/>
+</LinearLayout>

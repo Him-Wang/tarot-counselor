@@ -1,154 +1,103 @@
-# Olivia Android shell -- built with the SDK's own aapt2 / d8 / apksigner, no gradle.
-#
-#   powershell -ExecutionPolicy Bypass -File build.ps1
-#
-# Output: build\Olivia-release.apk
-#
-# Version is read from pyproject.toml at the repo root (single source of truth)
-# and stamped into both the manifest and the APK.
+# Olivia Android native app build script (pure ASCII header).
+# Builds a native multi-activity APK with local data + SQLite memory.
+
 param(
     [string]$SdkRoot = "",
-    [string]$Keystore = "keystore\olivia-release.jks",
-    [string]$StorePass = "olivia-tarot",
-    [string]$KeyAlias = "olivia"
+    [string]$JavaHome = "",
+    [string]$Keystore = "",
+    [bool]$SkipSign = $false
 )
 
 $ErrorActionPreference = "Stop"
-$here = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location $here
 
-# --- Version: single source of truth in pyproject.toml ------------------------
-$pyproject = Join-Path $here "..\pyproject.toml"
-if (-not (Test-Path $pyproject)) { throw "pyproject.toml not found next to android/" }
-$pp = Get-Content $pyproject -Raw
-if ($pp -notmatch '(?m)^\s*version\s*=\s*"(\d+)\.(\d+)\.(\d+)"') {
-    throw "cannot parse version from pyproject.toml"
-}
-$major, $minor, $patch = $Matches[1], $Matches[2], $Matches[3]
-$versionName = "$major.$minor.$patch"
-$versionCode = [int]$major * 10000 + [int]$minor * 100 + [int]$patch
-Write-Host "version: $versionName ($versionCode)"
-
-# --- SDK: auto-detect ---------------------------------------------------------
+# ---- Resolve SDK ----
 if (-not $SdkRoot) {
-    foreach ($cand in @($env:ANDROID_SDK_ROOT, $env:ANDROID_HOME, "..\..\android\sdk")) {
-        if ($cand -and (Test-Path (Join-Path $cand "platforms"))) { $SdkRoot = $cand; break }
+    $candidates = @(
+        "$env:LOCALAPPDATA\Android\Sdk",
+        "C:\Users\wbhh\Documents\deepseek-harness\default-workspace\_scratch\android-sdk"
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path "$c\build-tools") { $SdkRoot = $c; break }
     }
-    if (-not $SdkRoot) { throw "Android SDK not found: pass -SdkRoot or set ANDROID_SDK_ROOT" }
 }
-$sdk = (Resolve-Path $SdkRoot).Path
+if (-not $SdkRoot) { throw "Android SDK not found. Pass -SdkRoot." }
 
-# build-tools: newest installed version, not a hardcoded one
-$btDir = Join-Path $sdk "build-tools"
-$bt = Get-ChildItem $btDir -Directory -ErrorAction SilentlyContinue |
-    Sort-Object Name -Descending | Select-Object -First 1
-if (-not $bt) { throw "no build-tools under $btDir" }
-$btPath = $bt.FullName
-Write-Host "build-tools: $($bt.Name)"
+$BuildTools = Get-ChildItem "$SdkRoot\build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+if (-not $BuildTools) { throw "No build-tools found in $SdkRoot" }
+$BT = $BuildTools.FullName
 
-# platform jar: highest available platform
-$platDir = Join-Path $sdk "platforms"
-$plat = Get-ChildItem $platDir -Directory -ErrorAction SilentlyContinue |
-    Where-Object { Test-Path (Join-Path $_.FullName "android.jar") } |
-    Sort-Object { [int]($_.Name -replace 'android-', '') } -Descending | Select-Object -First 1
-if (-not $plat) { throw "no platforms/android-*/android.jar under $platDir" }
-$jar = Join-Path $plat.FullName "android.jar"
-Write-Host "platform: $($plat.Name)"
-
-# JDK: JAVA_HOME first, then sdk/jdk/*, then javac on PATH
-$jdk = ""
-if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\javac.exe"))) {
-    $jdk = (Resolve-Path $env:JAVA_HOME).Path
-} else {
-    $jdkCand = Get-ChildItem (Join-Path $sdk "jdk") -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path (Join-Path $_.FullName "bin\javac.exe") } |
-        Sort-Object Name -Descending | Select-Object -First 1
-    if ($jdkCand) { $jdk = $jdkCand.FullName }
+# ---- Resolve JDK ----
+if (-not $JavaHome) {
+    $candidates = @(
+        "C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot",
+        "C:\Program Files\Java\jdk-17"
+    )
+    foreach ($c in $candidates) {
+        if (Test-Path "$c\bin\javac.exe") { $JavaHome = $c; break }
+    }
 }
-if (-not $jdk) {
-    $onPath = Get-Command javac -ErrorAction SilentlyContinue
-    if ($onPath) { $jdk = Split-Path -Parent (Split-Path -Parent $onPath.Source) }
-}
-if (-not $jdk -or -not (Test-Path (Join-Path $jdk "bin\javac.exe"))) {
-    throw "no JDK found: set JAVA_HOME or put jdk/ under the SDK root"
-}
-$javac = Join-Path $jdk "bin\javac.exe"
-$keytool = Join-Path $jdk "bin\keytool.exe"
-Write-Host "jdk: $jdk"
+if (-not $JavaHome) { throw "JDK not found. Pass -JavaHome." }
+$env:JAVA_HOME = $JavaHome
 
-$aapt2 = Join-Path $btPath "aapt2.exe"
-$d8    = Join-Path $btPath "d8.bat"
-$zip   = Join-Path $btPath "zipalign.exe"
-$sign  = Join-Path $btPath "apksigner.bat"
+# ---- Paths ----
+$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Src = "$Root\src"
+$Res = "$Root\res"
+$Assets = "$Root\app\src\main\assets"
+$Build = "$Root\build"
+$AndroidJar = "$SdkRoot\platforms\android-34\android.jar"
+$Manifest = "$Root\AndroidManifest.xml"
 
-foreach ($p in @($javac, $aapt2, $d8, $zip, $sign, $jar)) {
-    if (-not (Test-Path $p)) { throw "missing build tool: $p" }
+New-Item -ItemType Directory -Force -Path $Build, $Assets | Out-Null
+
+# ---- Clean build dir ----
+Remove-Item "$Build\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+# ---- Copy data.json + card images ----
+$CardSrc = "$Root\..\agent\cards"
+if (Test-Path "$CardSrc\*.jpeg") {
+    Copy-Item "$CardSrc\*.jpeg" $Assets -Force
+    Write-Host "Copied card images to assets"
 }
 
-# d8.bat / apksigner.bat look for java via JAVA_HOME
-$env:JAVA_HOME = $jdk
-$env:PATH = (Join-Path $jdk "bin") + ";" + $env:PATH
-
-$build = Join-Path $here "build"
-if (Test-Path $build) { Remove-Item -Recurse -Force $build }
-New-Item -ItemType Directory -Path (Join-Path $build "classes") | Out-Null
-New-Item -ItemType Directory -Path (Join-Path $build "dex")     | Out-Null
-
-Write-Host "[1/6] javac"
-& $javac -encoding UTF-8 -source 8 -target 8 -nowarn `
-    -classpath $jar -d (Join-Path $build "classes") `
-    (Join-Path $here "src\com\olivia\tarot\MainActivity.java")
-if ($LASTEXITCODE -ne 0) { throw "javac failed" }
-
-Write-Host "[2/6] d8"
-$classes = @(Get-ChildItem -Recurse -Filter *.class (Join-Path $build "classes") |
-    ForEach-Object { $_.FullName })
-& $d8 --lib $jar --min-api 24 --output (Join-Path $build "dex") $classes
-if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
-
-Write-Host "[3/6] resources"
-& $aapt2 compile --dir (Join-Path $here "res") -o (Join-Path $build "res.zip")
+# ---- Step 1: Compile resources ----
+Write-Host "Compiling resources..."
+& "$BT\aapt2.exe" compile --dir "$Res" -o "$Build\compiled_res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
-& $aapt2 link -o (Join-Path $build "base.apk") -I $jar `
-    --manifest (Join-Path $here "AndroidManifest.xml") `
-    --min-sdk-version 24 --target-sdk-version 34 `
-    --version-code $versionCode --version-name $versionName `
-    (Join-Path $build "res.zip")
+
+# ---- Step 2: Link resources + generate R.java ----
+Write-Host "Linking resources..."
+& "$BT\aapt2.exe" link --java "$Build\gen" -o "$Build\base.apk" -I $AndroidJar --manifest $Manifest "$Build\compiled_res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
-Write-Host "[4/6] merge classes.dex"
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { $py = "py" }
-& $py (Join-Path $here "tools\merge_dex.py") `
-    (Join-Path $build "base.apk") `
-    (Join-Path $build "dex\classes.dex") `
-    (Join-Path $build "unsigned.apk")
-if ($LASTEXITCODE -ne 0) { throw "merge dex failed" }
+# ---- Step 3: Compile Java (including R.java) ----
+$GenFiles = Get-ChildItem "$Build\gen" -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
+$JavaFiles = Get-ChildItem $Src -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
+$AllFiles = @($GenFiles) + $JavaFiles
+Write-Host "Compiling $($AllFiles.Count) Java files..."
+& "$JavaHome\bin\javac.exe" -encoding UTF-8 -source 11 -target 11 -classpath $AndroidJar -d "$Build\classes" $AllFiles
+if ($LASTEXITCODE -ne 0) { throw "javac failed" }
 
-Write-Host "[5/6] zipalign"
-& $zip -f -p 4 (Join-Path $build "unsigned.apk") (Join-Path $build "aligned.apk")
+# ---- Step 4: DEX ----
+Write-Host "Converting to DEX..."
+$ClassFiles = Get-ChildItem "$Build\classes" -Recurse -Filter "*.class" | ForEach-Object { $_.FullName }
+& "$BT\d8.bat" --release --min-api 24 --output "$Build" $ClassFiles
+if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
+
+# ---- Step 5: Add dex + assets to base.apk ----
+Write-Host "Packaging APK..."
+& python "$Root\tools\package_apk.py" "$Build" "$Assets"
+
+# ---- Step 6: Align + Sign ----
+& "$BT\zipalign.exe" -f 4 "$Build\base.apk" "$Build\aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
 
-Write-Host "[6/6] sign"
-$ks = Join-Path $here $Keystore
-if (-not (Test-Path $ks)) {
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ks) | Out-Null
-    Write-Host "  generating signing key: $Keystore (pass: $StorePass)"
-    & $keytool -genkeypair -v -keystore $ks -alias $KeyAlias `
-        -keyalg RSA -keysize 2048 -validity 10000 `
-        -storepass $StorePass -keypass $StorePass `
-        -dname "CN=Olivia, OU=Personal, O=Olivia, L=Shanghai, ST=Shanghai, C=CN"
-    if ($LASTEXITCODE -ne 0) { throw "keytool failed" }
+if (-not $SkipSign) {
+    if (-not $Keystore) { $Keystore = "$Root\keystore\olivia-release.jks" }
+    & "$BT\apksigner.bat" sign --ks $Keystore --ks-key-alias olivia --ks-pass pass:olivia123 --out "$Build\Olivia-release.apk" "$Build\aligned.apk"
+    if ($LASTEXITCODE -ne 0) { throw "apksigner failed" }
+    Write-Host "APK built: $Build\Olivia-release.apk"
+} else {
+    Copy-Item "$Build\aligned.apk" "$Build\Olivia-release.apk" -Force
+    Write-Host "APK built (unsigned): $Build\Olivia-release.apk"
 }
-& $sign sign --ks $ks --ks-key-alias $KeyAlias `
-    --ks-pass "pass:$StorePass" --key-pass "pass:$StorePass" `
-    --out (Join-Path $build "Olivia-release.apk") (Join-Path $build "aligned.apk")
-if ($LASTEXITCODE -ne 0) { throw "apksigner failed" }
-
-& $sign verify (Join-Path $build "Olivia-release.apk")
-if ($LASTEXITCODE -ne 0) { throw "signature verify failed" }
-
-$apk = Join-Path $build "Olivia-release.apk"
-$kb = [math]::Round((Get-Item $apk).Length / 1KB, 1)
-Write-Host ""
-Write-Host "OK -> $apk  ($kb KB)  v$versionName ($versionCode)"

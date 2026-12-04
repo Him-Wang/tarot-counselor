@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#0d0d12" android:padding="16dp">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="关怀" android:textColor="#c9a84c" android:textSize="20sp"
+        android:fontFamily="serif" android:layout_marginBottom="16dp"/>
+
+    <TextView android:id="@+id/dailyCard" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="#e8e6f0"
+        android:textSize="16sp" android:layout_marginBottom="16dp"/>
+
+    <Button android:id="@+id/dailyBtn" android:layout_width="match_parent"
+        android:layout_height="48dp" android:text="今日一牌"
+        android:textColor="#0d0d12" android:background="#c9a84c"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="记忆" android:textColor="#c9a84c" android:textSize="15sp"
+        android:layout_marginBottom="8dp"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout android:id="@+id/memoryContainer" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"/>
+    </ScrollView>
+
+    <Button android:id="@+id/backBtn" android:layout_width="match_parent"
+        android:layout_height="44dp" android:text="返回"
+        android:textColor="#c9a84c" android:textSize="13sp"
+        android:background="#161620"/>
+</LinearLayout>

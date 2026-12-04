@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
-<!-- Copyright (c) 2026 Him-Wang -->
-<!--
-  明文 http 是刻意的：Olivia 的服务跑在用户自己的局域网里（默认 127.0.0.1 / 10.0.2.2 /
-  电脑内网 IP），页面必须走 http 才能连上。地址由用户在 App 里填，不存在「访问任意
-  公站」的场景，所以这里全局放行 cleartext，而不是按域名白名单（局域网 IP 不固定）。
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.olivia.tarot"
     android:versionCode="10300"
@@ -13,27 +6,26 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
     <application
-        android:label="@string/app_name"
+        android:label="Olivia · 奥莉薇娅"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true"
-        android:hardwareAccelerated="true"
-        android:supportsRtl="false"
-        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        android:theme="@android:style/Theme.NoTitleBar"
+        android:allowBackup="true">
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"
-            android:windowSoftInputMode="adjustResize">
+        <activity android:name=".HomeActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".DrawActivity" android:exported="false" />
+        <activity android:name=".ReadingActivity" android:exported="false" />
+        <activity android:name=".SpreadsActivity" android:exported="false" />
+        <activity android:name=".CareActivity" android:exported="false" />
+        <activity android:name=".ArchiveActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
     </application>
 </manifest>
