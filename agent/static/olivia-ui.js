@@ -32,6 +32,39 @@
     if (tip) tip.textContent = msg;
   }
 
+  /* 轻提示条：用于不在输入区的场景（导出、分享等），2.6s 自动消失 */
+  function toast(msg) {
+    var t = document.getElementById('oliviaToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'oliviaToast';
+      t.className = 'toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  }
+
+  /* 输入区附图缩略图预览 */
+  function renderImgPreview() {
+    var box = $('imgPreview');
+    if (!box) return;
+    if (!state.pendingImages.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = state.pendingImages.map(function (src, i) {
+      return '<div class="img-thumb"><img src="' + src + '" alt="附图 ' + (i + 1) + '">' +
+        '<button class="img-x" data-i="' + i + '" aria-label="移除附图">×</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.img-x'), function (btn) {
+      btn.onclick = function () {
+        state.pendingImages.splice(Number(btn.getAttribute('data-i')), 1);
+        renderImgPreview();
+      };
+    });
+  }
+
   async function pairOnce() {
     if (window.__oliviaPairing) return window.__oliviaPairing;
     window.__oliviaPairing = (async function () {
@@ -44,7 +77,9 @@
         });
         if (!r.ok) { showPairHint('配对码不对，再试一次'); return false; }
         var j = await r.json();
-        if (j && j.token) localStorage.setItem(TOKEN_KEY, j.token);
+        if (j && j.token) {
+          try { localStorage.setItem(TOKEN_KEY, j.token); } catch (e) { /* 隐私模式：退化为会话内持有 */ }
+        }
         showPairHint('配对成功');
         return true;
       } catch (e) { showPairHint('连不上本机服务'); return false; }
@@ -54,7 +89,8 @@
 
   window.fetch = async function (url, opts) {
     opts = opts || {};
-    var token = localStorage.getItem(TOKEN_KEY);
+    var token = null;
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { /* 隐私模式：无 token 直连 */ }
     if (token) {
       var h = new Headers(opts.headers || {});
       h.set('X-Olivia-Token', token);
@@ -65,7 +101,8 @@
       var ok = await pairOnce();
       if (ok) {
         var h2 = new Headers(opts.headers || {});
-        var t2 = localStorage.getItem(TOKEN_KEY);
+        var t2 = null;
+        try { t2 = localStorage.getItem(TOKEN_KEY); } catch (e) { /* ignore */ }
         if (t2) h2.set('X-Olivia-Token', t2);
         return _rawFetch(url, Object.assign({}, opts, { headers: h2 }));
       }
@@ -105,7 +142,10 @@
     streaming: false,
     aborter: null,
     safetyKind: null,
-    readActive: 0
+    readActive: 0,
+    configError: false,   // /api/config 失败过：loading 态据此给重试
+    pendingImages: [],    // 待发送的附图 dataURL（最多 3 张）
+    careRouteTimer: null  // 关怀页 4.2s 自动跳转定时器（切屏时取消）
   };
   var DECK = [];           // 78 张牌的目录（name + image）
   var CARDS = {};          // name -> {img, meaning}
@@ -139,6 +179,8 @@
      ================================================================== */
   var SCREENS = ['home', 'draw', 'reading', 'spreads', 'care', 'archive', 'settings'];
   function showScreen(name, silent) {
+    /* 关怀页 4.2s 自动跳转的定时器：用户手动切屏就取消，不劫持导航 */
+    if (state.careRouteTimer) { clearTimeout(state.careRouteTimer); state.careRouteTimer = null; }
     if (SCREENS.indexOf(name) < 0) name = 'home';
     SCREENS.forEach(function (s) {
       var el = document.querySelector('.screen[data-screen="' + s + '"]');
@@ -266,8 +308,16 @@
       if (j.demo) {
         var db = $('demoBanner'); if (db) db.hidden = false;
       }
+      state.configError = false;
+      applyI18n((j.config && j.config.language) || 'zh');
       return j;
-    } catch (e) { console.warn('[olivia] config failed', e); }
+    } catch (e) {
+      console.warn('[olivia] config failed', e);
+      /* 记下来：牌阵库/抽牌页的 loading 态据此显示「重试」而不是永远转圈 */
+      state.configError = true;
+      showPairHint('连不上本机服务，检查是否已启动');
+      return null;
+    }
   }
 
   async function loadDeck() {
@@ -354,6 +404,7 @@
     bub.appendChild(textNode);
     var pending = '';
     var typing = false;
+    var hadError = false;
     function enqueue(s) {
       if (!s) return;
       full += s; pending += s;
@@ -379,7 +430,8 @@
       var r = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: text, history: state.history.slice(0, -1), images: [],
+          message: text, history: state.history.slice(0, -1),
+          images: state.pendingImages.slice(0, 3),
           session_id: state.sessionId, pick: true
         }),
         signal: aborter.signal
@@ -407,13 +459,13 @@
           if (obj.spread_choices) spreadChoices = obj.spread_choices;
           if (obj.usage || obj.budget) usageInfo = obj.usage || obj.budget;
           if (obj.emotion_ask) emotionAsk = true;
-          if (obj.error) { full += '\n[错误] ' + obj.error; textNode.nodeValue = full; }
+          if (obj.error) { hadError = true; full += '\n[错误] ' + obj.error; textNode.nodeValue = full; }
           if (obj.token) enqueue(obj.token);
         }
       }
     } catch (e) {
       if (e && e.name === 'AbortError') stopped = true;
-      else { full += '\n[错误] ' + e.message; textNode.nodeValue = full; }
+      else { hadError = true; full += '\n[错误] ' + e.message; textNode.nodeValue = full; }
     }
 
     if (stopBtn) stopBtn.hidden = true;
@@ -436,9 +488,12 @@
     }
     if (safetyKind) renderCareRoute(bub.parentNode);
 
-    if (!safetyKind) state.history.push({ role: 'assistant', content: full });
-    else state.history.push({ role: 'assistant', content: '（安全闸门回复）', safety: safetyKind });
+    /* 出错轮不进历史：错误提示只是界面反馈，不是她的回复 */
+    if (!hadError && !safetyKind) state.history.push({ role: 'assistant', content: full });
+    else if (safetyKind) state.history.push({ role: 'assistant', content: '（安全闸门回复）', safety: safetyKind });
     if (state.history.length > 40) state.history = state.history.slice(-40);
+    state.pendingImages = [];
+    renderImgPreview();
     state.streaming = false;
     $('sendBtn').disabled = false;
   }
@@ -542,7 +597,9 @@
     var stay = document.createElement('button'); stay.textContent = '先留在这里';
     var now = document.createElement('button'); now.className = 'primary'; now.textContent = '现在就去';
     now.onclick = function () { showScreen('care'); };
+    /* 4.2s 后自动跳转；用户中途切屏则取消，不劫持导航 */
     var timer = setTimeout(function () { showScreen('care'); }, 4200);
+    state.careRouteTimer = timer;
     stay.onclick = function () { clearTimeout(timer); go.innerHTML = '好，留在这里。关怀页随时在左侧。'; };
     go.appendChild(stay); go.appendChild(now);
     parent.appendChild(go);
@@ -780,16 +837,6 @@
     }
   }
 
-  /* 手选落位（原型里选满牌才走 /api/pick） */
-  async function commitPicks() {
-    var name = defaultSpread();
-    var picks = state.draft.slice();
-    try {
-      var j = await postJSON('/api/pick', { spread: name, picks: picks });
-      if (j.cards) { state.lastCards = j.cards; showScreen('reading'); }
-    } catch (e) { console.warn('[olivia] pick failed', e); }
-  }
-
   /* ==================================================================
      8. 手选舞台（dialog）：从 /api/chat 的 pick 事件
      ================================================================== */
@@ -804,6 +851,7 @@
       grid.innerHTML = '';
       var chosen = [];
       var need = pick.count || L.cells.length;
+      var settled = false;
       renderSlotGrid(grid, L, positions, chosen);
       var deck = $('stageDeck');
       deck.innerHTML = '';
@@ -832,10 +880,14 @@
           .then(function (j) { finish(j.cards); })
           .catch(function () { finish(null); });
       };
+      /* settled 去重：Esc 关闭、stageRandom、stageClose、抽满落位四条路径只 resolve 一次 */
       function finish(cards) {
+        if (settled) return;
+        settled = true;
         try { dlg.close(); } catch (e) {}
         resolve(cards ? { cards: cards, ask: cards.question ? '好的，牌已经抽出来了——你有什么问题吗？' : '' } : null);
       }
+      openPickStage._last = finish;
       $('stageClose').onclick = function () { finish(null); };
       $('stageShuffle').onclick = function () { chosen = []; renderSlotGrid(grid, L, positions, chosen); deck.querySelectorAll('.picked').forEach(function (b) { b.classList.remove('picked'); }); };
       try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
@@ -892,6 +944,12 @@
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
   }
 
+  function closeLightbox() {
+    var lb = $('lightbox');
+    lb.hidden = true;
+    try { $('lbImg').src = ''; } catch (e) {}
+  }
+
   function showLightbox(it) {
     var lb = $('lightbox');
     $('lbImg').src = cardSrc(it.image);
@@ -899,6 +957,10 @@
     $('lbName').textContent = it.name + ' · ' + it.orientation;
     $('lbPos').textContent = it.position || '';
     lb.hidden = false;
+    /* 点背景或关闭按钮都能关，键盘 Esc 由 initOverlays 统一处理 */
+    lb.onclick = function (e) {
+      if (e.target === lb || e.target.id === 'lbClose') closeLightbox();
+    };
   }
 
   /* ==================================================================
@@ -1006,7 +1068,16 @@
   function refreshSpreads() {
     var cats = $('cats');
     var groups = $('groups');
-    if (!state.spreads.length) { groups.innerHTML = '<p style="color:#918B9F">牌阵库载入中…</p>'; return; }
+    if (!state.spreads.length) {
+      groups.innerHTML = state.configError
+        ? '<p style="color:#918B9F">牌阵库读取失败。</p><button class="btn btn-gold" id="spreadRetry">重试</button>'
+        : '<p style="color:#918B9F">牌阵库载入中…</p>';
+      if (state.configError) {
+        var rb = $('spreadRetry');
+        if (rb) rb.onclick = function () { loadConfig().then(refreshSpreads); };
+      }
+      return;
+    }
     var byCat = {};
     state.spreads.forEach(function (s) { (byCat[s.category] = byCat[s.category] || []).push(s); });
     cats.innerHTML = '';
@@ -1111,7 +1182,7 @@
       list.appendChild(careItem('定时', tasks.length ? tasks.length + ' 个定时任务' : '还没有定时任务', '每日一牌与问候', 'i-sun'));
       list.appendChild(careItem('盯的事', String(j.watchers ? j.watchers.length : 0) + ' 件在盯', '到点问一句', 'i-heart'));
       list.appendChild(careItem('目标', goals.length + ' 个在推进', (goals[0] && goals[0].title) || '还没有目标', 'i-spark'));
-      list.appendChild(careItem('档案', (mem.stats && mem.stats.messages) || 0 + ' 条记忆', '她记得的关于你的事', 'i-archive'));
+      list.appendChild(careItem('档案', ((mem.stats && mem.stats.messages) || 0) + ' 条记忆', '她记得的关于你的事', 'i-archive'));
       var fbox = $('facts');
       fbox.innerHTML = '';
       facts.forEach(function (f, i) {
@@ -1174,19 +1245,24 @@
       var cfg = j.config || {};
       $('cfgBaseUrl').value = cfg.base_url || '';
       $('cfgModel').value = cfg.model || '';
-      $('langSelect').value = cfg.lang || 'zh';
+      /* 服务端配置键是 "language"，不是 "lang" —— 之前存 lang 实际不生效 */
+      $('langSelect').value = cfg.language || 'zh';
       $('memEnabled').checked = cfg.memory_enabled !== false;
       $('reduceMotion').checked = !!cfg.reduce_motion;
       $('svVersion').textContent = j.version || '1.3.0';
       $('svSpreads').textContent = state.spreads.length + ' 种';
+      applyI18n(cfg.language || 'zh');
     } catch (e) { console.warn('[olivia] settings failed', e); }
+  }
+  function applyI18n(lang) {
+    if (window.OliviaI18n) window.OliviaI18n.apply(lang);
   }
   function initSettings() {
     $('saveCfgBtn').onclick = async function () {
       var body = {
         base_url: $('cfgBaseUrl').value.trim(),
         model: $('cfgModel').value.trim(),
-        lang: $('langSelect').value,
+        language: $('langSelect').value,
         memory_enabled: $('memEnabled').checked,
         reduce_motion: $('reduceMotion').checked
       };
@@ -1194,6 +1270,13 @@
       if (proto) body.protocol = proto.value;
       var key = $('cfgApiKey').value.trim();
       if (key) body.api_key = key;
+      /* 接入覆盖层里的同名字段（preset/tools_enabled/temp）一并保存 */
+      var preset = $('preset');
+      if (preset) body.preset = preset.value;
+      var tools = $('toolsEnabled');
+      if (tools) body.tools_enabled = tools.checked;
+      var temp = $('temp');
+      if (temp && temp.value) body.temperature = parseFloat(temp.value);
       try {
         await postJSON('/api/config', body);
         $('cfgStatus').textContent = '已保存';
@@ -1221,6 +1304,34 @@
       try { await postJSON('/api/backup', { data: Array.from(bytes) }); $('cfgStatus').textContent = '已导入'; }
       catch (e) { $('cfgStatus').textContent = '导入失败：' + e.message; }
     };
+    /* 语言切换：立即生效 + 写回配置 */
+    $('langSelect').onchange = async function () {
+      applyI18n(this.value);
+      try {
+        await postJSON('/api/config', { language: this.value });
+        state.config = null; /* 强制下一轮 refreshSettings 重读 */
+      } catch (e) { console.warn('[olivia] language save failed', e); }
+    };
+    /* —— 接入覆盖层（#overlay）里的按钮转发到设置屏逻辑 —— */
+    var testBtn = $('testBtn');
+    if (testBtn) testBtn.onclick = function () { $('testConnBtn').click(); };
+    var saveBtn = $('saveBtn');
+    if (saveBtn) saveBtn.onclick = function () { $('saveCfgBtn').click(); };
+    var exportAllBtn = $('exportAllBtn');
+    if (exportAllBtn) exportAllBtn.onclick = function () {
+      location.href = '/api/backup'; /* Content-Disposition 下载，页面不跳转 */
+      closeSheet($('overlay'));
+    };
+    var importAllInput = $('importAllInput');
+    if (importAllInput) importAllInput.onchange = async function () {
+      var f = this.files[0]; if (!f) return;
+      var bytes = new Uint8Array(await f.arrayBuffer());
+      try { await postJSON('/api/backup', { data: Array.from(bytes) }); $('cfgStatus').textContent = '已导入'; }
+      catch (e) { $('cfgStatus').textContent = '导入失败：' + e.message; }
+      closeSheet($('overlay'));
+    };
+    var clearKeyBtn2 = $('clearKeyBtn2');
+    if (clearKeyBtn2) clearKeyBtn2.onclick = function () { $('clearKeyBtn').click(); };
   }
 
   /* ==================================================================
@@ -1242,23 +1353,32 @@
     var items = [];
     try { items = JSON.parse(localStorage.getItem('olivia.shelf') || '[]'); } catch (e) { items = []; }
     if (!items.length) { list.innerHTML = '<div class="mnote">还没有会话。说第一句话后，这里会记下它。</div>'; return; }
-    list.innerHTML = items.map(function (it, i) {
-      return '<div class="care-row" data-shelf="' + i + '">' + esc(it.title || '新的对话') +
-        '<span class="mnote"> · ' + esc(it.time || '') + '</span></div>';
-    }).join('');
+    list.innerHTML = '';
+    items.forEach(function (it, i) {
+      var row = document.createElement('div');
+      row.className = 'care-row';
+      row.innerHTML = esc(it.title || '新的对话') + '<span class="mnote"> · ' + esc(it.time || '') + '</span>';
+      /* 点一条：清空当前对话并回到记录时的路由 */
+      row.onclick = function () {
+        closeSheet($('shelfOverlay'));
+        newSession();
+        if (it.hash) location.hash = it.hash;
+      };
+      list.appendChild(row);
+    });
   }
   function rememberSession(title) {
     if (!title) return;
     var items = [];
     try { items = JSON.parse(localStorage.getItem('olivia.shelf') || '[]'); } catch (e) { items = []; }
-    items.unshift({ title: String(title).slice(0, 24), time: nowTime() });
-    localStorage.setItem('olivia.shelf', JSON.stringify(items.slice(0, 30)));
+    items.unshift({ title: String(title).slice(0, 24), time: nowTime(), hash: location.hash || '' });
+    try { localStorage.setItem('olivia.shelf', JSON.stringify(items.slice(0, 30))); } catch (e) { /* 隐私模式：本次会话不记 */ }
   }
 
   /* 分享图：把最后一副牌画成 PNG（沿用旧 share 的画布思路，配色走暗金） */
   async function exportShare() {
     var data = state.lastCards;
-    if (!data || !data.items || !data.items.length) { showPairHint('还没有可分享的牌，先抽一副吧'); return; }
+    if (!data || !data.items || !data.items.length) { toast('还没有可分享的牌，先抽一副吧'); return; }
     var items = data.items;
     var W = 1080, H = 1350;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -1305,7 +1425,7 @@
       a.href = cv.toDataURL('image/png');
       a.download = 'olivia-' + (data.spread || 'spread') + '-' + Date.now() + '.png';
       document.body.appendChild(a); a.click(); a.remove();
-    } catch (e) { showPairHint('导出失败：' + e.message); }
+    } catch (e) { toast('导出失败：' + e.message); }
   }
 
   function initOverlays() {
@@ -1314,11 +1434,38 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        var lb = $('lightbox');
+        if (lb && !lb.hidden) { closeLightbox(); return; }
         var open = document.querySelector('.overlay.show');
         if (open) closeSheet(open);
-        else { var dlg = $('stageDialog'); if (dlg && dlg.open) { try { dlg.close(); } catch (err) {} } }
+        else {
+          var dlg = $('stageDialog');
+          if (dlg && dlg.open) {
+            /* 手选舞台 Esc：走 finish(null) 让 sendChat 的 promise 正常 resolve，
+               而不是只 close() 让调用方永远等不到结果 */
+            if (typeof openPickStage._last === 'function') openPickStage._last(null);
+            else { try { dlg.close(); } catch (err) {} }
+          }
+        }
       }
     });
+    // 附图：最多 3 张，读成 dataURL 随 /api/chat 发给云端视觉（本地 OCR 仍走原路径）
+    var imgInput = $('imgInput');
+    if (imgInput) imgInput.onchange = function () {
+      var files = Array.prototype.slice.call(this.files || []);
+      var reader;
+      for (var i = 0; i < files.length && state.pendingImages.length < 3; i++) {
+        reader = new FileReader();
+        (function (f) {
+          reader.onload = function () {
+            state.pendingImages.push(reader.result);
+            renderImgPreview();
+          };
+        })(files[i]);
+        reader.readAsDataURL(files[i]);
+      }
+      this.value = '';
+    };
     // 会话簿
     var shelfBtn = $('shelfBtn');
     if (shelfBtn) shelfBtn.onclick = function () { renderShelf(); openSheet($('shelfOverlay')); };
@@ -1387,12 +1534,7 @@
 
     await loadConfig();
     await loadDeck();
-    showScreen((location.hash || '').match(/^#\/([a-z]+)/) ? RegExp.$1 : 'home', true);
-
-    // 服务在线检测
-    try {
-      await api('/api/config');
-    } catch (e) { showPairHint('连不上本机服务，检查是否已启动'); }
+    /* routeFromHash 上面已经按 hash 渲染过屏，这里不再重复 showScreen */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

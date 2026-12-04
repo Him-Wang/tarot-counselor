@@ -7,7 +7,8 @@ A link is ``?reading=<token>`` appended to the Olivia page URL.  The token is:
     o1.<base64url(json)>
 
 where ``json`` is the compact UTF-8 payload described below, with no padding.
-The same format is produced/consumed by the browser (``agent/static/app.js``):
+The same format is produced/consumed here; the browser-side producer lived in the
+old ``app.js`` and was removed with the SPA rewrite (see docs/SHARE.md):
 the client builds ``o1.<b64url(JSON)`` using ``btoa(unescape(encodeURIComponent(json)))``,
 and this module deliberately accepts that *plain base64url JSON* form as well
 as a zlib-compressed ``o1z.<base64url(zlib(json))>`` form (kept for compact

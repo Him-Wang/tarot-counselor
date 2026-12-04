@@ -55,7 +55,6 @@ body{overflow:hidden}
 .turn .hdr .nm{font-size:var(--fs-12);letter-spacing:.2em;color:rgba(201,168,106,.86)}
 .turn .hdr .tm{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.45)}
 .turn.me .hdr .nm{color:rgba(214,209,200,.66);letter-spacing:.14em}
-.turn-tools{display:flex;gap:14px;margin-top:10px}
 .tool{
   display:inline-flex;align-items:center;gap:5px;min-height:24px;
   font-size:var(--fs-12);color:rgba(145,139,159,.6);letter-spacing:.04em;white-space:nowrap;
@@ -130,29 +129,6 @@ body{overflow:hidden}
 .composer-note a:hover{color:var(--gold-bright)}
 
 /* 右栏 */
-.spread-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
-.spread-title .t{font-family:var(--serif);font-size:var(--fs-18);letter-spacing:.06em;color:var(--text)}
-.spread-title .n{font-family:var(--mono);font-size:var(--fs-12);color:var(--gold-dim);letter-spacing:.06em}
-.steps{display:flex;flex-direction:column;margin-top:8px}
-.step{position:relative;display:flex;align-items:center;gap:10px;min-height:33px;padding:0 2px}
-.step .num{
-  width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;
-  font-family:var(--mono);font-size:12px;line-height:1;
-  color:rgba(145,139,159,.75);border:1px solid rgba(232,226,214,.16);
-}
-.step .txt{min-width:0;font-size:var(--fs-13);color:var(--text-2);letter-spacing:.03em;line-height:1.5;white-space:nowrap}
-.step .sub{margin-left:auto;font-size:var(--fs-12);color:rgba(145,139,159,.55);white-space:nowrap}
-.step::before{content:"";position:absolute;left:10px;top:-7px;width:1px;height:13px;background:rgba(232,226,214,.1)}
-.step:first-child::before{display:none}
-.step.is-next .num{border-color:rgba(201,168,106,.75);color:var(--gold-bright);background:rgba(201,168,106,.12)}
-.step.is-next .txt{color:var(--gold-bright)}
-.step.done .num{border-color:rgba(127,174,139,.45);color:rgba(127,174,139,.9)}
-.seed{
-  margin-top:14px;padding:9px 11px;border:1px dashed rgba(232,226,214,.14);
-  font-size:var(--fs-12);color:rgba(145,139,159,.6);letter-spacing:.04em;
-}
-.seed b{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.16em;color:rgba(201,168,106,.7);margin-right:8px}
-
 .today-card{
   margin-top:12px;padding:12px 13px 13px;border:1px solid rgba(232,226,214,.1);
   border-radius:var(--r-sm);background:rgba(255,255,255,.015);
@@ -299,12 +275,6 @@ body{overflow:hidden}
 /* 牌叠 */
 .deck-wrap{position:relative;z-index:2;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 26px 0 0}
 .deck-arc{width:min(460px,100%);--arc-h:164px;--arc-cy:70px;--arc-cw:47px}
-.deck-caption{
-  display:flex;align-items:center;gap:6px;margin-bottom:2px;
-  font-size:var(--fs-12);color:rgba(145,139,159,.86);letter-spacing:.03em;white-space:nowrap;
-}
-.deck-caption svg{width:12px;height:12px;opacity:.7}
-.deck-caption.done{color:rgba(201,168,106,.9)}
 
 /* 底栏 */
 .actions{
@@ -315,16 +285,6 @@ body{overflow:hidden}
 .actions .note{font-size:var(--fs-13);color:rgba(145,139,159,.82)}
 .actions .note b{font-family:var(--mono);font-weight:400;color:var(--gold-bright)}
 .actions .note.warn{color:rgba(201,168,106,.92)}
-
-/* 右侧：牌位表 */
-.pos-panel{
-  position:relative;z-index:2;min-height:0;display:flex;flex-direction:column;
-  padding:18px 22px 14px 20px;
-  box-shadow:inset 1px 0 0 var(--line-soft);background:rgba(8,7,13,.42);
-}
-.pp-h{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
-.pp-h .k{font-size:var(--fs-12);letter-spacing:.2em;color:rgba(201,168,106,.86);white-space:nowrap}
-.pp-h .n{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.7)}
 
 /* 牌阵缩略示意图：与左侧大画布同一份真实坐标 */
 .pp-mini{

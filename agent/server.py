@@ -63,6 +63,12 @@ VERSION = "1.3.0"
 # Filled in main(); loopback keeps auth disabled so local use stays frictionless.
 AUTH_STATE = {"enabled": False, "token": "", "throttle": auth.Throttle()}
 
+
+def _safe_err(e):
+    """统一错误出口：细节只进服务端日志，不回显给客户端（str(e) 会带路径/堆栈）。"""
+    print("[olivia] request error: %r" % (e,), file=sys.stderr)
+    return "操作失败，详情见服务端日志"
+
 PRESETS = {
     "ollama": {
         "base_url": "http://127.0.0.1:11434/v1",
@@ -445,8 +451,11 @@ class Handler(BaseHTTPRequestHandler):
         if not AUTH_STATE["enabled"]:
             return True
         supplied = (self.headers.get("X-Olivia-Token")
-                    or self._cookies().get(auth.COOKIE_NAME)
-                    or self._query().get("token", ""))
+                    or self._cookies().get(auth.COOKIE_NAME))
+        # query token 只留给 /api/pair（页面加载时尚无 Cookie 的唯一入口），
+        # 其余路由不接受 URL 里的 token——它会进日志、代理与历史记录。
+        if not supplied and self.path.split("?")[0] == "/api/pair":
+            supplied = self._query().get("token", "")
         return auth.verify(AUTH_STATE["token"], supplied)
 
     def _client_ip(self):
@@ -492,15 +501,20 @@ class Handler(BaseHTTPRequestHandler):
 
 
     def _body(self):
+        """读 JSON body；解析失败置 self._bad_body，调用方回 400 而不是静默 {} """
+        self._bad_body = False
         try:
             n = int(self.headers.get("Content-Length", 0))
         except (TypeError, ValueError):
+            self._bad_body = True
             return {}
         if n < 0 or n > 10 * 1024 * 1024:  # m9: reject oversized bodies (10 MB cap)
+            self._bad_body = True
             return {}
         try:
             return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
         except Exception:
+            self._bad_body = True
             return {}
 
 
@@ -606,7 +620,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     raw = backup_crypto.encrypt(raw, phrase)
                 except Exception as e:
-                    self._send_json({"ok": False, "error": str(e)}, 400)
+                    self._send_json({"ok": False, "error": _safe_err(e)}, 400)
                     return
                 filename, ctype = "olivia-backup.olivia", "application/octet-stream"
             else:
@@ -674,6 +688,10 @@ class Handler(BaseHTTPRequestHandler):
             demo_mode.reset_in_memory_state(
                 _pending_draws, _awaiting_spread, _last_spreads, _pending_archive)
         body = self._body()
+        if getattr(self, "_bad_body", False):
+            # body 解析失败：明确 400，别让路由拿着 {} 当正常请求处理
+            self._send_json({"ok": False, "error": "请求体不是合法 JSON"}, 400)
+            return
 
         # ---- 配对：唯一不需要既有 Cookie 的 POST ----
         if p == "/api/pair":
@@ -706,7 +724,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 demo_mode.guard_write("POST " + p)
             except demo_mode.DemoReadOnly as e:
-                self._send_json({"ok": False, "error": str(e)}, 403)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 403)
                 return
 
         if p == "/api/config":
@@ -744,7 +762,7 @@ class Handler(BaseHTTPRequestHandler):
                 counts = backup.restore(payload, BASE_DIR)
                 self._send_json({"ok": True, "counts": counts})
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 400)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 400)
 
         elif p == "/api/test":
             # Issue #1: the "test connection" button must probe the values
@@ -765,7 +783,7 @@ class Handler(BaseHTTPRequestHandler):
                 reply = provider.check(cfg)
                 self._send_json({"ok": True, "reply": reply})
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)})
+                self._send_json({"ok": False, "error": _safe_err(e)})
 
         elif p == "/api/random-draw":
             # ---- 一键真随机抽牌：走 OS 内核熵（SystemRandom），每次都不同 ----
@@ -1376,23 +1394,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif op == "profile_delete":
                     ok = memory.delete_profile(str(body.get("key", "")))
                 elif op == "add_fact":
-                    kind = str(body.get("kind", "fact"))
-                    text = str(body.get("text", "")).strip()
-                    n = memory._norm(text)
-                    if not n:
-                        ok = False
-                    else:
-                        import sqlite3
-                        conn = memory._conn()
-                        try:
-                            conn.execute(
-                                "INSERT INTO facts(kind,norm,text,pinned,sensitive,last_seen,created_at) "
-                                "VALUES(?,?,?,0,0,?,?)",
-                                (kind, n, text, memory._now(), memory._now()))
-                            conn.commit()
-                            ok = True
-                        finally:
-                            conn.close()
+                    # 走 memory.add_fact：它自带危机闸门（危机文本拒绝入库）、
+                    # _norm 归一与 upsert，不能在这里直连 sqlite 旁路闸门。
+                    ok = memory.add_fact(
+                        str(body.get("kind", "fact")),
+                        str(body.get("text", "")).strip())
                 elif op == "forget":
                     ok = memory.forget(str(body.get("text", ""))) > 0
                 elif op == "forget_recent":
@@ -1416,7 +1422,7 @@ class Handler(BaseHTTPRequestHandler):
                     "enabled": load_config().get("memory_enabled", True),
                 })
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 500)
 
         elif p == "/api/schedule":
             op = body.get("op", "")
@@ -1475,7 +1481,7 @@ class Handler(BaseHTTPRequestHandler):
                     "goal_stats": goals.stats(),
                 })
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 500)
 
         elif p == "/api/goals":
             op = body.get("op", "")
@@ -1507,7 +1513,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json({
                     "ok": ok, "goals": goals.list_goals(), "stats": goals.stats()})
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 500)
 
         elif p == "/api/archive":
             op = body.get("op", "")
@@ -1559,7 +1565,7 @@ class Handler(BaseHTTPRequestHandler):
                     "ok": ok, "records": archive.search(limit=100),
                     "stats": archive.stats()})
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 500)
 
         elif p == "/api/plugins":
             op = body.get("op", "")
@@ -1618,7 +1624,7 @@ class Handler(BaseHTTPRequestHandler):
                                "configured": plugin_vision.is_configured()},
                 })
             except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                self._send_json({"ok": False, "error": _safe_err(e)}, 500)
         else:
             self._send_json({"error": "not found"}, 404)
 

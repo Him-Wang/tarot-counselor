@@ -111,6 +111,122 @@
     "保存设置后即可开始对话": "Save settings to start",
     "今日": "Today",
     "附图": "Attach image",
+    "功能": "Main",
+    /* —— 新 SPA 界面文案 —— */
+    "对话": "Chat",
+    "抽牌": "Draw",
+    "这副牌在读": "Reading",
+    "占卜档案": "Archive",
+    "设置": "Settings",
+    "关怀": "Care",
+    "牌阵库": "Spreads",
+    "说你想说的……（Enter 发送，Shift + Enter 换行）":
+      "Say what's on your mind… (Enter sends, Shift+Enter newlines)",
+    "她不会替你决定，也不会预测具体的事。":
+      "She won't decide for you, and won't predict specifics.",
+    "安全边界与求助资源": "Safety boundaries & help resources",
+    "牌桌已就绪 · 本地抽牌": "Table ready · local drawing",
+    "换牌阵": "Change spread",
+    "发送": "Send",
+    "协议": "Protocol",
+    "自动识别": "Auto-detect",
+    "OpenAI 兼容": "OpenAI compatible",
+    "Anthropic Claude": "Anthropic Claude",
+    "Google Gemini": "Google Gemini",
+    "记住聊过的内容": "Remember what we talked about",
+    "只在这台机器": "Stays on this machine",
+    "关怀面板里的事": "Things in the care panel",
+    "你亲口说的才记": "Only what you say gets kept",
+    "每日一牌": "Daily card",
+    "睡前 22:00": "Before bed, 22:00",
+    "盯的事到点问一句": "Ping watchers on schedule",
+    "只在你说过的时间": "Only at times you set",
+    "目标进度提示": "Goal progress nudges",
+    "推进时轻轻提一次": "A gentle nudge as you advance",
+    "减少动效": "Reduce motion",
+    "关掉漂浮与闪烁": "Turns off drift & shimmer",
+    "语言": "Language",
+    "中文": "Chinese",
+    "English": "English",
+    "启用工具": "Enable tools",
+    "语气设定": "Tone system",
+    "预言模式 · 仅供娱乐": "Prophecy mode · just for fun",
+    "神秘学模式": "Occult mode",
+    "记住聊过的内容（关怀面板）": "Remember care-panel facts",
+    "开启主动关怀": "Enable always-on care",
+    "静音开始": "Quiet hours start",
+    "静音结束": "Quiet hours end",
+    "目标名": "Goal name",
+    "备注": "Note",
+    "任务名": "Task name",
+    "时间": "Time",
+    "导入备份": "Import backup",
+    "导出全部数据": "Export all data",
+    "搜一句话、一张牌、一个问题":
+      "Search a line, a card, a question",
+    "全部": "All",
+    "抽过牌": "With draws",
+    "星标": "Starred",
+    "每一次问过的话，都留在这里":
+      "Everything you've asked stays here",
+    "她不会翻出来主动说，除非你要。":
+      "She won't bring it up unless you ask.",
+    "保存在这台机器": "Saved on this machine",
+    "这些日子问得最多": "Most-asked lately",
+    "常问的方向": "Frequent directions",
+    "只统计你已经问过的，不给建议、不预测。":
+      "Counts only what you asked — no advice, no predictions.",
+    "都在这台机器": "All on this machine",
+    "提醒的开关": "Reminder switches",
+    "收起右栏": "Collapse side panel",
+    "刷新数据": "Refresh data",
+    "选牌阵": "Choose spread",
+    "重选": "Reshuffle",
+    "一键真随机": "True random",
+    "这副牌": "This deck",
+    "从牌叠里挑": "Pick from the deck",
+    "张": "cards",
+    "新的一页": "New page",
+    "添加线索": "Add a fact",
+    "添加笔记": "Add a note",
+    "添加盯事": "Add a watcher",
+    "立即检查": "Check now",
+    "清空日志": "Clear log",
+    "整理去重": "Deduplicate",
+    "忘掉最近 3 条": "Forget last 3",
+    "清空全部": "Clear all",
+    "从记忆归档": "Archive from memory",
+    "导出 Markdown": "Export Markdown",
+    "查看牌义": "Card meaning",
+    "牌阵位置": "Position",
+    "你的问题": "Your question",
+    "你的情境": "Your context",
+    "原本牌意": "Plain meaning",
+    "没有解读": "No reading yet",
+    "先去抽牌，再来这里看每一张牌在说什么。解读按「原本牌意 → 牌阵位置 → 你的问题 → 你的情境」四层走。":
+      "Draw first, then read each card here — plain meaning → position → your question → your context.",
+    "去抽牌": "Draw cards",
+    "先整副看一遍，再一张张往下读":
+      "Read the whole spread first, then card by card",
+    "测试连接": "Test connection",
+    "保存设置": "Save settings",
+    "清除已保存的密钥": "Clear saved key",
+    "新对话": "New chat",
+    "离线整理": "Offline digest",
+    "会话簿": "Sessions",
+    "分享图": "Share image",
+    "知识库": "Notes",
+    "记忆": "Memory",
+    "牌义": "Meanings",
+    "＋ 新对话": "+ New chat",
+    "已停止生成，保留上面这些。": "(Generation stopped; keeping what was written.)",
+    "本轮 tokens": "Tokens this turn",
+    "参考了资料：": "Used sources: ",
+    "（没有收到回复，检查设置里的连接。）":
+      "(No reply — check the connection in Settings.)",
+    "保存设置后即可开始对话": "Save settings to start chatting",
+    "今日": "Today",
+    "附图": "Attach image",
     "功能": "Main"
   };
 
@@ -148,29 +264,33 @@
                      "Prophecy mode on: readings are just for fun"]
   };
 
+  /* 面向新 SPA 的 DOM：顶栏标题、字段标签、开关文案、右栏标题、
+     牌阵库分组、覆盖层按钮、输入区提示。旧选择器（nav.tools/.sheet/.send）
+     已随旧界面一起移除。 */
   var SELECTOR = [
-    "header button",
-    ".sheet h2",
-    ".actions button",
-    ".mem-tabs button",
-    ".field > label",
-    ".sheet summary",
-    ".switch",
-    ".send",
-    ".title small",
+    ".topbar h1",
+    ".field > span",
+    ".m-bar span",
+    ".aside-h h2",
+    ".sg-h",
+    ".sg-acts button",
+    ".ov-acts button",
+    ".setting > div > b",
+    ".setting > div > span",
+    ".check > span",
+    ".composer-note span",
+    ".composer-note a",
+    ".tip",
     "#backendChip",
     "#offlineChip",
     "#prophecyChip",
-    ".composer .hint",
-    ".pick-hint, .pick-reset",
+    "#composerTip",
     "[data-i18n]"
   ].join(", ");
 
   function apply(lang) {
     var en = String(lang || "zh").toLowerCase().indexOf("en") === 0;
     document.documentElement.lang = en ? "en" : "zh-CN";
-    var nav = document.querySelector("nav.tools");
-    if (nav) nav.setAttribute("aria-label", en ? "Main" : "功能");
     var nodes = document.querySelectorAll(SELECTOR);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -191,16 +311,16 @@
       if (!el2.dataset.zhTitle) el2.dataset.zhTitle = TITLES[id][0];
       el2.title = en ? TITLES[id][1] : el2.dataset.zhTitle;
     }
-    var imgBtn = document.querySelector(".img-btn");
-    if (imgBtn) {
+    var imgBtn = document.querySelector(".icon-btn[title]");
+    if (imgBtn && imgBtn.title === "发一张图") {
       if (!imgBtn.dataset.zhTitle) imgBtn.dataset.zhTitle = imgBtn.title;
-      imgBtn.title = en ? "Attach image (read by local OCR or your vision model)" : imgBtn.dataset.zhTitle;
+      imgBtn.title = en ? "Attach an image" : imgBtn.dataset.zhTitle;
     }
     var input = document.getElementById("input");
     if (input) {
       if (!input.dataset.zhPlaceholder) input.dataset.zhPlaceholder = input.placeholder;
       input.placeholder = en
-        ? "Tell me what is on your mind…"
+        ? "Say what's on your mind… (Enter sends, Shift+Enter newlines)"
         : input.dataset.zhPlaceholder;
     }
     var apiKey = document.getElementById("apiKey");

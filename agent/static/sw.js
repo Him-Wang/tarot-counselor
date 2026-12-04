@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Him-Wang
  * sw.js — PWA 壳离线：缓存界面与牌图，/api/* 永不缓存。
  */
-const CACHE = 'olivia-shell-v9';
+const CACHE = 'olivia-shell-v10';
 const CORE = [
   '/',
   '/static/ui-tokens.css',
@@ -45,8 +45,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy)).catch(() => {});
+          /* 只把首页（pathname === '/'）写进缓存键 '/'，避免带 query 的
+             导航把离线回落键覆盖成查不到的 URL */
+          if (url.pathname === '/') {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('/', copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match('/'))

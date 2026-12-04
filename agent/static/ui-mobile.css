@@ -63,7 +63,7 @@
   .composer{padding:0 16px 10px!important}
 
   /* 右栏整体回到正文流，紧跟在主内容之后 */
-  .aside,.read-side,.lib-side,.care-side,.arch-side,.set-side,.pos-panel{
+  .aside,.read-side,.lib-side,.care-side,.arch-side,.set-side{
     display:block!important;position:static!important;
     width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
     overflow:visible!important;
@@ -83,12 +83,9 @@
   .turn{padding:12px 0!important}
   .turn .body,.turn.me .body{max-width:none!important;width:100%!important}
   .turn .body p{font-size:15px!important;line-height:1.8!important}
-  .turn-tools{flex-wrap:wrap!important;gap:10px!important}
   .suggest .spread-row{gap:5px!important}
   .composer-box textarea{min-height:62px!important;font-size:15px!important}
   .composer-note{flex-wrap:wrap!important;gap:6px!important;font-size:12px!important}
-  .steps{gap:0!important}
-  .step{min-height:36px!important}
 
   /* ---------- 5. 抽牌页 ---------- */
   .stage{padding:12px 16px 0!important}
@@ -100,7 +97,6 @@
   }
   .deck-wrap{padding:6px 0 0!important}
   .deck-arc{width:100%!important;--arc-h:132px!important;--arc-cy:62px!important;--arc-cw:34px!important}
-  .deck-caption{font-size:12px!important;line-height:1.5!important}
   .actions{flex-wrap:wrap!important;gap:8px!important;padding:10px 0 14px!important}
   .actions .right{margin-left:0!important;gap:10px!important;flex-wrap:wrap!important}
   .pos-tip{display:none!important}

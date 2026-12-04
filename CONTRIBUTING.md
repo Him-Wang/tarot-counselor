@@ -57,7 +57,7 @@ python tests/test_share_link.py       # 分享深链，22 项
 |---|---|
 | `agent/server.py` | HTTP 路由、两阶段抽牌编排、SSE 输出、安全闸门入口 |
 | `agent/index.html` | 界面壳；样式、脚本与 PWA 资源在 `agent/static/` |
-| `agent/static/` | `app.css` / `app.js` / `i18n.js` / `manifest.webmanifest` / `sw.js` |
+| `agent/static/` | `app.css` / `olivia-ui.js` / `i18n.js` / `manifest.webmanifest` / `sw.js` |
 | `agent/auth.py` | 局域网配对码、Cookie、`X-Olivia-Token` 与失败限流 |
 | `agent/backup.py` | 用户数据整体导出与合并导入（不含 API key） |
 | `agent/db.py` | SQLite 连接与 schema 版本迁移 |

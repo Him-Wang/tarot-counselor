@@ -22,7 +22,7 @@ One agreed format, two accepted encodings (both handled by `agent/share_link.py:
 
 | 形式 | 产生方 | token |
 |---|---|---|
-| 明文 plain | 浏览器 `agent/static/app.js` | `o1.<base64url(UTF-8 紧凑 JSON, 无 padding)>` |
+| 明文 plain | 旧界面 `app.js`（随 SPA 重写移除）；现由 Python `agent/share_link.py:encode()` 产生 | `o1.<base64url(UTF-8 紧凑 JSON, 无 padding)>` |
 | 压缩 compact | Python `agent/share_link.py:encode()` | `o1z.<base64url(zlib.compress(JSON, 9))>` |
 
 payload（UTF-8, `separators=(',', ':')`，键顺序无关）：

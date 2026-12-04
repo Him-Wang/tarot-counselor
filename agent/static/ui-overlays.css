@@ -81,3 +81,29 @@
 @media (prefers-reduced-motion:reduce){
   .overlay .ov-box{animation:none}
 }
+
+/* 轻提示条（toast）：不在输入区的场景反馈，2.6s 自动消失 */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,14px);z-index:80;
+  max-width:78vw;padding:10px 16px;
+  border:1px solid rgba(201,168,106,.4);border-radius:var(--radius-sm);
+  background:rgba(18,15,9,.96);color:var(--gold-bright);
+  font-size:var(--fs-13);letter-spacing:.03em;line-height:1.6;text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s var(--ease),transform .2s var(--ease);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 输入区附图缩略图 */
+.img-thumb{
+  position:relative;width:52px;height:52px;margin-top:8px;
+  border:1px solid var(--line-2);border-radius:var(--radius-xs);overflow:hidden;
+}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.img-thumb .img-x{
+  position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--line-2);background:var(--panel);color:var(--text-2);
+  font-size:13px;line-height:1;cursor:pointer;
+}
+.img-thumb .img-x:hover{color:var(--gold-bright);border-color:rgba(201,168,106,.5)}

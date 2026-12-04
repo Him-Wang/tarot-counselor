@@ -44,7 +44,7 @@ flowchart TB
   MCP -.->|"只读"| K
 ```
 
-`mcp_server.py` 不在 HTTP 服务进程里，是给 Claude Desktop、Cursor 等客户端单独启动的 stdio 旁路；它只读知识库并本地抽牌，不读写用户记忆与配置。界面壳在 `agent/index.html`，样式、脚本与 PWA 资源在 `agent/static/`（`app.css`、`app.js`、`i18n.js`、`manifest.webmanifest`、`sw.js`）。
+`mcp_server.py` 不在 HTTP 服务进程里，是给 Claude Desktop、Cursor 等客户端单独启动的 stdio 旁路；它只读知识库并本地抽牌，不读写用户记忆与配置。界面壳在 `agent/index.html`，样式、脚本与 PWA 资源在 `agent/static/`（`app.css`、`olivia-ui.js`、`i18n.js`、`manifest.webmanifest`、`sw.js`）。
 
 ## 模块职责
 

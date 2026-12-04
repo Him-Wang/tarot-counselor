@@ -85,8 +85,8 @@ The owning worker/parent applies these edits; this module never edits server.py.
 
     ``GET /`` (index.html) is served verbatim; the hidden
     ``<aside id="demoBanner">`` in index.html is revealed by the one-line
-    ``loadConfig()`` hook in ``static/app.js`` (already included in this
-    change).  Optional server-side alternative instead of editing app.js::
+    ``loadConfig()`` hook in ``static/olivia-ui.js`` (already included in this
+    change).  Optional server-side alternative instead of editing olivia-ui.js::
 
         if demo_mode.enabled():
             body = body.replace(b"<aside id=\"demoBanner\" hidden>",
