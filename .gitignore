@@ -39,3 +39,6 @@ android/.gradle/
 android/keystore/
 *.apk
 *.aab
+
+# 本地工作区（审计/验收脚本不进仓库）
+_scratch/
