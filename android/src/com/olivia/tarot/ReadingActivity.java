@@ -4,8 +4,11 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.util.ArrayList;
@@ -53,6 +56,39 @@ public class ReadingActivity extends Activity {
         q.setText("问题：" + question);
         q.setVisibility(View.VISIBLE);
         ((TextView) findViewById(R.id.spreadTitle)).setText(spreadName + " · " + drawn.size() + " 张牌");
+
+        // Populate detail list (right pane in tablet, or below in phone)
+        LinearLayout detailList = findViewById(R.id.detailList);
+        if (detailList != null) {
+            for (int i = 0; i < drawn.size(); i++) {
+                DrawEngine.DrawnCard dc = drawn.get(i);
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setPadding(12, 12, 12, 12);
+                card.setBackgroundColor(Color.parseColor("#1a1626"));
+
+                TextView pos = new TextView(this);
+                pos.setText((i + 1) + ". " + dc.positionName + " · " + dc.card.name + (dc.reversed ? "（逆位）" : "（正位）"));
+                pos.setTextColor(Color.parseColor("#c9a84c"));
+                pos.setTextSize(13);
+                card.addView(pos);
+
+                TextView meaning = new TextView(this);
+                meaning.setText(dc.reversed ? dc.card.reversed : dc.card.upright);
+                meaning.setTextColor(Color.parseColor("#ece8df"));
+                meaning.setTextSize(12);
+                meaning.setPadding(0, 4, 0, 0);
+                card.addView(meaning);
+
+                if (i < drawn.size() - 1) {
+                    View gap = new View(this);
+                    gap.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 8));
+                    card.addView(gap);
+                }
+                detailList.addView(card);
+            }
+        }
 
         // Build card context
         StringBuilder ctx = new StringBuilder();
