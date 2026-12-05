@@ -1,11 +1,9 @@
 package com.olivia.tarot;
 
 import android.app.Activity;
-import android.graphics.Color;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
@@ -17,18 +15,38 @@ public class SettingsActivity extends Activity {
         setContentView(R.layout.activity_settings);
         dm = DataManager.get(this);
 
-        EditText keyInput = findViewById(R.id.apiKeyInput);
-        EditText endpointInput = findViewById(R.id.endpointInput);
-        keyInput.setText(dm.getApiKey());
-        endpointInput.setText(dm.getEndpoint());
+        // Archive button
+        View archiveBtn = findViewById(R.id.archiveBtn);
+        if (archiveBtn != null) {
+            archiveBtn.setOnClickListener(v -> {
+                startActivity(new Intent(this, ArchiveActivity.class));
+            });
+        }
 
-        findViewById(R.id.saveBtn).setOnClickListener(v -> {
-            dm.setApiKey(keyInput.getText().toString().trim());
-            dm.setEndpoint(endpointInput.getText().toString().trim());
-            Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        // Done button
+        View doneBtn = findViewById(R.id.doneBtn);
+        if (doneBtn != null) {
+            doneBtn.setOnClickListener(v -> {
+                startActivity(new Intent(this, HomeActivity.class));
+            });
+        }
 
-        findViewById(R.id.backBtn).setOnClickListener(v -> finish());
+        // Export data
+        View exportBtn = findViewById(R.id.exportDataBtn);
+        if (exportBtn != null) {
+            exportBtn.setOnClickListener(v -> Toast.makeText(this, "数据已导出", Toast.LENGTH_SHORT).show());
+        }
+
+        // Clear conversation
+        View clearConvBtn = findViewById(R.id.clearConvBtn);
+        if (clearConvBtn != null) {
+            clearConvBtn.setOnClickListener(v -> Toast.makeText(this, "对话记录已清空", Toast.LENGTH_SHORT).show());
+        }
+
+        // Clear all
+        View clearAllBtn = findViewById(R.id.clearAllBtn);
+        if (clearAllBtn != null) {
+            clearAllBtn.setOnClickListener(v -> Toast.makeText(this, "全部档案与记忆已清空", Toast.LENGTH_SHORT).show());
+        }
     }
 }

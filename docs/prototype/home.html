@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="app.css">
 <style>
 body{overflow:hidden}
+.shell{position:relative}
 
 .daymark{
   align-self:center;margin:18px 0 6px;
@@ -204,6 +205,29 @@ body{overflow:hidden}
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
 }
 @media (max-height:760px){.rail-today{display:none}}
+
+/* FAB + 底部面板 */
+.fab{
+  position:absolute;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;
+  background:var(--gold-fill);border:1px solid var(--edge-brass);color:var(--gold-ink);
+  display:grid;place-items:center;cursor:pointer;z-index:80;
+  box-shadow:0 6px 20px -6px rgba(201,168,106,.7),0 2px 8px rgba(0,0,0,.4);
+  transition:transform .16s,background .16s;
+}
+.fab:hover{transform:translateY(-2px);background:var(--gold-fill-hi)}
+.fab svg{width:22px;height:22px}
+.spread-sheet{
+  position:absolute;bottom:0;left:0;right:0;z-index:70;
+  background:var(--panel);border-top:1px solid var(--gold-dim);
+  border-radius:16px 16px 0 0;padding:12px 20px 24px;
+  display:none;max-height:60%;overflow-y:auto;
+}
+.spread-sheet.open{display:block}
+.sheet-handle{width:36px;height:4px;border-radius:2px;background:rgba(232,226,214,.18);margin:0 auto 14px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
+.sheet-h h2{font-family:var(--serif);font-size:var(--fs-18);letter-spacing:.06em;color:var(--text)}
+.sheet-h .link{font-size:var(--fs-12);color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.sheet-h .link svg{width:12px;height:12px}
 </style>
 <link rel="stylesheet" href="mobile.css">
 </head>
@@ -222,7 +246,7 @@ body{overflow:hidden}
 <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
 </defs></svg>
 
-<div class="shell has-aside">
+<div class="shell">
 
   <aside class="rail">
     <div class="brand">
@@ -365,17 +389,22 @@ body{overflow:hidden}
     </div>
   </main>
 
-  <aside class="aside">
-    <div class="aside-h">
+  <!-- FAB: 这次牌阵 -->
+  <button class="fab" id="spreadFab" aria-label="这次牌阵">
+    <svg><use href="#i-layers"></use></svg>
+  </button>
+
+  <!-- 底部面板：这次牌阵 -->
+  <div class="spread-sheet" id="spreadSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-h">
       <h2>这次牌阵</h2>
       <a class="link" href="draw.html">去抽牌<svg><use href="#i-chev"></use></svg></a>
     </div>
-
     <div class="spread-title">
       <span class="t">二选一</span>
       <span class="n">0 / 6</span>
     </div>
-
     <div class="steps">
       <div class="step is-next"><span class="num">1</span><span class="txt">当前处境</span><span class="sub">你站的地方</span></div>
       <div class="step"><span class="num">2</span><span class="txt">选项 A 的过程</span><span class="sub">会经历什么</span></div>
@@ -384,20 +413,29 @@ body{overflow:hidden}
       <div class="step"><span class="num">5</span><span class="txt">选项 B 的结果</span><span class="sub">落到哪里</span></div>
       <div class="step"><span class="num">6</span><span class="txt">真正该考虑的</span><span class="sub">比 A / B 更大</span></div>
     </div>
-
     <div class="seed"><b>SEED</b>未生成 · 抽牌后写入</div>
-
-    <div class="aside-sec mem">
-      <div class="aside-h"><h2>她记得的</h2><a class="link" href="archive.html">全部</a></div>
-      <div class="mem-item"><span class="tick">01</span><span class="tx">你不喜欢被直接给结论，更想自己把选项看清楚。<span class="src">11 月 18 日 · 你亲口说的</span></span></div>
-      <div class="mem-item"><span class="tick">02</span><span class="tx">最近三个月在准备转岗，压力主要来自「怕辜负」。<span class="src">11 月 29 日 · 抽牌时提到</span></span></div>
-      <div class="mem-item"><span class="tick">03</span><span class="tx">希望抽完牌后问一句「现在的心情」。<span class="src">10 月 12 日 · 设置</span></span></div>
-    </div>
-  </aside>
+  </div>
 
 </div>
 
 <script src="sky.js"></script>
 <script src="mobile.js"></script>
+<script>
+var fab=document.getElementById('spreadFab');
+var sheet=document.getElementById('spreadSheet');
+fab.addEventListener('click',function(e){
+  e.stopPropagation();
+  sheet.classList.toggle('open');
+  fab.innerHTML=sheet.classList.contains('open')
+    ?'<svg><use href="#i-chev"></use></svg>'
+    :'<svg><use href="#i-layers"></use></svg>';
+});
+document.addEventListener('click',function(e){
+  if(sheet.classList.contains('open')&&!sheet.contains(e.target)&&e.target!==fab){
+    sheet.classList.remove('open');
+    fab.innerHTML='<svg><use href="#i-layers"></use></svg>';
+  }
+});
+</script>
 </body>
 </html>

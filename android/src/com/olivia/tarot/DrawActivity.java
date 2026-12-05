@@ -1,14 +1,13 @@
 package com.olivia.tarot;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +17,7 @@ public class DrawActivity extends Activity {
     private List<DrawEngine.DrawnCard> drawn = new ArrayList<>();
     private String question;
     private String spreadName;
+    private int nextSlot = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,48 +28,63 @@ public class DrawActivity extends Activity {
 
         question = getIntent().getStringExtra("question");
         spreadName = getIntent().getStringExtra("spread");
+        if (spreadName == null) spreadName = "二选一";
 
         Spread spread = dm.spreadByName(spreadName);
         if (spread == null) spread = dm.spreads.get(0);
+        final Spread finalSpread = spread;
+
+        // Draw initial cards
         drawn = engine.draw(spread);
+        nextSlot = 0;
 
-        TextView title = findViewById(R.id.spreadTitle);
-        title.setText(spreadName + " · " + spread.positions.length + " 张牌");
+        updateCounter();
 
-        LinearLayout container = findViewById(R.id.cardsContainer);
-        for (int i = 0; i < drawn.size(); i++) {
-            DrawEngine.DrawnCard dc = drawn.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(0, 12, 0, 12);
+        // Random button
+        findViewById(R.id.randomBtn).setOnClickListener(v -> {
+            List<DrawEngine.DrawnCard> newDrawn = engine.draw(finalSpread);
+            drawn.clear();
+            drawn.addAll(newDrawn);
+            nextSlot = drawn.size();
+            Toast.makeText(this, "已随机抽 " + drawn.size() + " 张", Toast.LENGTH_SHORT).show();
+            goReading();
+        });
 
-            TextView cardName = new TextView(this);
-            cardName.setText((dc.reversed ? "逆位 · " : "正位 · ") + dc.card.name);
-            cardName.setTextColor(dc.reversed ? Color.parseColor("#c97070") : Color.parseColor("#c9a84c"));
-            cardName.setTextSize(14);
-            cardName.setTypeface(android.graphics.Typeface.SERIF);
+        // Undo button
+        findViewById(R.id.undoBtn).setOnClickListener(v -> {
+            if (nextSlot > 0) {
+                nextSlot--;
+                Toast.makeText(this, "撤回第 " + (nextSlot + 1) + " 张", Toast.LENGTH_SHORT).show();
+                updateCounter();
+            } else {
+                Toast.makeText(this, "还没有牌可以撤回", Toast.LENGTH_SHORT).show();
+            }
+        });
 
-            TextView posName = new TextView(this);
-            posName.setText(dc.positionName);
-            posName.setTextColor(Color.parseColor("#6b6b7b"));
-            posName.setTextSize(12);
-            posName.setPadding(0, 4, 0, 0);
+        // Ask button
+        findViewById(R.id.askBtn).setOnClickListener(v -> goReading());
 
-            TextView meaning = new TextView(this);
-            meaning.setText((dc.reversed ? dc.card.reversed : dc.card.upright));
-            meaning.setTextColor(Color.parseColor("#a0a0b0"));
-            meaning.setTextSize(13);
-            meaning.setPadding(0, 8, 0, 0);
+        // Change spread
+        findViewById(android.R.id.text1).setOnClickListener(v ->
+            startActivity(new Intent(this, SpreadsActivity.class)));
 
-            row.addView(cardName);
-            row.addView(posName);
-            row.addView(meaning);
-            container.addView(row);
+        updateCounter();
+    }
+
+    private void updateCounter() {
+        TextView counter = findViewById(R.id.counter);
+        if (counter != null) {
+            counter.setText(String.valueOf(Math.min(nextSlot, drawn.size())));
         }
+    }
 
-        findViewById(R.id.readingBtn).setOnClickListener(v ->
-            startActivity(ReadingActivity.newIntent(this, question, spreadName, drawn)));
-
-        findViewById(R.id.backBtn).setOnClickListener(v -> finish());
+    private void goReading() {
+        List<DrawEngine.DrawnCard> shown = drawn.subList(0, Math.min(nextSlot, drawn.size()));
+        if (shown.isEmpty()) {
+            Toast.makeText(this, "先抽几张吧", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent i = ReadingActivity.newIntent(this, question, spreadName, new ArrayList<>(shown));
+        startActivity(i);
     }
 }

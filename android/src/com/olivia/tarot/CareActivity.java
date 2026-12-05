@@ -1,51 +1,44 @@
 package com.olivia.tarot;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.Toast;
 
 public class CareActivity extends Activity {
     private DataManager dm;
-    private DrawEngine engine;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_care);
         dm = DataManager.get(this);
-        engine = new DrawEngine(dm);
 
-        Button dailyBtn = findViewById(R.id.dailyBtn);
-        dailyBtn.setOnClickListener(v -> {
-            DrawEngine.DrawnCard dc = engine.drawSingle();
-            TextView card = findViewById(R.id.dailyCard);
-            card.setText("今日一牌：" + dc.card.name + (dc.reversed ? "（逆位）" : "（正位）")
-                + "\n" + (dc.reversed ? dc.card.reversed : dc.card.upright));
-            dm.saveMemory("daily", dc.card.name + (dc.reversed ? "逆" : "正") + " " + dc.card.name);
-        });
-
-        LinearLayout mem = findViewById(R.id.memoryContainer);
-        for (String[] m : dm.loadMemory("daily")) {
-            TextView tv = new TextView(this);
-            tv.setText(m[0]);
-            tv.setTextColor(Color.parseColor("#a0a0b0"));
-            tv.setTextSize(13);
-            tv.setPadding(0, 4, 0, 4);
-            mem.addView(tv);
-        }
-        for (String[] m : dm.loadMemory("reading")) {
-            TextView tv = new TextView(this);
-            tv.setText(m[0].substring(0, Math.min(80, m[0].length())) + "…");
-            tv.setTextColor(Color.parseColor("#6b6b7b"));
-            tv.setTextSize(12);
-            tv.setPadding(0, 4, 0, 4);
-            mem.addView(tv);
+        // Daily card button
+        View dailyBtn = findViewById(R.id.dailyBtn);
+        if (dailyBtn != null) {
+            dailyBtn.setOnClickListener(v -> {
+                DrawEngine engine = new DrawEngine(dm);
+                DrawEngine.DrawnCard dc = engine.drawSingle();
+                Toast.makeText(this, "今日一牌：" + dc.card.name + (dc.reversed ? "（逆位）" : "（正位）"),
+                    Toast.LENGTH_LONG).show();
+            });
         }
 
-        findViewById(R.id.backBtn).setOnClickListener(v -> finish());
+        // Back to settings
+        View settingsBtn = findViewById(R.id.settingsBtn);
+        if (settingsBtn != null) {
+            settingsBtn.setOnClickListener(v -> {
+                startActivity(new android.content.Intent(this, SettingsActivity.class));
+            });
+        }
+
+        // Back to home
+        View homeBtn = findViewById(R.id.homeBtn);
+        if (homeBtn != null) {
+            homeBtn.setOnClickListener(v -> {
+                startActivity(new android.content.Intent(this, HomeActivity.class));
+            });
+        }
     }
 }

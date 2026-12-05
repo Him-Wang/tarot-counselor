@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olivia · 安卓端 UI</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+:root { --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px; --fs-18:18px; --fs-22:22px; --fs-26:26px; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#1a1a2e; font-family:var(--font-sans); }
+.phone { width:390px; height:844px; background:var(--bg); border-radius:24px; overflow:hidden; position:relative; box-shadow:0 8px 32px rgba(0,0,0,.5); flex-shrink:0; }
+.phone::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:28px; background:#000; border-radius:0 0 16px 16px; z-index:100; }
+.screen { width:100%; height:100%; overflow-y:auto; padding:0; display:flex; flex-direction:column; }
+.screen::-webkit-scrollbar { width:0; }
+.statusbar { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; font-size:var(--fs-12); color:var(--muted); flex-shrink:0; }
+.appbar { padding:12px 20px; display:flex; align-items:center; gap:12px; flex-shrink:0; border-bottom:1px solid rgba(201,168,106,.12); }
+.appbar h1 { font-family:var(--font-serif); font-size:var(--fs-22); color:var(--gold-bright); font-weight:400; }
+.content { flex:1; overflow-y:auto; padding:16px 20px; }
+.content::-webkit-scrollbar { width:0; }
+.bottomnav { flex-shrink:0; display:flex; border-top:1px solid rgba(201,168,106,.12); background:var(--panel); }
+.bottomnav a { flex:1; text-align:center; padding:10px 0 14px; font-size:var(--fs-12); color:var(--muted); text-decoration:none; }
+.bottomnav a.on { color:var(--gold-bright); }
+.bottomnav a svg { width:20px; height:20px; display:block; margin:0 auto 4px; }
+.greeting { font-family:var(--font-serif); font-size:var(--fs-18); color:var(--text); line-height:1.7; margin-bottom:20px; }
+.turn { margin-bottom:16px; }
+.turn .who { font-size:var(--fs-12); color:var(--gold); letter-spacing:.2em; margin-bottom:6px; }
+.turn .bub { font-size:var(--fs-15); color:var(--text-2); line-height:1.8; background:var(--panel-2); border-radius:14px 14px 4px 14px; padding:12px 16px; max-width:88%; display:inline-block; }
+.turn.me .bub { background:linear-gradient(135deg,var(--panel-3),var(--panel-2)); border-radius:14px 14px 4px 14px; }
+.turn.me .who { color:var(--muted-2); }
+.spread-pick { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.spread-pick .chip { padding:8px 14px; border-radius:var(--radius-pill); border:1px solid var(--gold-dim); color:var(--gold); font-size:var(--fs-13); cursor:pointer; }
+.spread-pick .chip.on { background:var(--gold-fill); color:var(--gold-ink); border-color:var(--gold-fill-hi); }
+.composer { padding:12px 20px 20px; border-top:1px solid rgba(201,168,106,.12); background:var(--panel); flex-shrink:0; }
+.composer .row { display:flex; gap:8px; }
+.composer textarea { flex:1; background:var(--panel-2); border:1px solid rgba(201,168,106,.2); border-radius:var(--radius-md); padding:10px 14px; color:var(--text); font-size:var(--fs-15); font-family:var(--font-sans); resize:none; }
+.composer textarea:focus { border-color:var(--gold); outline:none; }
+.composer .send { width:44px; height:44px; border-radius:50%; background:var(--gold-fill); border:1px solid var(--edge-brass); color:var(--gold-ink); font-size:var(--fs-16); cursor:pointer; flex-shrink:0; }
+.fab { position:absolute; bottom:88px; right:20px; width:52px; height:52px; border-radius:50%; background:var(--gold-fill); border:1px solid var(--edge-brass); color:var(--gold-ink); font-size:var(--fs-20); cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.4); z-index:50; display:flex; align-items:center; justify-content:center; }
+.fab svg { width:22px; height:22px; }
+.spread-panel { position:absolute; bottom:0; left:0; right:0; background:var(--panel); border-top:1px solid var(--gold-dim); border-radius:16px 16px 0 0; padding:20px; transform:translateY(100%); transition:transform .3s ease; z-index:60; max-height:60%; overflow-y:auto; }
+.spread-panel.open { transform:translateY(0); }
+.spread-panel .handle { width:36px; height:4px; border-radius:2px; background:var(--gold-dim); margin:0 auto 16px; }
+.spread-panel h3 { font-family:var(--font-serif); font-size:var(--fs-16); color:var(--gold-bright); margin-bottom:12px; }
+.spread-panel .chips { display:flex; flex-wrap:wrap; gap:8px; }
+.spread-panel .chip { padding:8px 14px; border-radius:var(--radius-pill); border:1px solid var(--gold-dim); color:var(--gold); font-size:var(--fs-13); cursor:pointer; }
+.spread-panel .chip.on { background:var(--gold-fill); color:var(--gold-ink); border-color:var(--gold-fill-hi); }
+.section-title { font-size:var(--fs-12); color:var(--muted); letter-spacing:.15em; margin:20px 0 10px; }
+.card-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; }
+.card-row::-webkit-scrollbar { height:0; }
+.tcard { width:80px; flex-shrink:0; aspect-ratio:420/711; background:linear-gradient(168deg,#1c1830,#131126 55%,#0d0b18); border-radius:6px; border:1px solid rgba(201,168,106,.25); position:relative; overflow:hidden; }
+.tcard::before { content:''; position:absolute; inset:0; background:radial-gradient(50% 36% at 50% 30%,rgba(240,214,150,.18)); }
+.tcard .rt { position:absolute; top:4px; right:4px; font-size:var(--fs-12); color:var(--gold); background:rgba(10,9,16,.8); padding:1px 4px; border-radius:3px; }
+.layer { background:var(--panel-2); border-radius:var(--radius-md); padding:16px; margin-bottom:12px; }
+.layer .ln { font-size:var(--fs-12); color:var(--gold); letter-spacing:.15em; margin-bottom:4px; }
+.layer .lt { font-family:var(--font-serif); font-size:var(--fs-16); color:var(--text); margin-bottom:8px; }
+.layer .ls { font-size:var(--fs-15); color:var(--text-2); line-height:1.8; }
+.reading-text { font-size:var(--fs-15); color:var(--text-2); line-height:1.9; white-space:pre-wrap; }
+.spread-item { padding:12px 0; border-bottom:1px solid rgba(201,168,106,.08); }
+.spread-item .nm { font-family:var(--font-serif); font-size:var(--fs-15); color:var(--text); }
+.spread-item .ct { font-size:var(--fs-12); color:var(--muted); }
+.spread-item .d { font-size:var(--fs-13); color:var(--muted); margin-top:4px; }
+.cat-header { font-size:var(--fs-14); color:var(--gold-bright); padding:12px 0 8px; border-bottom:1px solid rgba(201,168,106,.15); margin-bottom:4px; }
+.today-card { display:flex; gap:16px; background:var(--panel-2); border-radius:var(--radius-md); padding:16px; margin-bottom:16px; }
+.today-card img { width:100px; height:170px; object-fit:cover; border-radius:6px; }
+.today-card .info h3 { font-family:var(--font-serif); font-size:var(--fs-16); color:var(--gold-bright); }
+.today-card .info p { font-size:var(--fs-13); color:var(--muted); margin-top:4px; line-height:1.6; }
+.mem-item { padding:12px 0; border-bottom:1px solid rgba(201,168,106,.08); }
+.mem-item .t { font-size:var(--fs-13); color:var(--text-2); }
+.mem-item .m { font-size:var(--fs-12); color:var(--muted); margin-top:4px; }
+.setting-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid rgba(201,168,106,.08); }
+.setting-row .label { font-size:var(--fs-15); color:var(--text); }
+.setting-row .desc { font-size:var(--fs-12); color:var(--muted); margin-top:2px; }
+.switch { width:44px; height:24px; border-radius:12px; background:var(--gold-dim); position:relative; cursor:pointer; }
+.switch.on { background:var(--gold); }
+.switch::after { content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; }
+.switch.on::after { left:22px; }
+.btn { display:block; width:100%; padding:14px; border-radius:var(--radius-md); font-size:var(--fs-15); text-align:center; cursor:pointer; border:none; margin-top:12px; }
+.btn-primary { background:var(--gold-fill); color:var(--gold-ink); border:1px solid var(--edge-brass); }
+.btn-ghost { background:transparent; color:var(--gold); border:1px solid var(--gold-dim); }
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:var(--fs-12); color:var(--muted); margin-bottom:6px; }
+.field input, .field select { width:100%; background:var(--panel-2); border:1px solid rgba(201,168,106,.2); border-radius:var(--radius-md); padding:10px 14px; color:var(--text); font-size:var(--fs-15); font-family:var(--font-sans); }
+.field input:focus, .field select:focus { border-color:var(--gold); outline:none; }
+</style>
+</head>
+<body>
+<div style="display:flex;gap:24px;padding:24px;overflow-x:auto;width:100%">
+
+<!-- ===== HOME ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>Olivia</h1></div>
+  <div class="content">
+    <div class="greeting">晚上好。牌在抽屉里，不用急着抽——先说说今天。</div>
+    <div class="turn">
+      <div class="who">OLIVIA</div>
+      <div class="bub">组里给了个机会，要不要接？你最近的状态怎么样？</div>
+    </div>
+    <div class="turn me">
+      <div class="who">你</div>
+      <div class="bub">在犹豫，不知道怎么权衡。</div>
+    </div>
+    <div class="turn">
+      <div class="who">OLIVIA</div>
+      <div class="bub">先说说你在意什么，再看牌怎么回应。二选一牌阵很适合这种情况。</div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <button class="fab" onclick="document.getElementById('spreadPanel').classList.toggle('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+  </button>
+  <div class="spread-panel" id="spreadPanel">
+    <div class="handle"></div>
+    <h3>这次牌阵</h3>
+    <div class="chips">
+      <div class="chip on">二选一</div>
+      <div class="chip">三张</div>
+      <div class="chip">身心四层</div>
+      <div class="chip">凯尔特十字</div>
+      <div class="chip">关系</div>
+      <div class="chip">自我探索</div>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="row">
+      <textarea rows="1" placeholder="说点什么…"></textarea>
+      <button class="send">↑</button>
+    </div>
+  </div>
+  <div class="bottomnav">
+    <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>对话</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>牌阵</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>关怀</a>
+    <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>档案</a>
+  </div>
+</div>
+</div>
+
+<!-- ===== DRAW ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>抽牌</h1></div>
+  <div class="content">
+    <div style="text-align:center;margin:20px 0">
+      <div style="font-size:var(--fs-14);color:var(--gold-bright)">二选一 · 六个位置</div>
+      <div style="font-size:var(--fs-18);color:var(--text);margin-top:8px;font-family:var(--font-serif)">先把牌摆出来，问题后说</div>
+    </div>
+    <div class="card-row" style="justify-content:center;padding:0">
+      <div class="tcard"><span class="rt">逆</span></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+    </div>
+    <div style="text-align:center;margin:24px 0">
+      <div style="font-size:var(--fs-12);color:var(--muted)">已抽 1 / 6</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="flex:1">一键真随机</button>
+      <button class="btn btn-primary" style="flex:1">摆好了去问问题</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== READING ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>解读</h1></div>
+  <div class="content">
+    <div class="card-row" style="padding:0 0 16px">
+      <div class="tcard"><span class="rt">逆</span></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+      <div class="tcard"></div>
+    </div>
+    <div class="layer">
+      <div class="ln">第 1 张 · 当前处境</div>
+      <div class="lt">圣杯七 · 逆位</div>
+      <div class="ls">幻想 / 选择过多 / 迷雾</div>
+    </div>
+    <div class="reading-text">先用一条硬标准砍掉一半，剩下的再谈取舍。你现在面对的选项其实比你想的少——那些"看起来不错"的，大多是别人的期待压在你身上的。</div>
+    <div class="layer" style="margin-top:16px">
+      <div class="ln">第 2 张 · 选项 A 的过程</div>
+      <div class="lt">皇后 · 正位</div>
+      <div class="ls">丰盛 / 滋养 / 自然生长</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-ghost" style="flex:1">回到首页</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== SPREADS ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>牌阵库</h1></div>
+  <div class="content">
+    <div class="cat-header">日常与自省</div>
+    <div class="spread-item"><div class="nm">单张</div><div class="ct">1 张牌</div><div class="d">每天一张牌，简单直接的指引</div></div>
+    <div class="spread-item"><div class="nm">三张</div><div class="ct">3 张牌</div><div class="d">过去、现在、未来的三张展开</div></div>
+    <div class="spread-item"><div class="nm">二选一</div><div class="ct">6 张牌</div><div class="d">两个选项各三层：现状、过程、结果</div></div>
+    <div class="spread-item"><div class="nm">自我探索</div><div class="ct">4 张牌</div><div class="d">深入了解自己的四个面向</div></div>
+    <div class="spread-item"><div class="nm">身心四层</div><div class="ct">4 张牌</div><div class="d">身体、情绪、头脑、灵性四层检视</div></div>
+    <div class="cat-header">关系与方向</div>
+    <div class="spread-item"><div class="nm">关系</div><div class="ct">7 张牌</div><div class="d">两人关系的七个维度</div></div>
+    <div class="spread-item"><div class="nm">人际关系</div><div class="ct">5 张牌</div><div class="d">五张看一段人际关系的走向</div></div>
+    <div class="spread-item"><div class="nm">未来恋人</div><div class="ct">5 张牌</div><div class="d">你未来的伴侣画像</div></div>
+    <div class="cat-header">深挖与结构</div>
+    <div class="spread-item"><div class="nm">凯尔特十字</div><div class="ct">10 张牌</div><div class="d">经典十张全面展开</div></div>
+    <div class="spread-item"><div class="nm">生命之树</div><div class="ct">10 张牌</div><div class="d">十个原质对应十张深层检视</div></div>
+    <div class="spread-item"><div class="nm">六芒星</div><div class="ct">6 张牌</div><div class="d">六张星形排列，中心聚焦</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== CARE ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>关怀</h1></div>
+  <div class="content">
+    <div style="font-size:var(--fs-18);color:var(--text);font-family:var(--font-serif);margin-bottom:20px">她记得你说过的事，但不会催你</div>
+    <div class="today-card">
+      <img src="assets/card-star.jpg" onerror="this.style.display='none'">
+      <div class="info">
+        <h3>今日一牌 · 星星</h3>
+        <p>星星逆位：希望暂时被遮蔽，但光还在。给自己一点时间。</p>
+      </div>
+    </div>
+    <div class="section-title">她记得的</div>
+    <div class="mem-item"><div class="t">你在犹豫要不要接一个新的机会</div><div class="m">11月28日</div></div>
+    <div class="mem-item"><div class="t">你习惯在晚上十一点思考重要决定</div><div class="m">11月25日</div></div>
+    <div class="mem-item"><div class="t">你说过"不想让别人觉得我不努力"</div><div class="m">11月20日</div></div>
+    <div class="mem-item"><div class="t">你在推进转岗材料，已完成 3/5 步</div><div class="m">11月18日</div></div>
+    <div class="section-title">她什么时候可以开口</div>
+    <div class="setting-row"><div><div class="label">每日一牌提醒</div><div class="desc">睡前 22:00 送一张牌</div></div><div class="switch on"></div></div>
+    <div class="setting-row"><div><div class="label">盯的事到点问一句</div><div class="desc">你设过的事，到点提醒</div></div><div class="switch on"></div></div>
+    <div class="setting-row"><div><div class="label">目标进度提示</div><div class="desc">3/5 步完成了，提醒一下</div></div><div class="switch"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== ARCHIVE ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>档案</h1></div>
+  <div class="content">
+    <div style="font-size:var(--fs-18);color:var(--text);font-family:var(--font-serif);margin-bottom:20px">所有摆过的牌，都留在这里</div>
+    <div class="cat-header">12 月 · 本周</div>
+    <div class="spread-item"><div class="nm">要不要接这个机会？</div><div class="ct">二选一 · 6 张牌 · 12月3日</div><div class="d">圣杯七逆位 → 皇后正位 → 权杖九正位…</div></div>
+    <div class="spread-item"><div class="nm">最近工作状态怎么样？</div><div class="ct">三张 · 3 张牌 · 12月1日</div><div class="d">隐者 → 圣杯二 → 星星正位</div></div>
+    <div class="cat-header">11 月 · 最近</div>
+    <div class="spread-item"><div class="nm">和妈妈的沟通</div><div class="ct">关系 · 7 张牌 · 11月28日</div><div class="d">教皇正位 → 圣杯四 → 宝剑三…</div></div>
+    <div class="spread-item"><div class="nm">转岗材料整理进度</div><div class="ct">身心四层 · 4 张牌 · 11月22日</div><div class="d">星币三 → 圣杯七 → 宝剑八…</div></div>
+    <div class="cat-header">更早</div>
+    <div class="spread-item"><div class="nm">第一次占卜</div><div class="ct">单张 · 1 张牌 · 11月15日</div><div class="d">愚者正位：新的开始，勇敢走</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="phone">
+<div class="screen">
+  <div class="statusbar"><span>9:41</span><span>● ● ●</span></div>
+  <div class="appbar"><h1>设置</h1></div>
+  <div class="content">
+    <div style="font-size:var(--fs-18);color:var(--text);font-family:var(--font-serif);margin-bottom:20px">她的读法，和你愿意让她知道多少</div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" placeholder="sk-..." value="sk-abc123...">
+    </div>
+    <div class="field">
+      <label>Endpoint</label>
+      <input type="text" placeholder="https://api.deepseek.com" value="https://api.deepseek.com">
+    </div>
+    <div class="field">
+      <label>模型</label>
+      <select><option>deepseek-chat</option><option>deepseek-reasoner</option></select>
+    </div>
+    <div class="field">
+      <label>解读语气</label>
+      <select><option selected>像朋友一样</option><option>更正式</option><option>更温柔</option></select>
+    </div>
+    <button class="btn btn-primary">保存设置</button>
+    <div class="setting-row" style="margin-top:24px"><div><div class="label">记住聊过的内容</div><div class="desc">跨会话保留记忆</div></div><div class="switch on"></div></div>
+    <div class="setting-row"><div><div class="label">记住关怀面板里的事</div><div class="desc">关怀面板的事项进记忆</div></div><div class="switch on"></div></div>
+    <div class="setting-row"><div><div class="label">打开页面时先说话</div><div class="desc">打开 App 先打招呼</div></div><div class="switch on"></div></div>
+    <div class="setting-row"><div><div class="label">减少动效</div><div class="desc">关闭星空闪烁和浮动动画</div></div><div class="switch"></div></div>
+  </div>
+</div>
+</div>
+</div>
+
+</body>
+</html>
