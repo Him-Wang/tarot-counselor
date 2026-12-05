@@ -105,6 +105,12 @@ internal class Setup
         // 7) 快捷方式（桌面 + 开始菜单 App 文件夹，含卸载器）
         CreateShortcuts();
 
+        // 7b) 询问固定到任务栏
+        bool pinTaskbar = MessageBox.Show(
+            "是否将 Olivia 固定到任务栏？\n（是 = 在任务栏显示快捷方式，方便随时打开）",
+            "Olivia 安装", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        if (pinTaskbar) PinToTaskbar();
+
         // 8) 询问开机自启
         bool autostart = MessageBox.Show(
             "是否设置开机自动启动 Olivia？\n（是 = 每次登录 Windows 后自动在后台运行服务）",
@@ -243,6 +249,33 @@ internal class Setup
         if (!Directory.Exists(startup)) return;
         MakeShortcut(Path.Combine(startup, "Olivia.lnk"), Path.Combine(_target, "Olivia.exe"),
             _target, "Olivia Agent 开机自启");
+    }
+
+    /// 固定到任务栏：用 Shell.Application COM 对象调用 taskbarpin 动词。
+    private static void PinToTaskbar()
+    {
+        try
+        {
+            // 先确保桌面快捷方式已建好（taskbarpin 作用于 .lnk 文件）
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            string linkPath = Path.Combine(desktop, "Olivia 奥莉薇娅.lnk");
+
+            // 用 PowerShell 调 Shell.Application 的 InvokeVerb("taskbarpin")
+            var psi = new ProcessStartInfo("powershell",
+                "-NoProfile -ExecutionPolicy Bypass -Command " +
+                "\"$sh = New-Object -ComObject Shell.Application; " +
+                "$folder = $sh.Namespace('" + desktop.Replace("'", "''") + "'); " +
+                "$item = $folder.ParseName('Olivia 奥莉薇娅.lnk'); " +
+                "if ($item) { $item.InvokeVerb('taskbarpin') }\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            var p = Process.Start(psi);
+            p.WaitForExit(5000);
+        }
+        catch { /* 固定失败不阻断安装 */ }
     }
 
     // ---------- 服务 ----------
