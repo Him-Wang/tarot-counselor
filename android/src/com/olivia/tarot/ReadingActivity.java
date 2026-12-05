@@ -41,5 +41,14 @@ public class ReadingActivity extends Activity {
                 startActivity(new Intent(this, DrawActivity.class).putExtra("spread", spreadName));
             });
         }
+
+        // Bottom tab bar with icons
+        android.widget.LinearLayout bar = (android.widget.LinearLayout) findViewById(R.id.bottomBar);
+        Utils.bindTabs(this, bar, 1, v -> {
+            int idx = bar.indexOfChild(v);
+            if (idx == 0) startActivity(new Intent(this, HomeActivity.class));
+            else if (idx == 2) startActivity(new Intent(this, ArchiveActivity.class));
+            else if (idx == 3) startActivity(new Intent(this, SettingsActivity.class));
+        });
     }
 }

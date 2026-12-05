@@ -19,8 +19,8 @@ public class SpreadsActivity extends Activity {
         setContentView(R.layout.activity_spreads);
         dm = DataManager.get(this);
 
-        // "开始抽牌" button
-        View goBtn = findViewById(R.id.sideGo);
+        // "开始抽牌" button (sp_side_draw)
+        View goBtn = findViewById(R.id.sp_side_draw);
         if (goBtn != null) {
             goBtn.setOnClickListener(v -> {
                 startActivity(new Intent(this, DrawActivity.class).putExtra("spread", "二选一"));

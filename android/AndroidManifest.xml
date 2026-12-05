@@ -15,17 +15,24 @@
         android:theme="@android:style/Theme.NoTitleBar"
         android:allowBackup="true">
 
-        <activity android:name=".HomeActivity" android:exported="true">
+        <activity android:name=".HomeActivity" android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".DrawActivity" android:exported="false" />
-        <activity android:name=".ReadingActivity" android:exported="false" />
-        <activity android:name=".SpreadsActivity" android:exported="false" />
-        <activity android:name=".CareActivity" android:exported="false" />
-        <activity android:name=".ArchiveActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".DrawActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ReadingActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".SpreadsActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CareActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ArchiveActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".SettingsActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

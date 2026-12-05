@@ -82,11 +82,16 @@ public class HomeActivity extends Activity {
             Toast.makeText(this, "新的一次对话", Toast.LENGTH_SHORT).show();
         });
 
-        // Bottom tab navigation
-        findViewById(R.id.tabDraw).setOnClickListener(v -> startActivity(new Intent(this, DrawActivity.class)));
-        findViewById(R.id.tabCare).setOnClickListener(v -> startActivity(new Intent(this, CareActivity.class)));
-        findViewById(R.id.tabArchive).setOnClickListener(v -> startActivity(new Intent(this, ArchiveActivity.class)));
-        findViewById(R.id.tabSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        // Bottom tab navigation with icons
+        android.widget.LinearLayout bottomBar = findViewById(R.id.bottomBar);
+        View.OnClickListener tabNav = v -> {
+            int idx = bottomBar.indexOfChild(v);
+            if (idx == 1) startActivity(new Intent(this, DrawActivity.class));
+            else if (idx == 2) startActivity(new Intent(this, CareActivity.class));
+            else if (idx == 3) startActivity(new Intent(this, ArchiveActivity.class));
+            else if (idx == 4) startActivity(new Intent(this, SettingsActivity.class));
+        };
+        Utils.bindTabs(this, bottomBar, 0, tabNav);
 
         // Show last session question as conversation history (like PC UI turns)
         List<String[]> sessions = dm.loadSessions();

@@ -73,6 +73,14 @@ public class DrawActivity extends Activity {
             startActivity(new Intent(this, SpreadsActivity.class)));
 
         updateCounter();
+
+        // Bottom tab bar with icons
+        Utils.bindTabs(this, findViewById(R.id.bottomBar), 1, v -> {
+            int idx = ((LinearLayout) findViewById(R.id.bottomBar)).indexOfChild(v);
+            if (idx == 0) startActivity(new Intent(this, HomeActivity.class));
+            else if (idx == 2) startActivity(new Intent(this, ArchiveActivity.class));
+            else if (idx == 3) startActivity(new Intent(this, SettingsActivity.class));
+        });
     }
 
     private void renderSlots() {
@@ -95,7 +103,8 @@ public class DrawActivity extends Activity {
             img.setLayoutParams(lp);
             if (dc.reversed) img.setRotation(180);
             try {
-                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(getAssets().open(dc.card.image));
+                String imgPath = dc.card.image.startsWith("cards/") ? dc.card.image.substring(6) : dc.card.image;
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(getAssets().open(imgPath));
                 if (bmp != null) img.setImageBitmap(bmp);
             } catch (Exception ignored) {}
             slot.addView(img);
