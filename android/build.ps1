@@ -89,7 +89,7 @@ Write-Host "Packaging APK..."
 & python "$Root\tools\package_apk.py" "$Build" "$Assets"
 
 # ---- Step 6: Align + Sign ----
-& "$BT\zipalign.exe" -f 4 "$Build\base.apk" "$Build\aligned.apk"
+& "$BT\zipalign.exe" -f 4 "$Build\unsigned.apk" "$Build\aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
 
 if (-not $SkipSign) {
