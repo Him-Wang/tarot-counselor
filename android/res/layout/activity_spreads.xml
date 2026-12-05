@@ -809,7 +809,7 @@
         </LinearLayout>
 
         <Button
-            android:id="@+id/goDrawBtn"
+            android:id="@+id/sideGo"
             android:layout_width="match_parent"
             android:layout_height="38dp"
             android:text="用这个牌阵抽牌 ›"

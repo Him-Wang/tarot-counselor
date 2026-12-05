@@ -2,9 +2,13 @@ package com.olivia.tarot;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,6 +22,8 @@ public class DrawActivity extends Activity {
     private String question;
     private String spreadName;
     private int nextSlot = 0;
+
+    private static final int MAX_SLOTS = 6;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,26 +41,24 @@ public class DrawActivity extends Activity {
         final Spread finalSpread = spread;
 
         // Draw initial cards
-        drawn = engine.draw(spread);
+        drawn = engine.draw(finalSpread);
         nextSlot = 0;
-
-        updateCounter();
+        renderSlots();
 
         // Random button
         findViewById(R.id.randomBtn).setOnClickListener(v -> {
-            List<DrawEngine.DrawnCard> newDrawn = engine.draw(finalSpread);
-            drawn.clear();
-            drawn.addAll(newDrawn);
+            drawn = engine.draw(finalSpread);
             nextSlot = drawn.size();
+            renderSlots();
+            updateCounter();
             Toast.makeText(this, "已随机抽 " + drawn.size() + " 张", Toast.LENGTH_SHORT).show();
-            goReading();
         });
 
         // Undo button
         findViewById(R.id.undoBtn).setOnClickListener(v -> {
             if (nextSlot > 0) {
                 nextSlot--;
-                Toast.makeText(this, "撤回第 " + (nextSlot + 1) + " 张", Toast.LENGTH_SHORT).show();
+                renderSlots();
                 updateCounter();
             } else {
                 Toast.makeText(this, "还没有牌可以撤回", Toast.LENGTH_SHORT).show();
@@ -71,20 +75,67 @@ public class DrawActivity extends Activity {
         updateCounter();
     }
 
+    private void renderSlots() {
+        LinearLayout slots = findViewById(R.id.slots);
+        slots.removeAllViews();
+        int n = Math.min(nextSlot, drawn.size());
+        for (int i = 0; i < n; i++) {
+            final DrawEngine.DrawnCard dc = drawn.get(i);
+            FrameLayout slot = new FrameLayout(this);
+            slot.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 260));
+            slot.setBackgroundColor(Color.parseColor("#100E19"));
+
+            // Card face (rotated 180 if reversed)
+            ImageView img = new ImageView(this);
+            img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            int dp = Math.round(100 * getResources().getDisplayMetrics().density);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp, dp * 178 / 100);
+            lp.gravity = Gravity.CENTER;
+            img.setLayoutParams(lp);
+            if (dc.reversed) img.setRotation(180);
+            try {
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(getAssets().open(dc.card.image));
+                if (bmp != null) img.setImageBitmap(bmp);
+            } catch (Exception ignored) {}
+            slot.addView(img);
+
+            // Slot number badge
+            TextView num = new TextView(this);
+            num.setText(String.format("%02d", i + 1));
+            num.setTextColor(Color.parseColor("#C9A86A"));
+            num.setTextSize(11);
+            FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+            nlp.setMargins(8, 6, 0, 0);
+            num.setLayoutParams(nlp);
+            slot.addView(num);
+
+            slots.addView(slot);
+        }
+        // Empty state hint
+        if (n == 0) {
+            TextView hint = new TextView(this);
+            hint.setText("点「一键真随机」开始抽牌");
+            hint.setTextColor(Color.parseColor("#918B9F"));
+            hint.setTextSize(13);
+            slots.addView(hint);
+        }
+    }
+
     private void updateCounter() {
         TextView counter = findViewById(R.id.counter);
         if (counter != null) {
-            counter.setText(String.valueOf(Math.min(nextSlot, drawn.size())));
+            counter.setText(Math.min(nextSlot, drawn.size()) + " / " + MAX_SLOTS);
         }
     }
 
     private void goReading() {
-        List<DrawEngine.DrawnCard> shown = drawn.subList(0, Math.min(nextSlot, drawn.size()));
-        if (shown.isEmpty()) {
+        if (nextSlot == 0) {
             Toast.makeText(this, "先抽几张吧", Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent i = ReadingActivity.newIntent(this, question, spreadName, new ArrayList<>(shown));
+        Intent i = ReadingActivity.newIntent(this, question, spreadName, new ArrayList<>(drawn.subList(0, nextSlot)));
         startActivity(i);
     }
 }
