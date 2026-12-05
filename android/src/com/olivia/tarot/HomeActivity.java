@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.List;
 
 public class HomeActivity extends Activity {
     private DataManager dm;
@@ -86,5 +87,49 @@ public class HomeActivity extends Activity {
         findViewById(R.id.tabCare).setOnClickListener(v -> startActivity(new Intent(this, CareActivity.class)));
         findViewById(R.id.tabArchive).setOnClickListener(v -> startActivity(new Intent(this, ArchiveActivity.class)));
         findViewById(R.id.tabSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+
+        // Show last session question as conversation history (like PC UI turns)
+        List<String[]> sessions = dm.loadSessions();
+        if (!sessions.isEmpty()) {
+            String[] last = sessions.get(0);
+            android.widget.ScrollView sv = findViewById(R.id.convoScroll);
+            android.widget.LinearLayout convo = (android.widget.LinearLayout) sv.getChildAt(0);
+            android.widget.LinearLayout.LayoutParams lp =
+                new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, 0, 0, 16);
+            TextView day = new TextView(this);
+            day.setText("十月的一个晚上");
+            day.setTextColor(0xFF918B9F);
+            day.setTextSize(11);
+            day.setLayoutParams(lp);
+            convo.addView(day);
+
+            android.widget.LinearLayout turn = new android.widget.LinearLayout(this);
+            turn.setOrientation(android.widget.LinearLayout.VERTICAL);
+            turn.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+            turn.setPadding(0, 12, 0, 12);
+            TextView who = new TextView(this);
+            who.setText("你");
+            who.setTextColor(0xFFC9A86A);
+            who.setTextSize(11);
+            turn.addView(who);
+            TextView body = new TextView(this);
+            body.setText(last[1]);
+            body.setTextColor(0xFFD6D1C8);
+            body.setTextSize(14);
+            turn.addView(body);
+            convo.addView(turn);
+
+            TextView reply = new TextView(this);
+            reply.setText("牌已经为你抽好了，往「抽牌」里看。");
+            reply.setTextColor(0xFF918B9F);
+            reply.setTextSize(12);
+            reply.setPadding(0, 4, 0, 12);
+            convo.addView(reply);
+        }
     }
 }
