@@ -33,18 +33,22 @@
   .topbar{
     position:sticky!important;top:0!important;z-index:500!important;
     height:auto!important;min-height:52px!important;
-    padding:8px 16px!important;gap:8px!important;
+    padding:48px 16px 8px!important;gap:8px!important;
     background:rgba(10,9,16,.94)!important;
     border-bottom:1px solid var(--line-soft)!important;
     backdrop-filter:blur(14px)!important;
   }
   .topbar h1{font-size:17px!important;line-height:1.4!important;letter-spacing:.08em!important}
   .topbar .sep,.topbar .meta{display:none!important}
-  .topbar .crumb{font-size:13px!important;min-height:28px!important}
+  .topbar .crumb{font-size:13px!important;min-height:36px!important}
+  .topbar .crumb a{min-height:44px!important;min-width:44px!important;padding:4px 2px!important;display:inline-flex!important;align-items:center!important}
   .topbar-right{margin-left:auto!important;gap:6px!important}
   .topbar-right .btn-quiet{display:none!important}
-  .topbar-right .btn{min-height:34px!important;padding:0 11px!important;font-size:12px!important}
-  .topbar-right .spick select{max-width:118px!important;font-size:12px!important}
+  .topbar-right .btn{min-height:44px!important;padding:0 11px!important;font-size:12px!important}
+  .actions .btn,.side-go,.rs-actions .btn{min-height:44px!important}
+  .main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .pos-panel,.lib-side,.care-side,.arch-side{overflow:visible!important;padding-bottom:24px!important}
+  .topbar-right .spick select{max-width:118px!important;font-size:12px!important;min-height:44px!important}
   .topbar .counter b{font-size:18px!important}
 
   /* ---------- 3. 所有双栏 / 三栏容器塌成单列 ---------- */
@@ -60,7 +64,7 @@
     max-width:none!important;margin-left:0!important;margin-right:0!important;
   }
   .convo-inner{padding:14px 16px 20px!important}
-  .composer{padding:0 16px 10px!important}
+  .composer{padding:0 16px 22px!important}
 
   /* 右栏整体回到正文流，紧跟在主内容之后 */
   .aside,.read-side,.lib-side,.care-side,.arch-side,.set-side,.pos-panel{
@@ -99,7 +103,7 @@
     padding:10px 4px!important;overflow:auto!important;
   }
   .deck-wrap{padding:6px 0 0!important}
-  .deck-arc{width:100%!important;--arc-h:132px!important;--arc-cy:62px!important;--arc-cw:34px!important}
+  .deck-arc{width:100%!important;--arc-h:150px!important;--arc-cy:66px!important;--arc-cw:44px!important}
   .deck-caption{font-size:12px!important;line-height:1.5!important}
   .actions{flex-wrap:wrap!important;gap:8px!important;padding:10px 0 14px!important}
   .actions .right{margin-left:0!important;gap:10px!important;flex-wrap:wrap!important}
@@ -147,7 +151,7 @@
   .toolbar{display:block!important}
   .search{width:100%!important;margin-bottom:8px!important}
   .seg{width:100%!important}
-  .seg a{flex:1!important;justify-content:center!important;min-height:34px!important}
+  .seg a{flex:1!important;justify-content:center!important;min-height:44px!important}
   .entry{gap:10px!important}
   .entry .thumbs{gap:3px!important}
   .entry .thumbs .t{width:29px!important}
@@ -158,9 +162,9 @@
   /* ---------- 9. 底部标签栏 + 左下角今日一牌 ---------- */
   .m-bar{
     position:fixed!important;left:0;right:0;bottom:0;z-index:900!important;
-    display:grid!important;grid-template-columns:50px repeat(7,minmax(0,1fr))!important;
-    height:calc(62px + env(safe-area-inset-bottom,0px))!important;
-    padding-bottom:env(safe-area-inset-bottom,0px)!important;
+    display:grid!important;grid-template-columns:50px repeat(5,minmax(0,1fr))!important;
+    height:calc(96px + env(safe-area-inset-bottom,0px))!important;
+    padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;
     background:rgba(8,7,13,.97)!important;
     border-top:1px solid rgba(201,168,106,.24)!important;
     box-shadow:0 -12px 36px -24px rgba(0,0,0,.9)!important;

@@ -6,8 +6,6 @@
   var TABS = [
     { href: 'home.html',     icon: 'i-chat',    label: '对话',   key: 'home' },
     { href: 'draw.html',     icon: 'i-spark',   label: '抽牌',   key: 'draw' },
-    { href: 'reading.html',  icon: 'i-brain',   label: '解读',   key: 'reading' },
-    { href: 'spreads.html',  icon: 'i-layers',  label: '牌阵库', key: 'spreads' },
     { href: 'care.html',     icon: 'i-heart',   label: '关怀',   key: 'care' },
     { href: 'archive.html',  icon: 'i-archive', label: '档案',   key: 'archive' },
     { href: 'settings.html', icon: 'i-sliders', label: '设置',   key: 'settings' }

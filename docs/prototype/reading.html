@@ -112,7 +112,7 @@ body{overflow:hidden}
 .rsb-h .m{font-family:var(--mono);font-size:var(--fs-12);color:rgba(145,139,159,.55);white-space:nowrap}
 .rsb-canvas{position:relative;margin:2px auto 0}
 .rsb-cell{
-  position:absolute;border-radius:2px;overflow:hidden;
+  position:absolute;min-width:44px;border-radius:2px;overflow:hidden;
   background:rgba(255,255,255,.028);
   box-shadow:0 0 0 1px rgba(232,226,214,.11),0 6px 14px -10px rgba(0,0,0,.9);
   transition:box-shadow .18s var(--ease),opacity .18s var(--ease),transform .18s var(--ease);
@@ -353,7 +353,7 @@ body{overflow:hidden}
       var rot = c[2] === 90;
       var x = (c[0]-1)*(cw+GAP);
       var y = (c[1]-1)*(ch+GAP);
-      var ww = rot ? ch : cw, hh = rot ? cw : ch;
+      var ww = Math.max(44, rot ? ch : cw), hh = Math.max(44, rot ? cw : ch);
       if (rot){ x += (cw-ch)/2; y += (ch-cw)/2; }
 
       var el = document.createElement('a');
