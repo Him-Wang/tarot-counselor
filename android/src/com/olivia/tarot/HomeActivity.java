@@ -4,9 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class HomeActivity extends Activity {
@@ -20,13 +19,13 @@ public class HomeActivity extends Activity {
         setContentView(R.layout.activity_home);
         dm = DataManager.get(this);
 
+        final View sheet = findViewById(R.id.spreadSheet);
+        final TextView fab = findViewById(R.id.spreadFab);
+
         // FAB toggle
-        Button fab = findViewById(R.id.spreadFab);
-        View sheet = findViewById(R.id.spreadSheet);
         fab.setOnClickListener(v -> {
             spreadSheetOpen = !spreadSheetOpen;
             sheet.setVisibility(spreadSheetOpen ? View.VISIBLE : View.GONE);
-            fab.setText(spreadSheetOpen ? "▼" : "✦");
         });
 
         // Close sheet on outside click
@@ -34,28 +33,27 @@ public class HomeActivity extends Activity {
             if (spreadSheetOpen) {
                 spreadSheetOpen = false;
                 sheet.setVisibility(View.GONE);
-                fab.setText("✦");
             }
         });
 
-        // Spread pick
+        // Spread pick (three options in the sheet)
         View.OnClickListener pickListener = v -> {
-            View parent = (View) v.getParent();
-            if (parent != null && parent.getId() == R.id.spreadPick1) selectedSpread = "二选一";
-            else if (parent != null && parent.getId() == R.id.spreadPick2) selectedSpread = "三张";
-            else if (parent != null && parent.getId() == R.id.spreadPick3) selectedSpread = "身心四层";
-            // Update visual state
-            View p1 = findViewById(R.id.spreadPick1);
-            View p2 = findViewById(R.id.spreadPick2);
-            View p3 = findViewById(R.id.spreadPick3);
-            p1.setBackgroundColor(0xFFC9A86A);
-            ((android.widget.TextView)p1.findViewById(0)).setTextColor(0xFF221B0E);
-            p2.setBackgroundColor(0x00000000);
-            p3.setBackgroundColor(0x00000000);
-            if (parent == p2) {
-                p2.setBackgroundColor(0xFFC9A86A);
-            } else if (parent == p3) {
-                p3.setBackgroundColor(0xFFC9A86A);
+            int id = v.getId();
+            if (id == R.id.spreadPick1) selectedSpread = "二选一";
+            else if (id == R.id.spreadPick2) selectedSpread = "三张";
+            else if (id == R.id.spreadPick3) selectedSpread = "身心四层";
+
+            // Visual state: selected gold, others panel color
+            int goldBg = 0xFFC9A86A, goldFg = 0xFF221B0E, panelBg = 0xFF100E19, panelFg = 0xFFD6D1C8;
+            TextView p1 = findViewById(R.id.spreadPick1);
+            TextView p2 = findViewById(R.id.spreadPick2);
+            TextView p3 = findViewById(R.id.spreadPick3);
+            int[] ids = {R.id.spreadPick1, R.id.spreadPick2, R.id.spreadPick3};
+            for (int pid : ids) {
+                TextView p = findViewById(pid);
+                boolean on = (pid == id);
+                p.setBackgroundColor(on ? goldBg : panelBg);
+                p.setTextColor(on ? goldFg : panelFg);
             }
             Toast.makeText(this, "已选：" + selectedSpread, Toast.LENGTH_SHORT).show();
         };
@@ -64,9 +62,9 @@ public class HomeActivity extends Activity {
         findViewById(R.id.spreadPick3).setOnClickListener(pickListener);
 
         // Send / go draw
-        Button sendBtn = findViewById(R.id.sendBtn);
+        TextView sendBtn = findViewById(R.id.sendBtn);
         sendBtn.setOnClickListener(v -> {
-            EditText input = findViewById(R.id.messageInput);
+            EditText input = findViewById(R.id.questionInput);
             String msg = input.getText().toString().trim();
             if (msg.isEmpty()) {
                 input.setError("说点什么吧");
@@ -78,33 +76,15 @@ public class HomeActivity extends Activity {
             startActivity(i);
         });
 
-        // Go draw from tool links
-        findViewById(R.id.goDrawBtn).setOnClickListener(v -> {
-            Intent i = new Intent(this, DrawActivity.class);
-            i.putExtra("spread", selectedSpread);
-            startActivity(i);
-        });
-
-        // Spread icon in composer
-        findViewById(R.id.spreadIconBtn).setOnClickListener(v -> {
-            startActivity(new Intent(this, SpreadsActivity.class));
-        });
-
-        // Go draw from sheet
-        findViewById(R.id.goDrawFromSheet).setOnClickListener(v -> {
-            Intent i = new Intent(this, DrawActivity.class);
-            i.putExtra("spread", selectedSpread);
-            startActivity(i);
-        });
-
-        // New chat
-        findViewById(R.id.newChatBtn).setOnClickListener(v -> {
+        // New session
+        findViewById(R.id.newSessionBtn).setOnClickListener(v -> {
             Toast.makeText(this, "新的一次对话", Toast.LENGTH_SHORT).show();
         });
 
-        // Read aloud
-        findViewById(R.id.readAloudBtn).setOnClickListener(v -> {
-            Toast.makeText(this, "朗读（暂未实现）", Toast.LENGTH_SHORT).show();
-        });
+        // Bottom tab navigation
+        findViewById(R.id.tabDraw).setOnClickListener(v -> startActivity(new Intent(this, DrawActivity.class)));
+        findViewById(R.id.tabCare).setOnClickListener(v -> startActivity(new Intent(this, CareActivity.class)));
+        findViewById(R.id.tabArchive).setOnClickListener(v -> startActivity(new Intent(this, ArchiveActivity.class)));
+        findViewById(R.id.tabSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
     }
 }

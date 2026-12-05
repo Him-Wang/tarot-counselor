@@ -1,497 +1,276 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#0A0910">
 
-    <!-- Topbar -->
+    <com.olivia.tarot.StarSkyView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:background="#0A0910"
-        android:elevation="4dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="抽牌 › 这副牌在读"
-            android:textColor="#918B9F"
-            android:textSize="13sp" />
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="14dp"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="10dp"
-            android:background="#3a3a4a" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="第 1 张 · 当前处境"
-            android:textColor="#918B9F"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginLeft="8dp">
-
-            <Button
-                android:id="@+id/shareBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:text="分享这一副"
-                android:textColor="#918B9F"
-                android:textSize="12sp"
-                android:background="@null" />
-
-            <Button
-                android:id="@+id/reshuffleBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:text="重新摆一次"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:background="@null"
-                android:layout_marginLeft="8dp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
+        <!-- Top bar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="20dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="#0A0910"
+            android:elevation="4dp">
 
-            <!-- Card strip -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="14dp">
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginRight="8dp"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="圣杯七 逆位"
-                        android:textColor="#E0C58F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginRight="8dp"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="皇后 正位"
-                        android:textColor="#918B9F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginRight="8dp"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="权杖九 正位"
-                        android:textColor="#918B9F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginRight="8dp"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="星星 逆位"
-                        android:textColor="#918B9F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginRight="8dp"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="皇后 逆位"
-                        android:textColor="#918B9F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="66dp"
-                    android:layout_height="110dp"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:background="#100E19">
-
-                    <LinearLayout
-                        android:layout_width="46dp"
-                        android:layout_height="77dp"
-                        android:background="#1A1626"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="权杖九 逆位"
-                        android:textColor="#918B9F"
-                        android:textSize="12sp"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Reading head -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="第 1 张 · 当前处境"
+                android:text="二选一"
+                android:textSize="13dp"
                 android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:letterSpacing="0.06"
-                android:layout_marginBottom="6dp" />
+                android:padding="4dp" />
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="圣杯七 · 逆位"
-                android:textColor="#F4EFE4"
-                android:textSize="23sp"
-                android:fontFamily="serif"
-                android:layout_marginBottom="4dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="幻想 / 选择过多 / 迷雾"
+                android:text=" · 这副牌在读"
+                android:textSize="13dp"
                 android:textColor="#918B9F"
-                android:textSize="13sp"
-                android:layout_marginBottom="10dp" />
+                android:padding="4dp" />
+
+            <TextView
+                android:id="@+id/reshuffleBtn"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="重新摆一次"
+                android:textSize="12dp"
+                android:textColor="#C9A86A"
+                android:gravity="center"
+                android:background="#100E19"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
+
+        <!-- Reading content -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#0A0910">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#100E19"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
-                android:paddingTop="11dp"
-                android:paddingBottom="11dp"
-                android:layout_marginBottom="16dp">
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="20dp">
 
+                <!-- Card title -->
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="你的问题"
-                    android:textColor="#C9A86A"
-                    android:textSize="12sp"
+                    android:text="这副牌在读"
+                    android:textSize="20dp"
+                    android:textColor="#E0C58F"
+                    android:fontFamily="serif"
                     android:layout_marginBottom="4dp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="组里给了个机会，让我接一个新项目。说不上好还是不好，就是拿不定主意。接了怕撑不住，不接又怕错过。"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="4dp" />
-            </LinearLayout>
-
-            <!-- Layer 01 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="01  牌本身在说什么"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:layout_marginBottom="6dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="圣杯七画的是一个人面对七只杯子，每一只里都装着不同的东西：财富、荣誉、爱情、权力、甚至一条蛇。它说的是选项太多时的状态——不是没有选择，而是每一个都闪着光，分不出哪个是真的。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="逆位不是「更糟」，而是这层迷雾的一种变化。常见的三种读法：雾散了，终于看清哪个是真的；或者继续自欺，把最喜欢的那只当成唯一真实；再或者，选择瘫痪——越看越乱，最后什么都没选。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="14dp" />
-
-            <!-- Layer 02 -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#3a3a4a"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="02  它落在哪个位置上"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:layout_marginBottom="6dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="这张牌在当前处境——不是问你「该不该接」，而是说你正站在一个什么位置上看这件事。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="你站的不是「两个选项之间」，而是七只杯子前面：A 和 B 只是你最先注意到的两只，还有别的可能性一直在旁边发亮，只是你没把它们算进这道题里。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="14dp" />
-
-            <!-- Layer 03 -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#3a3a4a"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="03  它怎么回应你的问题"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:layout_marginBottom="6dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="你说「拿不定主意」，牌没有直接说 A 好还是 B 好，它说的是：你现在拿不定的，可能不是这两个之间。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="「接了怕撑不住」是一个具体的恐惧，「不接又怕错过」是另一个。两个恐惧同时成立的时候，人就会停在原地，把「再想想」当成决定。圣杯七逆位在这一点上很直接：继续想下去不会更清楚，只会更乱。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="14dp" />
-
-            <!-- Layer 04 -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#3a3a4a"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="04  放回你的情境里"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:layout_marginBottom="6dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="你最近三个月在准备转岗，压力主要来自「怕辜负」。这个新项目对你不只是「接不接」，它同时在被你当成一个考题：接了，是不是就证明我扛得住；不接，是不是就承认我不行。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="10dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="如果这道题里混进了这个，那它就已经不是二选一了。牌在这里的作用，是让你先把这一层认出来——认出来之后，A 和 B 的份量会变。"
-                android:textColor="#E1DBCD"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginBottom="16dp" />
-
-            <!-- Pull quote -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="#100E19"
-                android:paddingLeft="18dp"
-                android:paddingRight="18dp"
-                android:paddingTop="16dp"
-                android:paddingBottom="16dp"
-                android:layout_marginBottom="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="这一张要你带走的一句话"
-                    android:textColor="#C9A86A"
-                    android:textSize="12sp"
-                    android:layout_marginBottom="8dp" />
+                    android:text="二选一 · 6 张"
+                    android:textSize="13dp"
+                    android:textColor="#918B9F"
+                    android:layout_marginBottom="4dp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="先用一条硬标准砍掉一半，剩下的再谈取舍。"
-                    android:textColor="#F1EADB"
-                    android:textSize="18sp"
+                    android:text="「我在两个选项之间拿不定主意」"
+                    android:textSize="14dp"
+                    android:textColor="#D6D1C8"
                     android:fontFamily="serif"
-                    android:lineSpacingExtra="4dp" />
-            </LinearLayout>
+                    android:layout_marginBottom="16dp" />
 
-            <!-- Next -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="接着看"
-                android:textColor="#918B9F"
-                android:textSize="12sp"
-                android:layout_marginBottom="6dp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="#100E19"
-                android:paddingLeft="14dp"
-                android:paddingRight="14dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp"
-                android:layout_marginBottom="8dp">
-
+                <!-- Layer 1 -->
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="02"
+                    android:text="01 · 牌本身"
+                    android:textSize="13dp"
                     android:textColor="#C9A86A"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace" />
+                    android:layout_marginBottom="4dp" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="选项 A 的过程 · 皇后 正位"
-                    android:textColor="#ECE8DF"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="12dp" />
+                    android:text="圣杯七逆位 · 你在犹豫的那件事，可能不是两个选项之间的选择，而是你还没看清自己真正想要什么。"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Layer 2 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="02 · 牌阵位置"
+                    android:textSize="13dp"
+                    android:textColor="#C9A86A"
+                    android:layout_marginBottom="4dp" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textColor="#918B9F"
-                    android:textSize="14sp" />
+                    android:text="第一个位置是「你现在的处境」。牌在这里说的是你此刻站的地方，不是你要去的地方。"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Layer 3 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="03 · 你的问题"
+                    android:textSize="13dp"
+                    android:textColor="#C9A86A"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="你说「拿不定主意」，但牌面显示的不是选项A还是B的问题，而是你还没想清楚自己要什么。"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Layer 4 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="04 · 你的情境"
+                    android:textSize="13dp"
+                    android:textColor="#C9A86A"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="你最近在忙什么让你腾不出手想清楚这件事？"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Pull quote -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="你现在拿不定的，可能不是这两个之间。"
+                    android:textSize="15dp"
+                    android:textColor="#E0C58F"
+                    android:fontFamily="serif"
+                    android:background="#100E19"
+                    android:padding="12dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Next step -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="下一步"
+                    android:textSize="13dp"
+                    android:textColor="#C9A86A"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="要不要把这两个选项写下来，看看哪个让你更紧张？"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Safety boundary -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="安全边界：不预测具体事件，不替你决定。需要帮助请拨打心理援助热线。"
+                    android:textSize="11dp"
+                    android:textColor="#8C918B9F"
+                    android:layout_marginBottom="16dp" />
             </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
 
-            <!-- Bound -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="她不会做的事：预测具体的事件、日期、输赢；替你决定要不要接；也不做医疗、法律、财务上的判断。这些位置她只把牌面摆出来，决定权一直在你手上。"
-                android:textColor="#6b6b7b"
-                android:textSize="12sp"
-                android:lineSpacingExtra="4dp"
-                android:layout_marginTop="14dp" />
-        </LinearLayout>
-    </ScrollView>
+    <!-- Bottom tab bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:background="#0A0910"
+        android:elevation="8dp"
+        android:paddingTop="34dp">
 
-</LinearLayout>
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="对话"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="抽牌"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="关怀"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="档案"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="设置"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center" />
+    </LinearLayout>
+
+</FrameLayout>

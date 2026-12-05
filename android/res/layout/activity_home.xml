@@ -4,808 +4,347 @@
     android:layout_height="match_parent"
     android:background="#0A0910">
 
-    <!-- Topbar -->
+    <!-- Star sky background -->
+    <com.olivia.tarot.StarSkyView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Main content -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:background="#0A0910"
-        android:elevation="4dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="对话"
-            android:textColor="#ECE8DF"
-            android:textSize="17sp"
-            android:fontFamily="serif"
-            android:letterSpacing="0.04" />
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="14dp"
-            android:layout_marginLeft="10dp"
-            android:layout_marginRight="10dp"
-            android:background="#3a3a4a" />
-
-        <TextView
-            android:id="@+id/meta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="十月的一个晚上 · 第三轮"
-            android:textColor="#918B9F"
-            android:textSize="12sp" />
-
+        <!-- Top bar -->
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:id="@+id/topbar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginLeft="8dp">
-
-            <Button
-                android:id="@+id/readAloudBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:text="朗读"
-                android:textColor="#918B9F"
-                android:textSize="12sp"
-                android:background="@null"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp" />
-
-            <Button
-                android:id="@+id/newChatBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:text="新的一次"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:background="@null"
-                android:paddingLeft="8dp"
-                android:paddingRight="8dp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Convo area -->
-    <ScrollView
-        android:id="@+id/convoScroll"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="52dp"
-        android:layout_marginBottom="168dp"
-        android:fillViewport="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="20dp">
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="#0A0910"
+            android:elevation="4dp">
 
-            <!-- Daymark -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginBottom="4dp">
-
-                <View
-                    android:layout_width="44dp"
-                    android:layout_height="1dp"
-                    android:background="#3a3a4a" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="十月二十六日 · 晚上"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginRight="10dp" />
-
-                <View
-                    android:layout_width="44dp"
-                    android:layout_height="1dp"
-                    android:background="#3a3a4a" />
-            </LinearLayout>
-
-            <!-- Greeting -->
             <TextView
-                android:id="@+id/greeting"
-                android:layout_width="match_parent"
+                android:id="@+id/topbarTitle"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="晚上好。牌在抽屉里，不用急着抽——先说说今天。"
-                android:textColor="#ECE8DF"
-                android:textSize="21sp"
+                android:layout_weight="1"
+                android:text="对话"
+                android:textSize="17dp"
+                android:textColor="#E0C58F"
                 android:fontFamily="serif"
-                android:lineSpacingExtra="6dp"
-                android:layout_marginTop="10dp" />
+                android:letterSpacing="0.08"
+                android:singleLine="true"
+                android:ellipsize="end" />
 
-            <!-- Turn: User -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="end"
-                android:layout_marginTop="12dp">
+            <TextView
+                android:id="@+id/newSessionBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="新的一次"
+                android:textSize="12dp"
+                android:textColor="#C9A86A"
+                android:gravity="center"
+                android:paddingLeft="11dp"
+                android:paddingRight="11dp"
+                android:background="#100E19"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="end">
+        <!-- Conversation scroll area -->
+        <ScrollView
+            android:id="@+id/convoScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#0A0910"
+            android:fillViewport="true">
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="你"
-                            android:textColor="#918B9F"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="21:52"
-                            android:textColor="#6b6b7b"
-                            android:textSize="12sp"
-                            android:fontFamily="monospace"
-                            android:layout_marginLeft="8dp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="#1A1626"
-                        android:orientation="vertical"
-                        android:paddingLeft="14dp"
-                        android:paddingRight="14dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp"
-                        android:layout_marginTop="6dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="组里给了个机会，让我接一个新项目。说不上好还是不好，就是拿不定主意。接了怕撑不住，不接又怕错过。"
-                            android:textColor="#D6D1C8"
-                            android:textSize="15sp"
-                            android:lineSpacingExtra="6dp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Turn: Olivia -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="start">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="19dp"
-                            android:layout_height="19dp"
-                            android:text="O"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
-                            android:gravity="center"
-                            android:background="#100E19" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Olivia"
-                            android:textColor="#C9A86A"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="21:52"
-                            android:textColor="#6b6b7b"
-                            android:textSize="12sp"
-                            android:fontFamily="monospace"
-                            android:layout_marginLeft="8dp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="好。牌桌上已经铺开了——78 张，背面朝上，顺序每次都是重新洗过的。你亲手挑六张，或者点一下交给我随机。挑完，先别急着说问题。牌先摆出来，问题后说。"
-                        android:textColor="#D6D1C8"
-                        android:textSize="15sp"
-                        android:lineSpacingExtra="6dp"
-                        android:layout_marginTop="6dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Tool links -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="8dp">
-
-                <Button
-                    android:id="@+id/goDrawBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="24dp"
-                    android:text="去抽牌"
-                    android:textColor="#C9A86A"
-                    android:textSize="12sp"
-                    android:background="@null"
-                    android:paddingLeft="0dp"
-                    android:paddingRight="0dp" />
-
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="24dp"
-                    android:text="换一个牌阵"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:background="@null"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="0dp" />
-            </LinearLayout>
-
-            <!-- Suggestion: spread pick -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="10dp"
-                android:background="#100E19"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
-                android:paddingTop="11dp"
-                android:paddingBottom="11dp"
-                android:layout_marginLeft="0dp"
-                android:layout_marginRight="0dp">
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="20dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="想问什么，就抽什么"
-                    android:textColor="#ECE8DF"
-                    android:textSize="13sp" />
-
-                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="8dp">
-
-                    <LinearLayout
-                        android:id="@+id/spreadPick1"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="#C9A86A"
-                        android:paddingLeft="10dp"
-                        android:paddingRight="10dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="二选一"
-                            android:textColor="#221B0E"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="正在选 · 两个选项都要说出来"
-                            android:textColor="#6b5b3a"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/spreadPick2"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@null"
-                        android:paddingLeft="10dp"
-                        android:paddingRight="10dp"
-                        android:layout_marginTop="4dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="三张"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="时间线 · 从左到右读"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/spreadPick3"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@null"
-                        android:paddingLeft="10dp"
-                        android:paddingRight="10dp"
-                        android:layout_marginTop="4dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="身心四层"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="说不清哪里不对"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-                </LinearLayout>
+                    android:text="晚上好。牌在桌上，你随时可以开口。"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="抽牌在本地完成，不调用模型，零 API"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp"
-                    android:layout_marginTop="8dp" />
+                    android:text="今天想聊点什么？"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="可以直接打字，也可以说“帮我抽个牌”。"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="20dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="「帮我看看这个决定」"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="好的，我帮你看看。你最近在纠结的事情是什么？"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="16dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="「二选一，我拿不定主意」"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="我帮你抽一组牌看看。你心里想的那件事，可以说得更具体一点吗？"
+                    android:textSize="15dp"
+                    android:textColor="#D6D1C8"
+                    android:fontFamily="serif"
+                    android:lineSpacingExtra="6dp"
+                    android:layout_marginBottom="20dp" />
             </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
+        </ScrollView>
 
-    <!-- Composer -->
-    <LinearLayout
-        android:id="@+id/composer"
-        android:layout_width="match_parent"
-        android:layout_height="168dp"
-        android:layout_gravity="bottom"
-        android:orientation="vertical"
-        android:background="#0A0910"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="10dp">
-
-        <EditText
-            android:id="@+id/messageInput"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:hint="说你想说的……"
-            android:textColor="#ECE8DF"
-            android:textColorHint="#3a3a4a"
-            android:textSize="15sp"
-            android:background="@null"
-            android:gravity="top|start"
-            android:inputType="textMultiLine|textCapSentences"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp" />
-
+        <!-- Composer (fixed bottom) -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="#100E19"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:layout_marginTop="0dp">
-
-            <Button
-                android:id="@+id/spreadIconBtn"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:text="✦"
-                android:textColor="#C9A86A"
-                android:textSize="16sp"
-                android:background="@null" />
-
-            <TextView
-                android:id="@+id/composerTip"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="牌桌已就绪 · 二选一 · 六张"
-                android:textColor="#918B9F"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/sendBtn"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:text="↑"
-                android:textColor="#221B0E"
-                android:textSize="18sp"
-                android:background="#C9A86A" />
-        </LinearLayout>
-
-        <LinearLayout
+            android:id="@+id/composer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="6dp">
+            android:orientation="vertical"
+            android:background="#0A0910"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="22dp"
+            android:elevation="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#100E19"
+                android:paddingLeft="12dp"
+                android:paddingRight="4dp"
+                android:layout_marginBottom="6dp">
+
+                <EditText
+                    android:id="@+id/questionInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:hint="写下你的问题……"
+                    android:textColor="#ECE8DF"
+                    android:textColorHint="#918B9F"
+                    android:textSize="14dp"
+                    android:background="@null"
+                    android:padding="0dp"
+                    android:singleLine="false"
+                    android:maxLines="3"
+                    android:gravity="center_vertical" />
+
+                <TextView
+                    android:id="@+id/sendBtn"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:text="发送"
+                    android:textSize="12dp"
+                    android:textColor="#221B0E"
+                    android:gravity="center"
+                    android:background="#C9A86A"
+                    android:layout_marginStart="4dp" />
+            </LinearLayout>
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="她不会替你决定，也不会预测具体的事。"
-                android:textColor="#6b6b7b"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="安全边界与求助资源"
-                android:textColor="#918B9F"
-                android:textSize="11sp" />
+                android:text="安全边界：不预测具体事件，不替你决定。需要帮助请拨打心理援助热线。"
+                android:textSize="11dp"
+                android:textColor="#8C918B9F"
+                android:paddingTop="4dp"
+                android:paddingBottom="2dp" />
         </LinearLayout>
+
+        <!-- FAB -->
+        <TextView
+            android:id="@+id/spreadFab"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="20dp"
+            android:text="牌阵"
+            android:textSize="11dp"
+            android:textColor="#221B0E"
+            android:gravity="center"
+            android:background="#C9A86A"
+            android:elevation="6dp" />
+
+        <!-- Spread sheet panel (hidden by default) -->
+        <LinearLayout
+            android:id="@+id/spreadSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:background="#0A0910"
+            android:visibility="gone"
+            android:elevation="8dp"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="这次牌阵"
+                android:textSize="14dp"
+                android:textColor="#E0C58F"
+                android:fontFamily="serif"
+                android:layout_marginBottom="12dp" />
+
+            <TextView
+                android:id="@+id/spreadPick1"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="单张 · 一张牌"
+                android:textSize="13dp"
+                android:textColor="#D6D1C8"
+                android:gravity="center_vertical"
+                android:background="#100E19"
+                android:layout_marginBottom="4dp"
+                android:paddingLeft="12dp" />
+
+            <TextView
+                android:id="@+id/spreadPick2"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="三张 · 过去现在未来"
+                android:textSize="13dp"
+                android:textColor="#D6D1C8"
+                android:gravity="center_vertical"
+                android:background="#100E19"
+                android:layout_marginBottom="4dp"
+                android:paddingLeft="12dp" />
+
+            <TextView
+                android:id="@+id/spreadPick3"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="二选一 · 两个选项"
+                android:textSize="13dp"
+                android:textColor="#D6D1C8"
+                android:gravity="center_vertical"
+                android:background="#100E19"
+                android:paddingLeft="12dp" />
+        </LinearLayout>
+
     </LinearLayout>
 
-    <!-- FAB -->
-    <Button
-        android:id="@+id/spreadFab"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginBottom="20dp"
-        android:layout_marginRight="20dp"
-        android:text="✦"
-        android:textColor="#221B0E"
-        android:textSize="20sp"
-        android:background="#C9A86A"
-        android:elevation="6dp" />
-
-    <!-- Spread Sheet (hidden by default) -->
+    <!-- Bottom tab bar -->
     <LinearLayout
-        android:id="@+id/spreadSheet"
+        android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="96dp"
         android:layout_gravity="bottom"
-        android:orientation="vertical"
-        android:background="#100E19"
-        android:paddingLeft="20dp"
-        android:paddingRight="20dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="24dp"
-        android:visibility="gone"
-        android:elevation="8dp">
+        android:orientation="horizontal"
+        android:background="#0A0910"
+        android:elevation="8dp"
+        android:paddingTop="34dp"
+        android:paddingBottom="0dp">
 
-        <LinearLayout
-            android:layout_width="40dp"
-            android:layout_height="4dp"
-            android:background="#3a3a4a"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="10dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="这次牌阵"
-                android:textColor="#ECE8DF"
-                android:textSize="14sp"
-                android:fontFamily="serif" />
-
-            <Button
-                android:id="@+id/goDrawFromSheet"
-                android:layout_width="wrap_content"
-                android:layout_height="24dp"
-                android:text="去抽牌 ›"
-                android:textColor="#C9A86A"
-                android:textSize="12sp"
-                android:background="@null" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="10dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="二选一"
-                android:textColor="#E0C58F"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0 / 6"
-                android:textColor="#8A7346"
-                android:textSize="12sp"
-                android:fontFamily="monospace" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="#C9A86A"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="1"
-                    android:textColor="#221B0E"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="当前处境"
-                    android:textColor="#221B0E"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="你站的地方"
-                    android:textColor="#6b5b3a"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginTop="4dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="2"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="选项 A 的过程"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="会经历什么"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginTop="4dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="3"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="选项 A 的结果"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="落到哪里"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginTop="4dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="4"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="选项 B 的过程"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="会经历什么"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginTop="4dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="5"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="选项 B 的结果"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="落到哪里"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:layout_marginTop="4dp">
-
-                <TextView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:text="6"
-                    android:textColor="#918B9F"
-                    android:textSize="12sp"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="真正该考虑的"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp"
-                    android:layout_marginLeft="8dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="比 A / B 更大"
-                    android:textColor="#6b6b7b"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
+        <TextView
+            android:id="@+id/tabHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="对话"
+            android:textSize="10dp"
+            android:textColor="#C9A86A"
             android:gravity="center"
-            android:layout_marginTop="12dp"
-            android:background="#1A1A2E"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp">
+            android:background="#C9A86A" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SEED"
-                android:textColor="#8A7346"
-                android:textSize="11sp"
-                android:fontFamily="monospace" />
+        <TextView
+            android:id="@+id/tabDraw"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="抽牌"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center"
+            android:background="@null" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="未生成 · 抽牌后写入"
-                android:textColor="#6b6b7b"
-                android:textSize="11sp"
-                android:layout_marginLeft="8dp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tabCare"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="关怀"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center"
+            android:background="@null" />
+
+        <TextView
+            android:id="@+id/tabArchive"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="档案"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center"
+            android:background="@null" />
+
+        <TextView
+            android:id="@+id/tabSettings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="设置"
+            android:textSize="10dp"
+            android:textColor="#918B9F"
+            android:gravity="center"
+            android:background="@null" />
     </LinearLayout>
 
 </FrameLayout>

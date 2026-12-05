@@ -41,11 +41,5 @@ public class ReadingActivity extends Activity {
                 startActivity(new Intent(this, DrawActivity.class).putExtra("spread", spreadName));
             });
         }
-
-        // Share button
-        View share = findViewById(R.id.shareBtn);
-        if (share != null) {
-            share.setOnClickListener(v -> Toast.makeText(this, "分享功能开发中", Toast.LENGTH_SHORT).show());
-        }
     }
 }
