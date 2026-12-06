@@ -37,17 +37,26 @@ public class LlmClient {
                 String endpoint = dm.getEndpoint();
                 if (endpoint.isEmpty()) endpoint = "https://api.deepseek.com/v1/chat/completions";
 
-                // Build messages array
-                StringBuilder msgs = new StringBuilder("[");
-                msgs.append("{\"role\":\"system\",\"content\":\"").append(esc(systemPrompt)).append("\"}");
+                // Build messages array properly (JSONArray of JSONObject)
+                org.json.JSONArray msgs = new org.json.JSONArray();
+                JSONObject sys = new JSONObject();
+                sys.put("role", "system");
+                sys.put("content", systemPrompt);
+                msgs.put(sys);
                 for (ChatMessage h : history) {
-                    msgs.append(",{\"role\":\"").append(h.role).append("\",\"content\":\"").append(esc(h.content)).append("\"}");
+                    JSONObject m = new JSONObject();
+                    m.put("role", h.role);
+                    m.put("content", h.content);
+                    msgs.put(m);
                 }
-                msgs.append(",{\"role\":\"user\",\"content\":\"").append(esc(userMessage)).append("\"}]");
+                JSONObject um = new JSONObject();
+                um.put("role", "user");
+                um.put("content", userMessage);
+                msgs.put(um);
 
                 JSONObject body = new JSONObject();
                 body.put("model", "deepseek-chat");
-                body.put("messages", new org.json.JSONArray(msgs.toString()));
+                body.put("messages", msgs);
                 body.put("stream", true);
                 body.put("temperature", 0.8);
                 body.put("max_tokens", 2048);
@@ -83,9 +92,11 @@ public class LlmClient {
                     if (data.equals("[DONE]")) break;
                     try {
                         JSONObject chunk = new JSONObject(data);
-                        String delta = chunk.optJSONObject("choices")
-                            .optJSONArray("").optJSONObject(0)
-                            .optJSONObject("delta").optString("content", "");
+                        org.json.JSONArray choices = chunk.optJSONArray("choices");
+                        if (choices == null || choices.length() == 0) continue;
+                        JSONObject deltaObj = choices.optJSONObject(0).optJSONObject("delta");
+                        if (deltaObj == null) continue;
+                        String delta = deltaObj.optString("content", "");
                         if (!delta.isEmpty()) {
                             full.append(delta);
                             final String t = delta;

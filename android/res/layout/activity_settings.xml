@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0910"
-    android:orientation="vertical">
+    android:background="#0A0910">
+
+    <com.olivia.tarot.StarSkyView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="56dp">
 
     <!-- ================= Topbar ================= -->
     <LinearLayout
@@ -207,6 +216,57 @@
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
+                <!-- API key / endpoint (real, editable) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:letterSpacing="0.18"
+                    android:text="API KEY"
+                    android:textColor="#918B9F"
+                    android:textSize="10sp" />
+
+                <EditText
+                    android:id="@+id/st_key_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/field_bg"
+                    android:hint="sk-..."
+                    android:inputType="textPassword"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:singleLine="true"
+                    android:textColor="#ECE8DF"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/st_endpoint_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/field_bg"
+                    android:hint="https://api.deepseek.com/chat/completions"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:singleLine="true"
+                    android:textColor="#D6D1C8"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/st_key_save"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/btn_gold"
+                    android:minWidth="0dp"
+                    android:paddingLeft="18dp"
+                    android:paddingRight="18dp"
+                    android:text="保存并测试"
+                    android:textAllCaps="false"
+                    android:textColor="#221B0E"
+                    android:textSize="13sp" />
+
 
                 <!-- 解读长度 seg2 -->
                 <LinearLayout
@@ -948,7 +1008,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="本地 · 47 次"
+                        android:id="@+id/st_data_archive"
+                    android:text="本地 · 47 次"
                         android:textColor="#D6D1C8"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -971,7 +1032,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="本地 · 4 条"
+                        android:id="@+id/st_data_care"
+                    android:text="本地 · 4 条"
                         android:textColor="#D6D1C8"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -1054,4 +1116,8 @@
         </LinearLayout>
     </LinearLayout>
 
-</LinearLayout>
+    </LinearLayout>
+
+    <include layout="@layout/tabbar" />
+
+</FrameLayout>

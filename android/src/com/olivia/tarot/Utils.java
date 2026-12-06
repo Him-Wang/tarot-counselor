@@ -56,4 +56,49 @@ public class Utils {
     public static View safe(Activity a, int id) {
         try { return a.findViewById(id); } catch (Exception e) { return null; }
     }
+
+    /** Navigate to the tab at index 0..4 (对话/抽牌/关怀/档案/设置). */
+    public static void nav(Activity a, int idx) {
+        Class<?> target = null;
+        switch (idx) {
+            case 0: target = HomeActivity.class; break;
+            case 1: target = DrawActivity.class; break;
+            case 2: target = CareActivity.class; break;
+            case 3: target = ArchiveActivity.class; break;
+            case 4: target = SettingsActivity.class; break;
+        }
+        if (target == null) return;
+        if (target.isInstance(a)) return;
+        a.startActivity(new android.content.Intent(a, target));
+        a.finish();
+    }
+
+    /** Bind tabs and route clicks through nav(). */
+    public static void bindTabs(Activity a, int active) {
+        ViewGroup bar = a.findViewById(R.id.bottomBar);
+        if (bar == null) return;
+        final ViewGroup b = bar;
+        bindTabs(a, b, active, v -> {
+            int idx = b.indexOfChild(v);
+            nav(a, idx);
+        });
+    }
+
+    /** Build a fresh bottom tab bar (56dp) bound to nav(). */
+    public static class Tabs {
+        private final Activity a;
+        private final int active;
+        public Tabs(Activity a, int active) { this.a = a; this.active = active; }
+
+        public View create() {
+            LinearLayout bar = new LinearLayout(a);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setBackgroundColor(0xFF0C0A13);
+            float d = a.getResources().getDisplayMetrics().density;
+            bar.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.round(56 * d)));
+            bindTabs(a, bar, active, v -> nav(a, bar.indexOfChild(v)));
+            return bar;
+        }
+    }
 }
