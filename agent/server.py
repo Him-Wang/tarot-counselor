@@ -143,6 +143,8 @@ DEFAULT_CONFIG = {
     "max_output_tokens": 0,        # 0 = 交给后端默认
     "max_history_messages": 20,
     "max_history_chars": 24000,
+    "max_request_chars": 60000,     # 整包请求字符预算（≈3-6 万 token），超了自动裁剪
+    "max_tool_result_chars": 8000,  # 单条工具结果上限，超长截断
     "safety_second_check": False,  # 模糊表达时才额外调用一次分类
 }
 
@@ -400,6 +402,138 @@ def _add_usage(totals, usage):
 
 def _pending_context(result, question):
     return draw_payloads._pending_context(result, question)
+
+
+def _request_budget(cfg):
+    """整包请求的字符预算。1 个汉字/token 粗估 1-2 字符，取保守值。"""
+    try:
+        return max(8000, int(cfg.get("max_request_chars") or 60000))
+    except (TypeError, ValueError):
+        return 60000
+
+
+def _tool_result_cap(cfg):
+    try:
+        return max(1000, int(cfg.get("max_tool_result_chars") or 8000))
+    except (TypeError, ValueError):
+        return 8000
+
+
+def _msgs_chars(msgs):
+    """粗估整包请求的字符数（含 tool_calls 参数与消息结构开销）。"""
+    n = 0
+    for m in msgs:
+        n += 96
+        n += len(str(m.get("content") or ""))
+        for tc in (m.get("tool_calls") or []):
+            fn = tc.get("function") or {}
+            n += len(str(fn.get("arguments") or "")) + 96
+    return n
+
+
+def _fit_messages(msgs, max_chars, emergency=False):
+    """把整包请求压进 max_chars 字符预算内。
+
+    背景：system 段 + 客户端历史 + agentic 循环里累积的工具结果以前都没有
+    总量上限，一旦超过模型的输入窗口（常见报错：
+    "Range of input length should be [1, 1048576]"）就直接 400，整个回合失败。
+
+    裁剪顺序（normal）：
+      1. 丢最旧的非 system 消息（最新 user 消息永远保留）；
+      2. 仍超 → 从 system 尾部按「---」分段剥掉附加段落（人格首段不动）；
+      3. 仍超 → 硬截断最旧的非 system 消息正文。
+    emergency=True（已被 400 拒绝后的紧急瘦身）：只留 system 首段 + 最新
+    user 消息，user 消息超长则保留尾部。
+    """
+    if not isinstance(msgs, list) or not msgs:
+        return msgs
+
+    if emergency:
+        head = msgs[0] if msgs and msgs[0].get("role") == "system" else None
+        last_user = None
+        for m in reversed(msgs):
+            if m.get("role") == "user":
+                last_user = m
+                break
+        if head is not None:
+            blocks = str(head.get("content", "")).split("\n\n---\n")
+            head["content"] = blocks[0]
+            if len(head["content"]) > max_chars // 2:
+                head["content"] = (head["content"][:max_chars // 2]
+                                   + "\n…[紧急瘦身：system 已截断]")
+        out = []
+        if head is not None:
+            out.append(head)
+        if last_user is not None:
+            keep = max(2000, max_chars // 4)
+            c = str(last_user.get("content") or "")
+            out.append({"role": "user", "content": c[-keep:] if len(c) > keep else c})
+        return out
+
+    if _msgs_chars(msgs) <= max_chars:
+        return msgs
+
+    work = list(msgs)
+    # 1) 丢最旧的非 system 消息（system + 最新 user 至少保留）
+    while _msgs_chars(work) > max_chars and len(work) > 2:
+        for i, m in enumerate(work):
+            if m.get("role") != "system":
+                del work[i]
+                break
+        else:
+            break
+    # 2) 剥 system 尾部段落
+    if _msgs_chars(work) > max_chars and work and work[0].get("role") == "system":
+        blocks = str(work[0].get("content", "")).split("\n\n---\n")
+        while len(blocks) > 1 and _msgs_chars(work) > max_chars:
+            blocks.pop()
+        work[0]["content"] = "\n\n---\n".join(blocks)
+    # 3) 硬截断最旧的非 system 消息
+    if _msgs_chars(work) > max_chars:
+        for m in work:
+            if m.get("role") == "system":
+                continue
+            c = str(m.get("content") or "")
+            if len(c) > 200:
+                m["content"] = c[: max(200, max_chars // 8)] + "\n…[上下文过长已截断]"
+                if _msgs_chars(work) <= max_chars:
+                    break
+    return work
+
+
+def _tool_msg(c, result, cap):
+    """工具结果消息；单条超 cap 字符时截断（json.dumps 的大结果最常见的膨胀源）。"""
+    content = json.dumps(result, ensure_ascii=False)
+    if len(content) > cap:
+        content = content[:cap] + "\n…[工具结果过长，已截断]"
+    return {
+        "role": "tool",
+        "tool_call_id": c.get("id", ""),
+        "content": content,
+    }
+
+
+def _stream_with_shrink(msgs, cfg, tools=None):
+    """发请求前按预算裁剪 msgs；若仍被 400「input length / too long」拒绝，
+    紧急瘦身（只留 system 首段 + 最新 user 消息）再试一次，而不是让整个回合失败。"""
+    budget = _request_budget(cfg)
+    msgs = _fit_messages(msgs, budget)
+
+    def attempt(m_list):
+        return provider.stream_chat_events(m_list, cfg, tools=tools)
+
+    try:
+        stream = attempt(msgs)
+        for ev in stream:
+            yield ev
+    except RuntimeError as e:
+        text = str(e).lower()
+        if "input length" not in text and "too long" not in text:
+            raise
+        print("[chat] request exceeded model window (%s); emergency shrink + retry"
+              % e)
+        for ev in attempt(_fit_messages(msgs, budget, emergency=True)):
+            yield ev
 
 
 ASK_AFTER_DRAW = draw_payloads.ASK_AFTER_DRAW
@@ -733,6 +867,7 @@ class Handler(BaseHTTPRequestHandler):
                       "think", "tools_enabled", "memory_enabled", "prophecy_enabled", "occult_enabled",
                       "two_phase_draw", "tone_enabled", "language", "daily_token_budget",
                       "max_output_tokens", "max_history_messages", "max_history_chars",
+                      "max_request_chars", "max_tool_result_chars",
                       "safety_second_check"):
                 if k in body:
                     cfg[k] = body[k]
@@ -1169,7 +1304,7 @@ class Handler(BaseHTTPRequestHandler):
                             full.append(piece)
                             emit({"token": piece})
                     elif not use_tools:
-                        for ev in provider.stream_chat_events(msgs, cfg, tools=None):
+                        for ev in _stream_with_shrink(msgs, cfg, tools=None):
                             if ev["type"] == "token":
                                 full.append(ev["text"])
                                 emit({"token": ev["text"]})
@@ -1184,7 +1319,7 @@ class Handler(BaseHTTPRequestHandler):
                         for _round in range(READ_ROUNDS):
                             round_calls = []
                             round_text = []
-                            for ev in provider.stream_chat_events(
+                            for ev in _stream_with_shrink(
                                     msgs, cfg, tools=tools.READ_TOOLS):
                                 if ev["type"] == "token":
                                     round_text.append(ev["text"])
@@ -1219,11 +1354,8 @@ class Handler(BaseHTTPRequestHandler):
                                         "arguments": c.get("arguments") or "{}",
                                     },
                                 })
-                                result_msgs.append({
-                                    "role": "tool",
-                                    "tool_call_id": c.get("id", ""),
-                                    "content": json.dumps(result, ensure_ascii=False),
-                                })
+                                result_msgs.append(_tool_msg(
+                                    c, result, _tool_result_cap(cfg)))
                             msgs.append({
                                 "role": "assistant",
                                 "content": "".join(round_text),
@@ -1232,7 +1364,7 @@ class Handler(BaseHTTPRequestHandler):
                             msgs.extend(result_msgs)
                         if round_calls:
                             # 轮数用尽：再给模型一次纯文本收尾，避免空回复。
-                            for ev in provider.stream_chat_events(msgs, cfg, tools=None):
+                            for ev in _stream_with_shrink(msgs, cfg, tools=None):
                                 if ev["type"] == "token":
                                     full.append(ev["text"])
                                     emit({"token": ev["text"]})
@@ -1254,7 +1386,7 @@ class Handler(BaseHTTPRequestHandler):
                         round_calls = []
                         final_content = ""
                         round_tokens = []
-                        for ev in provider.stream_chat_events(
+                        for ev in _stream_with_shrink(
                                 msgs, cfg, tools=tools.TOOLS if use_tools else None):
                             if ev["type"] == "token":
                                 # 抽牌轮先缓冲模型文本；若真的抽了牌，只输出牌面与固定提问，
@@ -1308,11 +1440,8 @@ class Handler(BaseHTTPRequestHandler):
                                     "arguments": json.dumps(args, ensure_ascii=False),
                                 },
                             })
-                            result_msgs.append({
-                                "role": "tool",
-                                "tool_call_id": c.get("id", ""),
-                                "content": json.dumps(result, ensure_ascii=False),
-                            })
+                            result_msgs.append(_tool_msg(
+                                c, result, _tool_result_cap(cfg)))
                         if stop_after_round:
                             # 两阶段抽牌：本轮到此为止，不再让模型继续解读。
                             break

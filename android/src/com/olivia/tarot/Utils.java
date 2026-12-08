@@ -2,14 +2,20 @@ package com.olivia.tarot;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Color;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Shared helpers: bottom tab bar with icons, safe findViewById. */
+/**
+ * Shared helpers: bottom tab bar with icons, safe findViewById.
+ *
+ * 选中态以前是「背景 #C9A86A + 文字 #C9A86A」，等于看不见字。现在改成
+ * 图标与文字统一变色 + 顶部一根 2dp 金线，和网页 .tools button.active 的
+ * 「金色小菱形 + 金字」表达一致，不再用整块金底压住文字。
+ */
 public class Utils {
     private static final int[] ICONS = {
         R.drawable.ic_tab_chat, R.drawable.ic_tab_draw,
@@ -17,35 +23,48 @@ public class Utils {
     };
     private static final String[] LABELS = {"对话", "抽牌", "关怀", "档案", "设置"};
 
+    private static final int COLOR_ON = 0xFFC9A86A;   // --gold
+    private static final int COLOR_OFF = 0xFF918B9F;  // --muted
+
     /** Rebuild the plain-text tab bar as icon+label tabs and wire navigation. */
     public static void bindTabs(Context ctx, ViewGroup bar, int active,
                                 final View.OnClickListener nav) {
         bar.removeAllViews();
+        float d = ctx.getResources().getDisplayMetrics().density;
         for (int i = 0; i < 5; i++) {
+            final boolean on = (i == active);
+
+            // 每一项是一个竖向容器：顶部 2dp 指示线 + 图标 + 文字
             LinearLayout tab = new LinearLayout(ctx);
             tab.setOrientation(LinearLayout.VERTICAL);
-            tab.setGravity(android.view.Gravity.CENTER);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
-            tab.setLayoutParams(lp);
+            tab.setGravity(Gravity.CENTER_HORIZONTAL);
+            tab.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
+
+            View indicator = new View(ctx);
+            LinearLayout.LayoutParams indLp = new LinearLayout.LayoutParams(
+                Math.round(18 * d), Math.round(2 * d));
+            indicator.setLayoutParams(indLp);
+            indicator.setBackgroundColor(on ? COLOR_ON : 0x00000000);
+            tab.addView(indicator);
 
             ImageView icon = new ImageView(ctx);
             icon.setImageResource(ICONS[i]);
-            int iconSize = Math.round(20 * ctx.getResources().getDisplayMetrics().density);
+            int iconSize = Math.round(20 * d);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(iconSize, iconSize);
+            ilp.topMargin = Math.round(6 * d);
             icon.setLayoutParams(ilp);
-            boolean on = (i == active);
-            icon.setColorFilter(on ? 0xFFC9A86A : 0xFF918B9F);
+            icon.setColorFilter(on ? COLOR_ON : COLOR_OFF);
             tab.addView(icon);
 
             TextView label = new TextView(ctx);
             label.setText(LABELS[i]);
-            label.setTextSize(10);
-            label.setTextColor(on ? 0xFFC9A86A : 0xFF918B9F);
-            label.setPadding(0, 4, 0, 0);
+            label.setTextSize(11);
+            label.setTextColor(on ? COLOR_ON : COLOR_OFF);
+            label.setPadding(0, Math.round(3 * d), 0, 0);
+            label.setIncludeFontPadding(false);
             tab.addView(label);
 
-            final int idx = i;
             tab.setOnClickListener(v -> {
                 if (nav != null) nav.onClick(v);
             });
@@ -82,23 +101,5 @@ public class Utils {
             int idx = b.indexOfChild(v);
             nav(a, idx);
         });
-    }
-
-    /** Build a fresh bottom tab bar (56dp) bound to nav(). */
-    public static class Tabs {
-        private final Activity a;
-        private final int active;
-        public Tabs(Activity a, int active) { this.a = a; this.active = active; }
-
-        public View create() {
-            LinearLayout bar = new LinearLayout(a);
-            bar.setOrientation(LinearLayout.HORIZONTAL);
-            bar.setBackgroundColor(0xFF0C0A13);
-            float d = a.getResources().getDisplayMetrics().density;
-            bar.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Math.round(56 * d)));
-            bindTabs(a, bar, active, v -> nav(a, bar.indexOfChild(v)));
-            return bar;
-        }
     }
 }

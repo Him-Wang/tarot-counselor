@@ -62,7 +62,7 @@ public class CareActivity extends Activity {
             if (dailies.isEmpty() && chats.isEmpty()) {
                 TextView empty = new TextView(this);
                 empty.setText("还没有需要她盯的事。\n抽过牌、聊过天之后，这里会留下她记得的东西。");
-                empty.setTextColor(0xFF918B9F);
+                empty.setTextColor(C(R.color.muted));
                 empty.setTextSize(14);
                 empty.setLineSpacing(dp(4), 1f);
                 empty.setPadding(0, dp(20), 0, dp(20));
@@ -99,9 +99,9 @@ public class CareActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF100E19);
+        g.setColor(C(R.color.panel));
         g.setCornerRadius(dp(10));
-        g.setStroke(dp(1), 0xFF241F33);
+        g.setStroke(dp(1), C(R.color.panel_3));
         box.setBackground(g);
         box.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -111,14 +111,14 @@ public class CareActivity extends Activity {
 
         TextView k = new TextView(this);
         k.setText(kind);
-        k.setTextColor(0xFF918B9F);
+        k.setTextColor(C(R.color.muted));
         k.setTextSize(10);
         k.setLetterSpacing(0.16f);
         box.addView(k);
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(0xFFECE8DF);
+        t.setTextColor(C(R.color.text));
         t.setTextSize(15);
         t.setTypeface(Typeface.SERIF);
         t.setPadding(0, dp(4), 0, 0);
@@ -126,7 +126,7 @@ public class CareActivity extends Activity {
 
         TextView d = new TextView(this);
         d.setText(desc);
-        d.setTextColor(0xFF918B9F);
+        d.setTextColor(C(R.color.muted));
         d.setTextSize(12);
         d.setPadding(0, dp(6), 0, 0);
         box.addView(d);
@@ -136,4 +136,6 @@ public class CareActivity extends Activity {
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
+
+    private int C(int res) { return getResources().getColor(res, getTheme()); }
 }

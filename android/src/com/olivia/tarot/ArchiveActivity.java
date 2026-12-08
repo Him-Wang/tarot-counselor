@@ -115,9 +115,9 @@ public class ArchiveActivity extends Activity {
         entry.setOrientation(LinearLayout.VERTICAL);
         entry.setPadding(dp(14), dp(14), dp(14), dp(14));
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF100E19);
+        g.setColor(C(R.color.panel));
         g.setCornerRadius(dp(10));
-        g.setStroke(dp(1), 0xFF241F33);
+        g.setStroke(dp(1), C(R.color.panel_3));
         entry.setBackground(g);
         LinearLayout.LayoutParams epl = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -126,7 +126,7 @@ public class ArchiveActivity extends Activity {
 
         TextView q = new TextView(this);
         q.setText(s[1] == null || s[1].isEmpty() ? "（没有留下问题）" : s[1]);
-        q.setTextColor(0xFFECE8DF);
+        q.setTextColor(C(R.color.text));
         q.setTextSize(15);
         entry.addView(q);
 
@@ -134,7 +134,7 @@ public class ArchiveActivity extends Activity {
         String cards = s[3] == null ? "" : s[3];
         if (cards.contains("$DrawnCard")) cards = "（早期记录，牌名未存下）";
         meta.setText(s[2] + " · " + cards);
-        meta.setTextColor(0xFF918B9F);
+        meta.setTextColor(C(R.color.muted));
         meta.setTextSize(12);
         meta.setLineSpacing(dp(3), 1f);
         meta.setPadding(0, dp(6), 0, 0);
@@ -143,7 +143,7 @@ public class ArchiveActivity extends Activity {
         TextView tm = new TextView(this);
         tm.setText(DateUtils.formatDateTime(this, Long.parseLong(s[4]),
             DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_SHOW_TIME));
-        tm.setTextColor(0xFF6E6880);
+        tm.setTextColor(C(R.color.muted_2));
         tm.setTextSize(11);
         tm.setPadding(0, dp(6), 0, 0);
         entry.addView(tm);
@@ -174,12 +174,12 @@ public class ArchiveActivity extends Activity {
         row.setPadding(0, dp(6), 0, dp(6));
         TextView kt = new TextView(this);
         kt.setText(k);
-        kt.setTextColor(0xFFD6D1C8);
+        kt.setTextColor(C(R.color.text_2));
         kt.setTextSize(12);
         kt.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView vt = new TextView(this);
         vt.setText(v);
-        vt.setTextColor(0xFFE0C58F);
+        vt.setTextColor(C(R.color.gold_bright));
         vt.setTextSize(14);
         vt.setTypeface(android.graphics.Typeface.MONOSPACE);
         row.addView(kt);
@@ -190,4 +190,6 @@ public class ArchiveActivity extends Activity {
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
+
+    private int C(int res) { return getResources().getColor(res, getTheme()); }
 }

@@ -91,9 +91,9 @@ public class SpreadsActivity extends Activity {
             chip.setPadding(dp(12), 0, dp(12), 0);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
             g.setCornerRadius(dp(8));
-            g.setColor(i == 0 ? 0xFFC9A86A : 0xFF1C1826);
+            g.setColor(i == 0 ? C(R.color.gold) : C(R.color.panel_4));
             chip.setBackground(g);
-            chip.setTextColor(i == 0 ? 0xFF0A0910 : 0xFFD6D1C8);
+            chip.setTextColor(i == 0 ? C(R.color.bg) : C(R.color.text_2));
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(32));
             clp.setMargins(0, 0, dp(6), 0);
@@ -104,10 +104,10 @@ public class SpreadsActivity extends Activity {
                     View c = row.getChildAt(k);
                     if (c instanceof TextView) {
                         boolean on = k == gi;
-                        ((TextView) c).setTextColor(on ? 0xFF0A0910 : 0xFFD6D1C8);
+                        ((TextView) c).setTextColor(on ? C(R.color.bg) : C(R.color.text_2));
                         android.graphics.drawable.GradientDrawable gg = new android.graphics.drawable.GradientDrawable();
                         gg.setCornerRadius(dp(8));
-                        gg.setColor(on ? 0xFFC9A86A : 0xFF1C1826);
+                        gg.setColor(on ? C(R.color.gold) : C(R.color.panel_4));
                         c.setBackground(gg);
                     }
                 }
@@ -121,4 +121,6 @@ public class SpreadsActivity extends Activity {
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
+
+    private int C(int res) { return getResources().getColor(res, getTheme()); }
 }

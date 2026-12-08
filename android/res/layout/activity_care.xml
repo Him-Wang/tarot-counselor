@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0910">
+    android:background="@color/bg">
 
     <com.olivia.tarot.StarSkyView
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
         android:id="@+id/cr_topbar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="#100E19"
+        android:background="@color/panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -36,8 +36,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="关怀"
-                android:textColor="#ECE8DF"
-                android:textSize="17sp"
+                android:textColor="@color/text"
+                android:textSize="@dimen/fs_17"
                 android:typeface="serif" />
 
             <TextView
@@ -45,8 +45,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="她会记得，但不催你"
-                android:textColor="#918B9F"
-                android:textSize="11sp" />
+                android:textColor="@color/muted"
+                android:textSize="@dimen/fs_11" />
         </LinearLayout>
 
         <Button
@@ -55,22 +55,22 @@
             android:layout_height="32dp"
             android:layout_marginEnd="6dp"
             android:minWidth="0dp"
-            android:background="#1C1826"
+            android:background="@color/panel_4"
             android:text="提醒设置"
             android:textAllCaps="false"
-            android:textColor="#C9A86A"
-            android:textSize="12sp" />
+            android:textColor="@color/gold"
+            android:textSize="@dimen/fs_12" />
 
         <Button
             android:id="@+id/cr_topbar_back"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
             android:minWidth="0dp"
-            android:background="#00000000"
+            android:background="@color/transparent"
             android:text="回到对话"
             android:textAllCaps="false"
-            android:textColor="#D6D1C8"
-            android:textSize="12sp" />
+            android:textColor="@color/text_2"
+            android:textSize="@dimen/fs_12" />
     </LinearLayout>
 
     <!-- ================= Content ================= -->
@@ -100,8 +100,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="CARE · 关怀"
-                    android:textColor="#C9A86A"
-                    android:textSize="12sp"
+                    android:textColor="@color/gold"
+                    android:textSize="@dimen/fs_12"
                     android:textStyle="bold" />
 
                 <TextView
@@ -109,8 +109,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="她记得你说过的事，但不会催你"
-                    android:textColor="#F2EDE2"
-                    android:textSize="20sp"
+                    android:textColor="@color/text_bright"
+                    android:textSize="@dimen/fs_20"
                     android:typeface="serif" />
 
                 <TextView
@@ -118,8 +118,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="她只在合适的时候提起你说过的事。不催，也不翻旧账。"
-                    android:textColor="#918B9F"
-                    android:textSize="13sp" />
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/fs_13" />
             </LinearLayout>
 
             <!-- overview 2x2 -->
@@ -139,7 +139,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="14dp">
 
@@ -147,16 +147,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="在盯的事"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="2"
-                            android:textColor="#E0C58F"
-                            android:textSize="20sp"
+                            android:textColor="@color/gold_bright"
+                            android:textSize="@dimen/fs_20"
                             android:typeface="monospace" />
                     </LinearLayout>
 
@@ -165,7 +165,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="14dp">
 
@@ -173,16 +173,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="连续每日一牌"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="12"
-                            android:textColor="#E0C58F"
-                            android:textSize="20sp"
+                            android:textColor="@color/gold_bright"
+                            android:textSize="@dimen/fs_20"
                             android:typeface="monospace" />
                     </LinearLayout>
                 </LinearLayout>
@@ -198,7 +198,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="14dp">
 
@@ -206,16 +206,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="目标进度"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="3/5"
-                            android:textColor="#E0C58F"
-                            android:textSize="20sp"
+                            android:textColor="@color/gold_bright"
+                            android:textSize="@dimen/fs_20"
                             android:typeface="monospace" />
                     </LinearLayout>
 
@@ -224,7 +224,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="14dp">
 
@@ -232,16 +232,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="被打断的次数"
-                            android:textColor="#918B9F"
-                            android:textSize="11sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="0"
-                            android:textColor="#E0C58F"
-                            android:textSize="20sp"
+                            android:textColor="@color/gold_bright"
+                            android:textSize="@dimen/fs_20"
                             android:typeface="monospace" />
                     </LinearLayout>
                 </LinearLayout>
@@ -261,7 +261,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#100E19"
+                    android:background="@color/panel"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -269,11 +269,11 @@
                     <TextView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="#C9A86A"
+                        android:background="@color/gold"
                         android:gravity="center"
                         android:text="时"
-                        android:textColor="#0A0910"
-                        android:textSize="16sp"
+                        android:textColor="@color/bg"
+                        android:textSize="@dimen/fs_16"
                         android:typeface="serif" />
 
                     <LinearLayout
@@ -292,14 +292,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="#2A2438"
+                                android:background="@color/line_solid"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="2dp"
                                 android:paddingBottom="2dp"
                                 android:text="定时"
-                                android:textColor="#C9A86A"
-                                android:textSize="10sp" />
+                                android:textColor="@color/gold"
+                                android:textSize="@dimen/fs_11" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -307,8 +307,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="8dp"
                                 android:text="每日一牌 · 睡前 22:00"
-                                android:textColor="#ECE8DF"
-                                android:textSize="14sp" />
+                                android:textColor="@color/text"
+                                android:textSize="@dimen/fs_14" />
                         </LinearLayout>
 
                         <TextView
@@ -316,16 +316,16 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="已开启"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp" />
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="每天睡前发一张牌给你，不催你翻。"
-                            android:textColor="#D6D1C8"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_12" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -339,22 +339,22 @@
                                 android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="改时间"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
 
                             <Button
                                 android:layout_width="0dp"
                                 android:layout_height="30dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="暂停"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -365,7 +365,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#100E19"
+                    android:background="@color/panel"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -373,11 +373,11 @@
                     <TextView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="#C9A86A"
+                        android:background="@color/gold"
                         android:gravity="center"
                         android:text="盯"
-                        android:textColor="#0A0910"
-                        android:textSize="16sp"
+                        android:textColor="@color/bg"
+                        android:textSize="@dimen/fs_16"
                         android:typeface="serif" />
 
                     <LinearLayout
@@ -396,14 +396,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="#2A2438"
+                                android:background="@color/line_solid"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="2dp"
                                 android:paddingBottom="2dp"
                                 android:text="盯事"
-                                android:textColor="#C9A86A"
-                                android:textSize="10sp" />
+                                android:textColor="@color/gold"
+                                android:textSize="@dimen/fs_11" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -411,8 +411,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="8dp"
                                 android:text="新项目这个决定，后来怎么样了"
-                                android:textColor="#ECE8DF"
-                                android:textSize="14sp" />
+                                android:textColor="@color/text"
+                                android:textSize="@dimen/fs_14" />
                         </LinearLayout>
 
                         <TextView
@@ -420,16 +420,16 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="进行中"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp" />
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="她会在你说的时间点问一句，不多不少。"
-                            android:textColor="#D6D1C8"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_12" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -443,22 +443,22 @@
                                 android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="去问"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
 
                             <Button
                                 android:layout_width="0dp"
                                 android:layout_height="30dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="稍后"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -469,7 +469,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#100E19"
+                    android:background="@color/panel"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -477,11 +477,11 @@
                     <TextView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="#C9A86A"
+                        android:background="@color/gold"
                         android:gravity="center"
                         android:text="标"
-                        android:textColor="#0A0910"
-                        android:textSize="16sp"
+                        android:textColor="@color/bg"
+                        android:textSize="@dimen/fs_16"
                         android:typeface="serif" />
 
                     <LinearLayout
@@ -500,14 +500,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="#2A2438"
+                                android:background="@color/line_solid"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="2dp"
                                 android:paddingBottom="2dp"
                                 android:text="目标"
-                                android:textColor="#C9A86A"
-                                android:textSize="10sp" />
+                                android:textColor="@color/gold"
+                                android:textSize="@dimen/fs_11" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -515,8 +515,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="8dp"
                                 android:text="把转岗材料整理完"
-                                android:textColor="#ECE8DF"
-                                android:textSize="14sp" />
+                                android:textColor="@color/text"
+                                android:textSize="@dimen/fs_14" />
                         </LinearLayout>
 
                         <TextView
@@ -524,30 +524,30 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="进行中"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp" />
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="还差 2 份材料没整理，她说今天可以收尾。"
-                            android:textColor="#D6D1C8"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_12" />
 
                         <!-- progress bar 60% -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="4dp"
                             android:layout_marginTop="10dp"
-                            android:background="#241F2E"
+                            android:background="@color/card_back_a"
                             android:orientation="horizontal">
 
                             <View
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="0.6"
-                                android:background="#C9A86A" />
+                                android:background="@color/gold" />
 
                             <View
                                 android:layout_width="0dp"
@@ -563,11 +563,11 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="#C9A86A" />
-                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="#C9A86A" />
-                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="#C9A86A" />
-                            <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="4dp" android:background="#2A2438" />
-                            <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="4dp" android:background="#2A2438" />
+                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="@color/gold" />
+                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="@color/gold" />
+                            <View android:layout_width="10dp" android:layout_height="10dp" android:background="@color/gold" />
+                            <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="4dp" android:background="@color/line_solid" />
+                            <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="4dp" android:background="@color/line_solid" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -575,8 +575,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="10dp"
                                 android:text="3 / 5 步"
-                                android:textColor="#918B9F"
-                                android:textSize="10sp"
+                                android:textColor="@color/muted"
+                                android:textSize="@dimen/fs_11"
                                 android:typeface="monospace" />
                         </LinearLayout>
 
@@ -592,22 +592,22 @@
                                 android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="标记完成"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
 
                             <Button
                                 android:layout_width="0dp"
                                 android:layout_height="30dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="调整"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -618,7 +618,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="#100E19"
+                    android:background="@color/panel"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -626,11 +626,11 @@
                     <TextView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="#C9A86A"
+                        android:background="@color/gold"
                         android:gravity="center"
                         android:text="档"
-                        android:textColor="#0A0910"
-                        android:textSize="16sp"
+                        android:textColor="@color/bg"
+                        android:textSize="@dimen/fs_16"
                         android:typeface="serif" />
 
                     <LinearLayout
@@ -649,14 +649,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:background="#2A2438"
+                                android:background="@color/line_solid"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="8dp"
                                 android:paddingTop="2dp"
                                 android:paddingBottom="2dp"
                                 android:text="档案"
-                                android:textColor="#C9A86A"
-                                android:textSize="10sp" />
+                                android:textColor="@color/gold"
+                                android:textSize="@dimen/fs_11" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -664,8 +664,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="8dp"
                                 android:text="她记得的关于你的事"
-                                android:textColor="#ECE8DF"
-                                android:textSize="14sp" />
+                                android:textColor="@color/text"
+                                android:textSize="@dimen/fs_14" />
                         </LinearLayout>
 
                         <TextView
@@ -673,16 +673,16 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="7 条 · 可删"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp" />
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="她说这些的时候很认真，你也认真听过。"
-                            android:textColor="#D6D1C8"
-                            android:textSize="12sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_12" />
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -696,22 +696,22 @@
                                 android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="查看"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
 
                             <Button
                                 android:layout_width="0dp"
                                 android:layout_height="30dp"
                                 android:layout_weight="1"
                                 android:minWidth="0dp"
-                                android:background="#1C1826"
+                                android:background="@color/panel_4"
                                 android:text="删除"
                                 android:textAllCaps="false"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -729,8 +729,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="她记得的"
-                    android:textColor="#C9A86A"
-                    android:textSize="13sp" />
+                    android:textColor="@color/gold"
+                    android:textSize="@dimen/fs_13" />
 
                 <LinearLayout
                     android:id="@+id/cr_facts"
@@ -749,8 +749,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你说过"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -758,8 +758,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你不喜欢被人催，尤其是睡前"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -772,8 +772,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你的习惯"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -781,8 +781,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你抽牌前喜欢先静一分钟"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -795,8 +795,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你的在意"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -804,8 +804,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="转岗这件事你纠结了很久"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -818,8 +818,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你提过的词"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -827,8 +827,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你反复提到『稳定』"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -841,8 +841,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你的节奏"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -850,8 +850,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你周三晚上状态最好"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -864,8 +864,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你的顾虑"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -873,8 +873,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你怕新工作的通勤"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -887,8 +887,8 @@
                             android:layout_width="64dp"
                             android:layout_height="wrap_content"
                             android:text="你的期待"
-                            android:textColor="#C9A86A"
-                            android:textSize="11sp"
+                            android:textColor="@color/gold"
+                            android:textSize="@dimen/fs_11"
                             android:typeface="monospace" />
 
                         <TextView
@@ -896,8 +896,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="你想做能沉淀下来的事"
-                            android:textColor="#D6D1C8"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_2"
+                            android:textSize="@dimen/fs_13" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -910,7 +910,7 @@
         android:id="@+id/cr_side_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#100E19"
+        android:background="@color/panel"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -918,8 +918,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="她什么时候可以开口"
-            android:textColor="#C9A86A"
-            android:textSize="12sp" />
+            android:textColor="@color/gold"
+            android:textSize="@dimen/fs_12" />
 
         <LinearLayout
             android:id="@+id/cr_side_settings"
@@ -940,19 +940,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="每日一牌 · 22:00"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_13" />
 
                 <LinearLayout
                     android:layout_width="44dp"
                     android:layout_height="24dp"
-                    android:background="#C9A86A">
+                    android:background="@color/gold">
 
                     <View
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_margin="2dp"
-                        android:background="#0A0910" />
+                        android:background="@color/bg" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -968,19 +968,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="盯的事到点问一句"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_13" />
 
                 <LinearLayout
                     android:layout_width="44dp"
                     android:layout_height="24dp"
-                    android:background="#C9A86A">
+                    android:background="@color/gold">
 
                     <View
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_margin="2dp"
-                        android:background="#0A0910" />
+                        android:background="@color/bg" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -996,19 +996,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="打开页面时先说话"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_13" />
 
                 <LinearLayout
                     android:layout_width="44dp"
                     android:layout_height="24dp"
-                    android:background="#2A2438">
+                    android:background="@color/line_solid">
 
                     <View
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_margin="2dp"
-                        android:background="#918B9F" />
+                        android:background="@color/muted" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -1024,19 +1024,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="危机内容优先处理"
-                    android:textColor="#D6D1C8"
-                    android:textSize="13sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_13" />
 
                 <LinearLayout
                     android:layout_width="44dp"
                     android:layout_height="24dp"
-                    android:background="#C9A86A">
+                    android:background="@color/gold">
 
                     <View
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_margin="2dp"
-                        android:background="#0A0910" />
+                        android:background="@color/bg" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -1047,7 +1047,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="#100E19"
+            android:background="@color/panel"
             android:orientation="vertical"
             android:padding="14dp">
 
@@ -1055,16 +1055,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="已绑定"
-                android:textColor="#C9A86A"
-                android:textSize="12sp" />
+                android:textColor="@color/gold"
+                android:textSize="@dimen/fs_12" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="每天最多 3 次提醒 · 上次开口 2 小时前"
-                android:textColor="#D6D1C8"
-                android:textSize="12sp" />
+                android:textColor="@color/text_2"
+                android:textSize="@dimen/fs_12" />
         </LinearLayout>
     </LinearLayout>
 

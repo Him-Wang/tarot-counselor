@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Olivia 设计变量 · 颜色
+  唯一来源是 agent/static/design-tokens.css，这里逐条对应。
+  改色只改这一个文件；布局里不允许再出现字面色值。
+-->
+<resources>
+
+    <!-- 底色：近黑的靛，不是纯黑，留一点夜空的紫 -->
+    <color name="bg">#0A0910</color>
+    <color name="bg_deep">#08070D</color>
+    <color name="panel">#100E19</color>
+    <color name="panel_2">#15121F</color>
+    <color name="panel_3">#1A1626</color>
+    <color name="panel_4">#1C1826</color>
+    <color name="slot_fill">#0F0D17</color>
+
+    <!-- 线：带暖调的半透明白，不用灰 -->
+    <color name="line">#17E8E2D6</color>
+    <color name="line_2">#2BE8E2D6</color>
+    <color name="line_soft">#0EE8E2D6</color>
+    <color name="line_solid">#2A2438</color>
+
+    <!-- 香槟金 -->
+    <color name="gold">#C9A86A</color>
+    <color name="gold_bright">#E0C58F</color>
+    <color name="gold_dim">#8A7346</color>
+    <color name="gold_soft">#24C9A86A</color>
+    <color name="on_gold">#221B0E</color>
+
+    <!-- 字 -->
+    <color name="text">#ECE8DF</color>
+    <color name="text_2">#D6D1C8</color>
+    <color name="text_bright">#F2EDE2</color>
+    <color name="muted">#918B9F</color>
+    <color name="muted_2">#8C8698</color>
+
+    <!-- 语义 -->
+    <color name="ok">#7FAE8B</color>
+    <color name="danger">#C97B6A</color>
+    <color name="danger_soft">#1A1016</color>
+
+    <!-- 牌背示意条：档案页左侧的窄条 -->
+    <color name="card_back_a">#241F2E</color>
+    <color name="card_back_b">#221C30</color>
+
+    <color name="transparent">#00000000</color>
+
+</resources>

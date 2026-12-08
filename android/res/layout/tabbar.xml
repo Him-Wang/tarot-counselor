@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared bottom tab bar. Activities call Utils.bindTabs(this, R.id.bottomBar, active, nav). -->
+<!--
+  共用底部 TabBar —— 唯一一份定义。
+  以前首页和抽牌页各自内联了一份 60dp 的，和这里的 56dp 不一致；现在全部 include 这个文件。
+  Activities 调 Utils.bindTabs(this, active) 填充图标与文字。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/bottomBar"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
+    android:layout_height="@dimen/tabbar_height"
     android:layout_gravity="bottom"
-    android:background="#0C0A13"
+    android:background="@color/bg_deep"
     android:orientation="horizontal"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp" />
+    android:paddingTop="@dimen/sp_1"
+    android:paddingBottom="@dimen/sp_1"
+    android:elevation="8dp" />

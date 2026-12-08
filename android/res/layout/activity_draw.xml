@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 抽牌舞台。对齐网页 dialog#stageDialog：顶部 kicker + 牌阵名 + 一句话说明，
+     中部弧形牌堆压在牌阵上方，底部一行提示与三个操作。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0910">
+    android:background="@color/bg">
 
     <com.olivia.tarot.StarSkyView
         android:layout_width="match_parent"
@@ -13,228 +15,154 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Top bar -->
+        <!-- stage-top -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:background="#0A0910"
-            android:elevation="4dp">
+            android:gravity="top"
+            android:paddingStart="@dimen/page_pad"
+            android:paddingEnd="@dimen/page_pad"
+            android:paddingTop="@dimen/sp_4"
+            android:paddingBottom="@dimen/sp_2">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="对话"
-                android:textSize="13dp"
-                android:textColor="#C9A86A"
-                android:padding="4dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text=" · 抽牌"
-                android:textSize="13dp"
-                android:textColor="#918B9F"
-                android:padding="4dp" />
-
-            <TextView
-                android:id="@+id/counter"
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="0 / 6"
-                android:textSize="12dp"
-                android:textColor="#918B9F"
-                android:gravity="center"
-                android:padding="4dp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="牌阵"
+                    style="@style/Text.Olivia.Kicker" />
+
+                <TextView
+                    android:id="@+id/stageHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="二选一"
+                    android:textColor="@color/text_bright"
+                    android:textSize="@dimen/fs_26"
+                    android:fontFamily="serif"
+                    android:letterSpacing="@dimen/ls_narrow"
+                    android:paddingTop="@dimen/sp_1"
+                    android:paddingBottom="@dimen/sp_1" />
+
+                <TextView
+                    android:id="@+id/stageSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="两个选项之间拿不定主意时"
+                    style="@style/Text.Olivia.Caption" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/spreadBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="换牌阵"
-                android:textSize="12dp"
-                android:textColor="#C9A86A"
-                android:background="#100E19"
-                android:padding="4dp"
-                android:layout_marginStart="6dp" />
+                android:id="@+id/stageClose"
+                android:layout_width="@dimen/button_height"
+                android:layout_height="@dimen/button_height"
+                android:text="✕"
+                android:textSize="@dimen/fs_15"
+                android:textColor="@color/text_2"
+                android:gravity="center"
+                android:background="@drawable/btn_quiet"
+                android:layout_marginStart="@dimen/sp_2" />
         </LinearLayout>
 
-        <!-- Stage -->
+        <!-- stage-plane -->
         <ScrollView
+            android:id="@+id/stagePlane"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#0A0910">
+            android:scrollbars="none"
+            android:paddingStart="@dimen/sp_3"
+            android:paddingEnd="@dimen/sp_3"
+            android:paddingTop="@dimen/sp_1"
+            android:paddingBottom="@dimen/sp_3">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <TextView
+                <!-- 弧形牌堆：DrawActivity 在这里按弧线摆开牌背 -->
+                <FrameLayout
+                    android:id="@+id/deckArc"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="二选一"
-                    android:textSize="20dp"
-                    android:textColor="#E0C58F"
-                    android:fontFamily="serif"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_height="150dp" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="两个选项之间拿不定主意时"
-                    android:textSize="13dp"
-                    android:textColor="#918B9F"
-                    android:layout_marginBottom="20dp" />
-
-                <!-- Card slots: 2 x 3 grid -->
+                <!-- 牌位：按牌阵位置数动态生成 -->
                 <LinearLayout
                     android:id="@+id/slots"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginBottom="18dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="8dp">
-
-                        <FrameLayout android:id="@+id/slot1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginRight="8dp" android:background="@drawable/slot_border" />
-                        <FrameLayout android:id="@+id/slot2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginRight="8dp" android:background="@drawable/slot_border" />
-                        <FrameLayout android:id="@+id/slot3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/slot_border" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
-                        android:orientation="horizontal">
-
-                        <FrameLayout android:id="@+id/slot4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginRight="8dp" android:background="@drawable/slot_border" />
-                        <FrameLayout android:id="@+id/slot5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginRight="8dp" android:background="@drawable/slot_border" />
-                        <FrameLayout android:id="@+id/slot6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/slot_border" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Deck -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="牌叠 · 点「一键真随机」从牌叠抽牌"
-                    android:textSize="12dp"
-                    android:textColor="#918B9F"
-                    android:layout_marginBottom="16dp" />
-
-                <!-- Actions -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/randomBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:text="一键真随机"
-                        android:textSize="13dp"
-                        android:textColor="#E0C58F"
-                        android:gravity="center"
-                        android:background="#C9A86A"
-                        android:layout_marginEnd="6dp" />
-
-                    <TextView
-                        android:id="@+id/undoBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:text="撤回上一张"
-                        android:textSize="13dp"
-                        android:textColor="#918B9F"
-                        android:gravity="center"
-                        android:background="#100E19"
-                        android:layout_marginEnd="6dp" />
-
-                    <TextView
-                        android:id="@+id/askBtn"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:text="摆好了，去问问题"
-                        android:textSize="13dp"
-                        android:textColor="#221B0E"
-                        android:gravity="center"
-                        android:background="#C9A86A" />
-                </LinearLayout>
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
+
+        <!-- stage-foot -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/bg"
+            android:paddingStart="@dimen/page_pad"
+            android:paddingEnd="@dimen/page_pad"
+            android:paddingTop="@dimen/sp_2"
+            android:paddingBottom="@dimen/sp_2">
+
+            <TextView
+                android:id="@+id/counter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="0 / 0 · 从上面牌堆里点一张，或直接一键真随机"
+                style="@style/Text.Olivia.Caption"
+                android:paddingBottom="@dimen/sp_2" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/randomBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1"
+                    android:text="一键真随机"
+                    style="@style/Widget.Olivia.GoldButton"
+                    android:layout_marginEnd="@dimen/sp_1" />
+
+                <TextView
+                    android:id="@+id/undoBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1"
+                    android:text="撤回"
+                    style="@style/Widget.Olivia.QuietButton"
+                    android:layout_marginEnd="@dimen/sp_1" />
+
+                <TextView
+                    android:id="@+id/spreadBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1"
+                    android:text="换牌阵"
+                    style="@style/Widget.Olivia.QuietButton"
+                    android:layout_marginEnd="@dimen/sp_1" />
+
+                <TextView
+                    android:id="@+id/askBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_weight="1.3"
+                    android:text="去解读"
+                    style="@style/Widget.Olivia.GoldButton" />
+            </LinearLayout>
+        </LinearLayout>
+
+            <include layout="@layout/tabbar" />
     </LinearLayout>
-
-    <!-- Bottom tab bar -->
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="96dp"
-        android:layout_gravity="bottom"
-        android:orientation="horizontal"
-        android:background="#0A0910"
-        android:elevation="8dp"
-        android:paddingTop="34dp">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="对话"
-            android:textSize="10dp"
-            android:textColor="#918B9F"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="抽牌"
-            android:textSize="10dp"
-            android:textColor="#C9A86A"
-            android:gravity="center"
-            android:background="#C9A86A" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="关怀"
-            android:textSize="10dp"
-            android:textColor="#918B9F"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="档案"
-            android:textSize="10dp"
-            android:textColor="#918B9F"
-            android:gravity="center" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="设置"
-            android:textSize="10dp"
-            android:textColor="#918B9F"
-            android:gravity="center" />
-    </LinearLayout>
-
 </FrameLayout>

@@ -95,7 +95,7 @@ public class ReadingActivity extends Activity {
     private void buildTitle(int n) {
         TextView h = new TextView(this);
         h.setText("这副牌在读");
-        h.setTextColor(0xFFE0C58F);
+        h.setTextColor(C(R.color.gold_bright));
         h.setTypeface(Typeface.SERIF);
         h.setTextSize(24);
         h.setPadding(0, dp(6), 0, dp(2));
@@ -103,14 +103,14 @@ public class ReadingActivity extends Activity {
 
         TextView sub = new TextView(this);
         sub.setText(spreadName + " · " + n + " 张");
-        sub.setTextColor(0xFF918B9F);
+        sub.setTextColor(C(R.color.muted));
         sub.setTextSize(12);
         content.addView(sub);
 
         if (question != null && !question.isEmpty()) {
             TextView q = new TextView(this);
             q.setText("「" + question + "」");
-            q.setTextColor(0xFFD6D1C8);
+            q.setTextColor(C(R.color.text_2));
             q.setTextSize(14);
             q.setPadding(0, dp(10), 0, dp(14));
             content.addView(q);
@@ -152,7 +152,7 @@ public class ReadingActivity extends Activity {
 
             TextView nm = new TextView(this);
             nm.setText(cards.get(i).name);
-            nm.setTextColor(0xFF918B9F);
+            nm.setTextColor(C(R.color.muted));
             nm.setTextSize(10);
             nm.setGravity(Gravity.CENTER);
             nm.setPadding(0, dp(4), 0, 0);
@@ -191,13 +191,13 @@ public class ReadingActivity extends Activity {
         String line = r ? first.reversed : first.upright;
         int cut = line.indexOf('。');
         pull.setText("　" + (cut > 6 ? line.substring(0, cut + 1) : line));
-        pull.setTextColor(0xFFE0C58F);
+        pull.setTextColor(C(R.color.gold_bright));
         pull.setTextSize(15);
         pull.setTypeface(Typeface.SERIF);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF14111F);
+        g.setColor(C(R.color.panel_2));
         g.setCornerRadius(dp(10));
-        g.setStroke(dp(1), 0xFF3A3350);
+        g.setStroke(dp(1), C(R.color.line_solid));
         pull.setBackground(g);
         pull.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
@@ -210,7 +210,7 @@ public class ReadingActivity extends Activity {
     private void buildNext() {
         TextView h = new TextView(this);
         h.setText("下一步");
-        h.setTextColor(0xFFC9A86A);
+        h.setTextColor(C(R.color.gold));
         h.setTextSize(13);
         h.setLetterSpacing(0.1f);
         h.setPadding(0, dp(4), 0, 0);
@@ -218,7 +218,7 @@ public class ReadingActivity extends Activity {
 
         TextView body = new TextView(this);
         body.setText("不要把牌当成答案。挑一件今天能做完的小事，把问题往前推一格。");
-        body.setTextColor(0xFFD6D1C8);
+        body.setTextColor(C(R.color.text_2));
         body.setTextSize(14);
         body.setLineSpacing(dp(4), 1f);
         body.setPadding(0, dp(6), 0, dp(16));
@@ -228,7 +228,7 @@ public class ReadingActivity extends Activity {
     private void buildBoundary() {
         TextView b = new TextView(this);
         b.setText("安全边界：不预测具体事件，不替你决定。需要帮助请拨打心理援助热线。");
-        b.setTextColor(0xFF6E6880);
+        b.setTextColor(C(R.color.muted_2));
         b.setTextSize(11);
         b.setLineSpacing(dp(3), 1f);
         content.addView(b);
@@ -237,7 +237,7 @@ public class ReadingActivity extends Activity {
     private void layer(String label, String body) {
         TextView h = new TextView(this);
         h.setText(label);
-        h.setTextColor(0xFFC9A86A);
+        h.setTextColor(C(R.color.gold));
         h.setTextSize(12);
         h.setLetterSpacing(0.12f);
         h.setPadding(0, dp(14), 0, dp(6));
@@ -245,7 +245,7 @@ public class ReadingActivity extends Activity {
 
         TextView t = new TextView(this);
         t.setText(body);
-        t.setTextColor(0xFFD6D1C8);
+        t.setTextColor(C(R.color.text_2));
         t.setTextSize(15);
         t.setLineSpacing(dp(6), 1f);
         content.addView(t);
@@ -303,4 +303,6 @@ public class ReadingActivity extends Activity {
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
+
+    private int C(int res) { return getResources().getColor(res, getTheme()); }
 }

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Olivia 设计变量 · 样式
+  把网页端 design-tokens.css + design-components.css 的角色（kicker / 标题 / 正文 / 金色按钮 / 安静按钮 / 卡片）
+  落成安卓 style，布局里只引用 style，不再逐条写颜色字号。
+-->
+<resources>
+
+    <!-- ============ 文字角色 ============ -->
+
+    <!-- 点号在 Android style 里表示继承，必须逐级声明父 style -->
+    <style name="Text" />
+    <style name="Text.Olivia" />
+    <style name="Widget" />
+    <style name="Widget.Olivia" />
+
+    <!-- 小标（SPREADS · 牌阵） -->
+    <style name="Text.Olivia.Kicker">
+        <item name="android:textSize">@dimen/fs_12</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:letterSpacing">@dimen/ls_wide</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- 页面大标题，宋体 -->
+    <style name="Text.Olivia.Title">
+        <item name="android:textSize">@dimen/fs_20</item>
+        <item name="android:textColor">@color/text_bright</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:letterSpacing">@dimen/ls_narrow</item>
+    </style>
+
+    <!-- 顶栏标题 -->
+    <style name="Text.Olivia.Topbar">
+        <item name="android:textSize">@dimen/fs_17</item>
+        <item name="android:textColor">@color/gold_bright</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:letterSpacing">@dimen/ls_mid</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- 品牌名 -->
+    <style name="Text.Olivia.Brand">
+        <item name="android:textSize">@dimen/fs_17</item>
+        <item name="android:textColor">@color/text_bright</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:letterSpacing">@dimen/ls_mid</item>
+    </style>
+
+    <!-- 品牌副标 -->
+    <style name="Text.Olivia.BrandSub">
+        <item name="android:textSize">@dimen/fs_12</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">@dimen/ls_mid</item>
+    </style>
+
+    <!-- 开场问候：窄屏是 22px 宋体，居中 -->
+    <style name="Text.Olivia.Greeting">
+        <item name="android:textSize">@dimen/fs_22</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:lineSpacingMultiplier">@dimen/lh_tight</item>
+        <item name="android:letterSpacing">@dimen/ls_narrow</item>
+    </style>
+
+    <!-- 对话正文 -->
+    <style name="Text.Olivia.Body">
+        <item name="android:textSize">@dimen/fs_15</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:lineSpacingMultiplier">@dimen/lh_body</item>
+    </style>
+
+    <!-- 说明文字 -->
+    <style name="Text.Olivia.Desc">
+        <item name="android:textSize">@dimen/fs_13</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:lineSpacingMultiplier">@dimen/lh_body</item>
+    </style>
+
+    <!-- 小字 -->
+    <style name="Text.Olivia.Caption">
+        <item name="android:textSize">@dimen/fs_12</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <!-- 等宽数字/日期 -->
+    <style name="Text.Olivia.Mono">
+        <item name="android:textSize">@dimen/fs_12</item>
+        <item name="android:textColor">@color/muted_2</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <!-- 安全边界 / 声明 -->
+    <style name="Text.Olivia.Boundary">
+        <item name="android:textSize">@dimen/fs_11</item>
+        <item name="android:textColor">@color/muted_2</item>
+        <item name="android:lineSpacingMultiplier">1.6</item>
+    </style>
+
+    <!-- ============ 控件角色 ============ -->
+
+    <!-- 主按钮：哑光香槟金 -->
+    <style name="Widget.Olivia.GoldButton">
+        <item name="android:background">@drawable/btn_gold</item>
+        <item name="android:textColor">@color/on_gold</item>
+        <item name="android:textSize">@dimen/fs_13</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingLeft">@dimen/sp_4</item>
+        <item name="android:paddingRight">@dimen/sp_4</item>
+    </style>
+
+    <!-- 次按钮：暗面板 + 细描边 -->
+    <style name="Widget.Olivia.QuietButton">
+        <item name="android:background">@drawable/btn_quiet</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:textSize">@dimen/fs_13</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:paddingLeft">@dimen/sp_4</item>
+        <item name="android:paddingRight">@dimen/sp_4</item>
+    </style>
+
+    <!-- 小号次按钮（顶栏用，32dp） -->
+    <style name="Widget.Olivia.TopbarButton">
+        <item name="android:background">@drawable/btn_quiet</item>
+        <item name="android:textColor">@color/text_2</item>
+        <item name="android:textSize">@dimen/fs_12</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:minWidth">@dimen/control_height</item>
+        <item name="android:paddingLeft">@dimen/sp_3</item>
+        <item name="android:paddingRight">@dimen/sp_3</item>
+    </style>
+
+    <!-- 卡片容器 -->
+    <style name="Widget.Olivia.Card">
+        <item name="android:background">@drawable/card_bg</item>
+        <item name="android:padding">@dimen/card_pad</item>
+    </style>
+
+    <!-- 输入框 -->
+    <style name="Widget.Olivia.Field">
+        <item name="android:background">@drawable/field_bg</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textSize">@dimen/fs_15</item>
+        <item name="android:paddingLeft">@dimen/sp_3</item>
+        <item name="android:paddingRight">@dimen/sp_3</item>
+        <item name="android:paddingTop">@dimen/sp_2</item>
+        <item name="android:paddingBottom">@dimen/sp_2</item>
+    </style>
+
+    <!-- ============ 主题 ============ -->
+
+    <style name="Theme.Olivia" parent="@android:style/Theme.NoTitleBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+    </style>
+
+</resources>

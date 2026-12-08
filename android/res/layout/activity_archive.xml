@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0910">
+    android:background="@color/bg">
 
     <com.olivia.tarot.StarSkyView
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
         android:id="@+id/ar_topbar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="#100E19"
+        android:background="@color/panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -36,8 +36,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="占卜档案"
-                android:textColor="#ECE8DF"
-                android:textSize="17sp"
+                android:textColor="@color/text"
+                android:textSize="@dimen/fs_17"
                 android:typeface="serif" />
 
             <TextView
@@ -45,8 +45,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="47 次 · 从 9 月 12 日"
-                android:textColor="#918B9F"
-                android:textSize="11sp" />
+                android:textColor="@color/muted"
+                android:textSize="@dimen/fs_11" />
         </LinearLayout>
 
         <Button
@@ -55,22 +55,22 @@
             android:layout_height="32dp"
             android:layout_marginEnd="6dp"
             android:minWidth="0dp"
-            android:background="#1C1826"
+            android:background="@color/panel_4"
             android:text="导出全部"
             android:textAllCaps="false"
-            android:textColor="#C9A86A"
-            android:textSize="12sp" />
+            android:textColor="@color/gold"
+            android:textSize="@dimen/fs_12" />
 
         <Button
             android:id="@+id/ar_topbar_draw"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
             android:minWidth="0dp"
-            android:background="#C9A86A"
+            android:background="@color/gold"
             android:text="再抽一次 ›"
             android:textAllCaps="false"
-            android:textColor="#0A0910"
-            android:textSize="12sp" />
+            android:textColor="@color/bg"
+            android:textSize="@dimen/fs_12" />
     </LinearLayout>
 
     <!-- ================= Content ================= -->
@@ -100,8 +100,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ARCHIVE · 档案"
-                    android:textColor="#C9A86A"
-                    android:textSize="12sp"
+                    android:textColor="@color/gold"
+                    android:textSize="@dimen/fs_12"
                     android:textStyle="bold" />
 
                 <TextView
@@ -109,8 +109,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="所有摆过的牌，都留在这里"
-                    android:textColor="#F2EDE2"
-                    android:textSize="20sp"
+                    android:textColor="@color/text_bright"
+                    android:textSize="@dimen/fs_20"
                     android:typeface="serif" />
 
                 <TextView
@@ -118,8 +118,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="每一张牌、每一次提问，都按时间留在这里。"
-                    android:textColor="#918B9F"
-                    android:textSize="13sp" />
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/fs_13" />
             </LinearLayout>
 
             <!-- toolbar -->
@@ -132,7 +132,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="30dp"
-                    android:background="#100E19"
+                    android:background="@color/panel"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="12dp"
@@ -141,13 +141,13 @@
                     <View
                         android:layout_width="2dp"
                         android:layout_height="14dp"
-                        android:background="#C9A86A" />
+                        android:background="@color/gold" />
 
                     <View
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginStart="10dp"
-                        android:background="#918B9F" />
+                        android:background="@color/muted" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -155,8 +155,8 @@
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
                         android:text="搜你当时问的那句话……"
-                        android:textColor="#918B9F"
-                        android:textSize="13sp" />
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/fs_13" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -171,11 +171,11 @@
                         android:layout_height="30dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#C9A86A"
+                        android:background="@color/gold"
                         android:gravity="center"
                         android:text="全部 47"
-                        android:textColor="#0A0910"
-                        android:textSize="12sp" />
+                        android:textColor="@color/bg"
+                        android:textSize="@dimen/fs_12" />
 
                     <TextView
                         android:id="@+id/ar_seg_drawn"
@@ -183,22 +183,22 @@
                         android:layout_height="30dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="#1C1826"
+                        android:background="@color/panel_4"
                         android:gravity="center"
                         android:text="抽过牌 39"
-                        android:textColor="#D6D1C8"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_2"
+                        android:textSize="@dimen/fs_12" />
 
                     <TextView
                         android:id="@+id/ar_seg_star"
                         android:layout_width="0dp"
                         android:layout_height="30dp"
                         android:layout_weight="1"
-                        android:background="#1C1826"
+                        android:background="@color/panel_4"
                         android:gravity="center"
                         android:text="存了星标 6"
-                        android:textColor="#D6D1C8"
-                        android:textSize="12sp" />
+                        android:textColor="@color/text_2"
+                        android:textSize="@dimen/fs_12" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -228,16 +228,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="12月 · 本周"
-                        android:textColor="#ECE8DF"
-                        android:textSize="14sp"
+                        android:textColor="@color/text"
+                        android:textSize="@dimen/fs_14"
                         android:typeface="serif" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="04"
-                        android:textColor="#918B9F"
-                        android:textSize="11sp"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/fs_11"
                         android:typeface="monospace" />
                 </LinearLayout>
 
@@ -253,7 +253,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -268,10 +268,10 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#241F2E" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#2A2438" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#221C30" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_a" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/line_solid" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_b" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -285,16 +285,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="该不该接这个 offer？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="12月3日 23:14"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -308,8 +308,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="凯尔特十字"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -317,15 +317,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="权杖七 · 圣杯四 · 宝剑二 · 星币三 · 权杖侍从 · 高塔 · 星星 · 月亮 · 太阳 · 世界"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="★"
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -340,7 +340,7 @@
                             <View
                                 android:layout_width="2dp"
                                 android:layout_height="match_parent"
-                                android:background="#C9A86A" />
+                                android:background="@color/gold" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -348,8 +348,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="10dp"
                                 android:text="她说：先看清代价再决定。"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -359,7 +359,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -374,9 +374,9 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#2A2438" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#241F2E" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/line_solid" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_a" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -390,16 +390,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="这段感情还值得继续吗？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="12月1日 21:47"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -413,8 +413,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="关系"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -422,15 +422,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="圣杯二 · 宝剑三 · 星币骑士"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=""
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -442,7 +442,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -457,9 +457,9 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#221C30" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#2A2438" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_b" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/line_solid" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -473,16 +473,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="年底的财务状况会好转吗？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="11月28日 08:30"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -496,8 +496,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="财务"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -505,15 +505,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="星币八 · 节制 · 星币十"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="★"
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -528,7 +528,7 @@
                             <View
                                 android:layout_width="2dp"
                                 android:layout_height="match_parent"
-                                android:background="#C9A86A" />
+                                android:background="@color/gold" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -536,8 +536,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="10dp"
                                 android:text="她说：钱的事别拖到最后一周。"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -547,7 +547,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -562,10 +562,10 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#241F2E" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#2A2438" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#221C30" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_a" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/line_solid" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_b" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -579,16 +579,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="这份工作能撑过明年吗？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="11月25日 19:02"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -602,8 +602,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="凯尔特十字"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -611,15 +611,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="命运之轮 · 隐者 · 正义 · 倒吊人 · 死神 · 节制"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=""
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -634,7 +634,7 @@
                             <View
                                 android:layout_width="2dp"
                                 android:layout_height="match_parent"
-                                android:background="#C9A86A" />
+                                android:background="@color/gold" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -642,8 +642,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="10dp"
                                 android:text="牌面在催我早做决定。"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -668,16 +668,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="11月 · 最近"
-                        android:textColor="#ECE8DF"
-                        android:textSize="14sp"
+                        android:textColor="@color/text"
+                        android:textSize="@dimen/fs_14"
                         android:typeface="serif" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="05"
-                        android:textColor="#918B9F"
-                        android:textSize="11sp"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/fs_11"
                         android:typeface="monospace" />
                 </LinearLayout>
 
@@ -693,7 +693,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -708,9 +708,9 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#2A2438" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#241F2E" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/line_solid" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_a" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -724,16 +724,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="该不该跟老板谈加薪？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="11月20日 22:10"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -747,8 +747,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="是否"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -756,15 +756,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="宝剑王后 · 星币八 · 太阳"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="★"
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -776,7 +776,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -791,8 +791,8 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#221C30" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_b" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -806,16 +806,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="搬家还是留着？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="11月16日 09:15"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -829,8 +829,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="二选一"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -838,15 +838,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="圣杯七 · 宝剑侍卫"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=""
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -858,7 +858,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -873,9 +873,9 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#221C30" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#241F2E" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#2A2438" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_b" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_a" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/line_solid" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -889,16 +889,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="这个项目会黄吗？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="11月11日 15:40"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -912,8 +912,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="时机"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -921,15 +921,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="高塔 · 月亮 · 节制"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=""
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -956,16 +956,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="更早"
-                        android:textColor="#ECE8DF"
-                        android:textSize="14sp"
+                        android:textColor="@color/text"
+                        android:textSize="@dimen/fs_14"
                         android:typeface="serif" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="38"
-                        android:textColor="#918B9F"
-                        android:textSize="11sp"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/fs_11"
                         android:typeface="monospace" />
                 </LinearLayout>
 
@@ -981,7 +981,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -996,8 +996,8 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#241F2E" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#2A2438" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/card_back_a" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/line_solid" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -1011,16 +1011,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="和妈妈的通话该怎么开头？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="10月30日 20:22"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -1034,8 +1034,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="指引之星"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -1043,15 +1043,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="节制 · 圣杯三"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=""
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -1063,7 +1063,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="#100E19"
+                        android:background="@color/panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -1078,9 +1078,9 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#2A2438" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="#1C1826" />
-                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="#221C30" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/line_solid" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:layout_marginEnd="4dp" android:background="@color/panel_4" />
+                                <View android:layout_width="33dp" android:layout_height="44dp" android:background="@color/card_back_b" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -1094,16 +1094,16 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="该不该把存款投进去？"
-                                    android:textColor="#ECE8DF"
-                                    android:textSize="14sp" />
+                                    android:textColor="@color/text"
+                                    android:textSize="@dimen/fs_14" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="9月12日 12:00"
-                                    android:textColor="#918B9F"
-                                    android:textSize="11sp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="@dimen/fs_11"
                                     android:typeface="monospace" />
 
                                 <LinearLayout
@@ -1117,8 +1117,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="财务"
-                                        android:textColor="#C9A86A"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/gold"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="0dp"
@@ -1126,15 +1126,15 @@
                                         android:layout_weight="1"
                                         android:layout_marginStart="8dp"
                                         android:text="星币五 · 星币王牌 · 命运之轮"
-                                        android:textColor="#918B9F"
-                                        android:textSize="11sp" />
+                                        android:textColor="@color/muted"
+                                        android:textSize="@dimen/fs_11" />
 
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="★"
-                                        android:textColor="#E0C58F"
-                                        android:textSize="12sp" />
+                                        android:textColor="@color/gold_bright"
+                                        android:textSize="@dimen/fs_12" />
                                 </LinearLayout>
                             </LinearLayout>
                         </LinearLayout>
@@ -1149,7 +1149,7 @@
                             <View
                                 android:layout_width="2dp"
                                 android:layout_height="match_parent"
-                                android:background="#C9A86A" />
+                                android:background="@color/gold" />
 
                             <TextView
                                 android:layout_width="0dp"
@@ -1157,8 +1157,8 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="10dp"
                                 android:text="第一次抽牌。她陪我走的这几个月。"
-                                android:textColor="#D6D1C8"
-                                android:textSize="12sp" />
+                                android:textColor="@color/text_2"
+                                android:textSize="@dimen/fs_12" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -1172,7 +1172,7 @@
         android:id="@+id/ar_side_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#100E19"
+        android:background="@color/panel"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -1180,8 +1180,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="这一叠的统计"
-            android:textColor="#C9A86A"
-            android:textSize="12sp" />
+            android:textColor="@color/gold"
+            android:textSize="@dimen/fs_12" />
 
         <!-- 5 stat rows -->
         <LinearLayout
@@ -1203,15 +1203,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="抽牌次数"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="47"
-                    android:textColor="#E0C58F"
-                    android:textSize="14sp"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="@dimen/fs_14"
                     android:typeface="monospace" />
             </LinearLayout>
 
@@ -1227,15 +1227,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="最常用牌阵"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="凯尔特十字 13"
-                    android:textColor="#E0C58F"
-                    android:textSize="14sp"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="@dimen/fs_14"
                     android:typeface="monospace" />
             </LinearLayout>
 
@@ -1251,15 +1251,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="星标"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="6"
-                    android:textColor="#E0C58F"
-                    android:textSize="14sp"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="@dimen/fs_14"
                     android:typeface="monospace" />
             </LinearLayout>
 
@@ -1275,15 +1275,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="覆盖天数"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="38"
-                    android:textColor="#E0C58F"
-                    android:textSize="14sp"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="@dimen/fs_14"
                     android:typeface="monospace" />
             </LinearLayout>
 
@@ -1299,15 +1299,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="平均牌数"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="5.2"
-                    android:textColor="#E0C58F"
-                    android:textSize="14sp"
+                    android:textColor="@color/gold_bright"
+                    android:textSize="@dimen/fs_14"
                     android:typeface="monospace" />
             </LinearLayout>
         </LinearLayout>
@@ -1321,18 +1321,18 @@
             android:gravity="bottom"
             android:orientation="horizontal">
 
-            <View android:layout_width="12dp" android:layout_height="36dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="54dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="28dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="44dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="60dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="32dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="48dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="24dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="40dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="56dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:background="#C9A86A" />
-            <View android:layout_width="12dp" android:layout_height="36dp" android:background="#C9A86A" />
+            <View android:layout_width="12dp" android:layout_height="36dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="54dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="28dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="44dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="60dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="32dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="48dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="24dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="40dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="56dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="20dp" android:layout_marginEnd="3dp" android:background="@color/gold" />
+            <View android:layout_width="12dp" android:layout_height="36dp" android:background="@color/gold" />
         </LinearLayout>
 
         <!-- most · 3 rows with mb bars -->
@@ -1354,21 +1354,21 @@
                     android:layout_width="90dp"
                     android:layout_height="wrap_content"
                     android:text="凯尔特十字"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="6dp"
                     android:layout_weight="1"
-                    android:background="#241F2E"
+                    android:background="@color/card_back_a"
                     android:orientation="horizontal">
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="0.62"
-                        android:background="#C9A86A" />
+                        android:background="@color/gold" />
 
                     <View
                         android:layout_width="0dp"
@@ -1388,21 +1388,21 @@
                     android:layout_width="90dp"
                     android:layout_height="wrap_content"
                     android:text="关系"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="6dp"
                     android:layout_weight="1"
-                    android:background="#241F2E"
+                    android:background="@color/card_back_a"
                     android:orientation="horizontal">
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="0.38"
-                        android:background="#C9A86A" />
+                        android:background="@color/gold" />
 
                     <View
                         android:layout_width="0dp"
@@ -1422,21 +1422,21 @@
                     android:layout_width="90dp"
                     android:layout_height="wrap_content"
                     android:text="二选一"
-                    android:textColor="#D6D1C8"
-                    android:textSize="12sp" />
+                    android:textColor="@color/text_2"
+                    android:textSize="@dimen/fs_12" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="6dp"
                     android:layout_weight="1"
-                    android:background="#241F2E"
+                    android:background="@color/card_back_a"
                     android:orientation="horizontal">
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="0.26"
-                        android:background="#C9A86A" />
+                        android:background="@color/gold" />
 
                     <View
                         android:layout_width="0dp"

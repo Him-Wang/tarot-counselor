@@ -4,5 +4,7 @@
   "api_key": "",
   "model": "deepseek-flash",
   "temperature": 0.8,
-  "timeout": 120
+  "timeout": 120,
+  "max_request_chars": 60000,
+  "max_tool_result_chars": 8000
 }

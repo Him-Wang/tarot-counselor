@@ -28,7 +28,7 @@ public class SettingsActivity extends Activity {
         pad = dp(20);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF0A0910);
+        root.setBackgroundColor(C(R.color.bg));
         root.addView(new StarSkyView(this));
 
         LinearLayout col = new LinearLayout(this);
@@ -45,23 +45,23 @@ public class SettingsActivity extends Activity {
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView t1 = new TextView(this);
         t1.setText("设置");
-        t1.setTextColor(0xFFECE8DF);
+        t1.setTextColor(C(R.color.text));
         t1.setTextSize(20);
         t1.setTypeface(Typeface.SERIF);
         TextView t2 = new TextView(this);
         t2.setText("这台机器上的东西，都归你");
-        t2.setTextColor(0xFF918B9F);
+        t2.setTextColor(C(R.color.muted));
         t2.setTextSize(11);
         titles.addView(t1);
         titles.addView(t2);
         bar.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView done = new TextView(this);
         done.setText("完成");
-        done.setTextColor(0xFF221B0E);
+        done.setTextColor(C(R.color.on_gold));
         done.setTextSize(12);
         done.setPadding(dp(14), dp(7), dp(14), dp(7));
         GradientDrawable dg = new GradientDrawable();
-        dg.setColor(0xFFBF9C5F);
+        dg.setColor(C(R.color.gold));
         dg.setCornerRadius(dp(999));
         done.setBackground(dg);
         done.setOnClickListener(v -> { startActivity(new Intent(this, HomeActivity.class)); finish(); });
@@ -81,20 +81,20 @@ public class SettingsActivity extends Activity {
         // ---- header ----
         TextView k = new TextView(this);
         k.setText("SETTINGS · 设置");
-        k.setTextColor(0xFFC9A86A);
+        k.setTextColor(C(R.color.gold));
         k.setTextSize(11);
         k.setLetterSpacing(0.12f);
         content.addView(k);
         TextView h = new TextView(this);
         h.setText("她的读法，和你愿意让她知道多少");
-        h.setTextColor(0xFFF2EDE2);
+        h.setTextColor(C(R.color.text_bright));
         h.setTextSize(21);
         h.setTypeface(Typeface.SERIF);
         h.setPadding(0, dp(6), 0, 0);
         content.addView(h);
         TextView p = new TextView(this);
         p.setText("调她的读法，也调她能碰到的你的边界。");
-        p.setTextColor(0xFF918B9F);
+        p.setTextColor(C(R.color.muted));
         p.setTextSize(12);
         p.setPadding(0, dp(6), 0, dp(10));
         content.addView(p);
@@ -104,19 +104,19 @@ public class SettingsActivity extends Activity {
         content.addView(card);
         TextView mLbl = new TextView(this);
         mLbl.setText("模型");
-        mLbl.setTextColor(0xFFECE8DF);
+        mLbl.setTextColor(C(R.color.text));
         mLbl.setTextSize(14);
         mLbl.setTypeface(Typeface.SERIF);
         card.addView(mLbl);
         TextView mName = new TextView(this);
         mName.setText(dm.getApiKey().isEmpty() ? "未连接模型" : "deepseek-chat");
-        mName.setTextColor(0xFFE0C58F);
+        mName.setTextColor(C(R.color.gold_bright));
         mName.setTextSize(15);
         mName.setPadding(0, dp(8), 0, 0);
         card.addView(mName);
         TextView mNote = new TextView(this);
         mNote.setText("牌在本地抽。模型只负责把牌面讲成一段话；不填 key 时用内置模板解读。");
-        mNote.setTextColor(0xFF918B9F);
+        mNote.setTextColor(C(R.color.muted));
         mNote.setTextSize(11);
         mNote.setPadding(0, dp(6), 0, 0);
         card.addView(mNote);
@@ -163,7 +163,7 @@ public class SettingsActivity extends Activity {
 
         // ---- danger ----
         LinearLayout danger = card();
-        danger.setBackground(softBg(0xFF1A1214, 0xFF3A2224));
+        danger.setBackground(softBg(C(R.color.danger_soft), C(R.color.danger)));
         content.addView(danger);
         danger.addView(sectionTitle("整理数据"));
         TextView clearChat = quietButton("清空对话记录");
@@ -180,9 +180,14 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, "全部档案与记忆已清空", Toast.LENGTH_SHORT).show();
         });
 
-        // ---- tabbar ----
-        View tabs = new Utils.Tabs(this, 4).create();
-        col.addView(tabs);
+        // ---- tabbar：与其他页共用同一份，选中「设置」 ----
+        LinearLayout tabbar = (LinearLayout) getLayoutInflater().inflate(R.layout.tabbar, col, false);
+        col.addView(tabbar, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
+        Utils.bindTabs(this, tabbar, 4, v -> {
+            int idx = tabbar.indexOfChild(v);
+            Utils.nav(this, idx);
+        });
 
         setContentView(root);
     }
@@ -192,7 +197,7 @@ public class SettingsActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(16), dp(14), dp(16), dp(16));
-        c.setBackground(softBg(0xFF100E19, 0xFF241F33));
+        c.setBackground(softBg(C(R.color.panel), C(R.color.panel_3)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(10), 0, 0);
@@ -211,7 +216,7 @@ public class SettingsActivity extends Activity {
     private TextView sectionTitle(String s) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextColor(0xFFECE8DF);
+        t.setTextColor(C(R.color.text));
         t.setTextSize(14);
         t.setTypeface(Typeface.SERIF);
         t.setPadding(0, 0, 0, dp(6));
@@ -221,7 +226,7 @@ public class SettingsActivity extends Activity {
     private TextView label(String s) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextColor(0xFF918B9F);
+        t.setTextColor(C(R.color.muted));
         t.setTextSize(10);
         t.setLetterSpacing(0.18f);
         t.setPadding(0, dp(12), 0, dp(4));
@@ -231,9 +236,9 @@ public class SettingsActivity extends Activity {
     private EditText field(int widthDp, boolean secret) {
         EditText e = new EditText(this);
         e.setTextSize(13);
-        e.setTextColor(0xFFECE8DF);
+        e.setTextColor(C(R.color.text));
         e.setSingleLine(true);
-        e.setBackground(softBg(0xFF0B0A11, 0xFF2A2438));
+        e.setBackground(softBg(C(R.color.bg_deep), C(R.color.line_solid)));
         e.setPadding(dp(12), dp(10), dp(12), dp(10));
         if (secret) e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -246,12 +251,12 @@ public class SettingsActivity extends Activity {
     private TextView goldButton(String s) {
         TextView b = new TextView(this);
         b.setText(s);
-        b.setTextColor(0xFF221B0E);
+        b.setTextColor(C(R.color.on_gold));
         b.setTextSize(13);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(18), dp(11), dp(18), dp(11));
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFFBF9C5F);
+        g.setColor(C(R.color.gold));
         g.setCornerRadius(dp(999));
         b.setBackground(g);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -264,11 +269,11 @@ public class SettingsActivity extends Activity {
     private TextView quietButton(String s) {
         TextView b = new TextView(this);
         b.setText(s);
-        b.setTextColor(0xFFD6D1C8);
+        b.setTextColor(C(R.color.text_2));
         b.setTextSize(13);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(16), dp(11), dp(16), dp(11));
-        b.setBackground(softBg(0xFF15121F, 0xFF2A2438));
+        b.setBackground(softBg(C(R.color.panel_2), C(R.color.line_solid)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(8), 0, 0);
@@ -282,12 +287,12 @@ public class SettingsActivity extends Activity {
         row.setPadding(0, dp(5), 0, dp(5));
         TextView kt = new TextView(this);
         kt.setText(k);
-        kt.setTextColor(0xFF918B9F);
+        kt.setTextColor(C(R.color.muted));
         kt.setTextSize(12);
         kt.setLayoutParams(new LinearLayout.LayoutParams(dp(76), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView vt = new TextView(this);
         vt.setText(v);
-        vt.setTextColor(0xFFD6D1C8);
+        vt.setTextColor(C(R.color.text_2));
         vt.setTextSize(13);
         row.addView(kt);
         row.addView(vt);
@@ -297,4 +302,6 @@ public class SettingsActivity extends Activity {
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
+
+    private int C(int res) { return getResources().getColor(res, getTheme()); }
 }

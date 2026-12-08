@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Olivia 设计变量 · 尺寸
+  字号阶梯对应 design-tokens.css 的 fs 变量；间距对应 sp 变量；圆角对应 radius 变量。
+  布局里用 @dimen/*，不要再写字面 dp/sp。
+-->
+<resources>
+
+    <!-- 字号阶梯：12 是下限，11 只留给底部 TabBar 的文字标签 -->
+    <dimen name="fs_11">11sp</dimen>
+    <dimen name="fs_12">12sp</dimen>
+    <dimen name="fs_13">13sp</dimen>
+    <dimen name="fs_14">14sp</dimen>
+    <dimen name="fs_15">15sp</dimen>
+    <dimen name="fs_16">16sp</dimen>
+    <dimen name="fs_17">17sp</dimen>
+    <dimen name="fs_18">18sp</dimen>
+    <dimen name="fs_20">20sp</dimen>
+    <dimen name="fs_22">22sp</dimen>
+    <dimen name="fs_26">26sp</dimen>
+
+    <!-- 行高 -->
+    <dimen name="lh_tight">1.28</dimen>
+    <dimen name="lh_body">1.8</dimen>
+
+    <!-- 间距 -->
+    <dimen name="sp_1">4dp</dimen>
+    <dimen name="sp_2">8dp</dimen>
+    <dimen name="sp_3">12dp</dimen>
+    <dimen name="sp_4">16dp</dimen>
+    <dimen name="sp_5">24dp</dimen>
+    <dimen name="sp_6">32dp</dimen>
+    <dimen name="sp_7">48dp</dimen>
+    <dimen name="sp_8">64dp</dimen>
+
+    <!-- 圆角 -->
+    <dimen name="radius_xs">3dp</dimen>
+    <dimen name="radius_sm">6dp</dimen>
+    <dimen name="radius_md">10dp</dimen>
+    <dimen name="radius_lg">16dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+
+    <!-- 组件尺寸：与网页窄屏对齐 -->
+    <dimen name="topbar_height">52dp</dimen>
+    <dimen name="tabbar_height">56dp</dimen>
+    <dimen name="control_height">32dp</dimen>
+    <dimen name="button_height">44dp</dimen>
+    <dimen name="icon_tab">20dp</dimen>
+    <dimen name="page_pad">16dp</dimen>
+    <dimen name="chat_pad_h">20dp</dimen>
+    <dimen name="chat_pad_v">22dp</dimen>
+    <dimen name="card_pad">14dp</dimen>
+
+    <!-- 字距 -->
+    <dimen name="ls_wide">0.14</dimen>
+    <dimen name="ls_mid">0.08</dimen>
+    <dimen name="ls_narrow">0.04</dimen>
+
+</resources>

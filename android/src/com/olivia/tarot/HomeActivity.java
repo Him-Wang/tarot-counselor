@@ -2,6 +2,7 @@ package com.olivia.tarot;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -15,6 +16,10 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 对话首页。视觉对齐网页窄屏：
+ * 一条居中的宋体问候（22sp）+ 一行等宽小注，而不是原来那 7 条写死的示例对话。
+ */
 public class HomeActivity extends Activity {
     private static final String SYSTEM_PROMPT =
         "你是奥莉薇娅（Olivia），一位本地优先的塔罗咨询师。你说话温和、克制、不预测具体事件/日期/输赢/生死，"
@@ -54,23 +59,18 @@ public class HomeActivity extends Activity {
 
         View.OnClickListener pickListener = v -> {
             int id = v.getId();
-            if (id == R.id.spreadPick1) selectedSpread = "二选一";
+            if (id == R.id.spreadPick1) selectedSpread = "单张";
             else if (id == R.id.spreadPick2) selectedSpread = "三张";
-            else if (id == R.id.spreadPick3) selectedSpread = "身心四层";
-
-            int goldBg = 0xFFC9A86A, goldFg = 0xFF221B0E, panelBg = 0xFF100E19, panelFg = 0xFFD6D1C8;
-            int[] ids = {R.id.spreadPick1, R.id.spreadPick2, R.id.spreadPick3};
-            for (int pid : ids) {
-                TextView p = findViewById(pid);
-                boolean on = (pid == id);
-                p.setBackgroundColor(on ? goldBg : panelBg);
-                p.setTextColor(on ? goldFg : panelFg);
-            }
-            Toast.makeText(this, "已选：" + selectedSpread, Toast.LENGTH_SHORT).show();
+            else if (id == R.id.spreadPick3) selectedSpread = "二选一";
+            syncSpreadPicks(id);
+            // 选完就收起，让输入区与 TabBar 重新露出来（对齐网页弹层的点选即关闭）
+            spreadSheetOpen = false;
+            sheet.setVisibility(View.GONE);
         };
         findViewById(R.id.spreadPick1).setOnClickListener(pickListener);
         findViewById(R.id.spreadPick2).setOnClickListener(pickListener);
         findViewById(R.id.spreadPick3).setOnClickListener(pickListener);
+        syncSpreadPicks(R.id.spreadPick3);
 
         findViewById(R.id.sendBtn).setOnClickListener(v -> onSend());
 
@@ -83,6 +83,8 @@ public class HomeActivity extends Activity {
 
         Utils.bindTabs(this, 0);
 
+        welcome(convoBox());
+
         // Restore last real session as the visible conversation start
         List<String[]> sessions = dm.loadSessions();
         if (!sessions.isEmpty()) {
@@ -93,14 +95,71 @@ public class HomeActivity extends Activity {
         }
     }
 
-    private LinearLayout convoBox() {
-        ScrollView sv = findViewById(R.id.convoScroll);
-        return (LinearLayout) sv.getChildAt(0);
+    /** 高亮当前选中的牌阵：金底深字 vs 暗底浅字。 */
+    private void syncSpreadPicks(int activeId) {
+        int[] ids = {R.id.spreadPick1, R.id.spreadPick2, R.id.spreadPick3};
+        for (int pid : ids) {
+            TextView p = findViewById(pid);
+            if (p == null) continue;
+            boolean on = (pid == activeId);
+            p.setBackgroundResource(on ? R.drawable.btn_gold : R.drawable.btn_quiet);
+            p.setTextColor(getColorCompat(on ? R.color.on_gold : R.color.text_2));
+        }
     }
 
+    private int getColorCompat(int res) {
+        return getResources().getColor(res, getTheme());
+    }
+
+    private LinearLayout convoBox() {
+        return findViewById(R.id.convoBox);
+    }
+
+    /** 网页的空会话开场：一句宋体问候 + 一行等宽小注。 */
     private void welcome(LinearLayout convo) {
-        appendTurn(convo, "奥莉薇娅",
-            "晚上好。牌在桌上，你随时可以开口。\n今天想聊点什么？也可以直接说「帮我抽个牌」。", false);
+        LinearLayout block = new LinearLayout(this);
+        block.setOrientation(LinearLayout.VERTICAL);
+        block.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.setMargins(0, dp(8), 0, dp(8));
+        block.setLayoutParams(blp);
+
+        TextView who = new TextView(this);
+        who.setText("OLIVIA");
+        who.setTextColor(getColorCompat(R.color.gold));
+        who.setTextSize(12);
+        who.setLetterSpacing(0.3f);
+        who.setGravity(Gravity.CENTER);
+        block.addView(who);
+
+        TextView bub = new TextView(this);
+        bub.setText("你好，我是 Olivia（奥莉薇娅）。\n坐吧，慢慢说——今天是什么把你带到我这儿来的？");
+        bub.setTextColor(getColorCompat(R.color.text_bright));
+        bub.setTextSize(22);
+        bub.setTypeface(Typeface.SERIF);
+        bub.setLineSpacing(dp(10), 1.0f);
+        bub.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams bplp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bplp.setMargins(0, dp(18), 0, 0);
+        bub.setLayoutParams(bplp);
+        block.addView(bub);
+
+        TextView note = new TextView(this);
+        note.setText("78 张牌 · 牌义与牌阵都在本地");
+        note.setTextColor(getColorCompat(R.color.muted_2));
+        note.setTextSize(12);
+        note.setLetterSpacing(0.2f);
+        note.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.setMargins(0, dp(24), 0, 0);
+        nlp.gravity = Gravity.CENTER_HORIZONTAL;
+        note.setLayoutParams(nlp);
+        block.addView(note);
+
+        convo.addView(block);
     }
 
     private void onSend() {
@@ -160,28 +219,32 @@ public class HomeActivity extends Activity {
         turn.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 0, 0, 14);
+        lp.setMargins(0, 0, 0, dp(14));
         turn.setLayoutParams(lp);
         turn.setGravity(isUser ? Gravity.END : Gravity.START);
 
         TextView whoTv = new TextView(this);
         whoTv.setText(who);
-        whoTv.setTextColor(0xFFC9A86A);
+        whoTv.setTextColor(getColorCompat(R.color.gold));
         whoTv.setTextSize(11);
         whoTv.setLetterSpacing(0.18f);
         turn.addView(whoTv);
 
         TextView body = new TextView(this);
         body.setText(text);
-        body.setTextColor(isUser ? 0xFFECE8DF : 0xFFD6D1C8);
+        body.setTextColor(getColorCompat(isUser ? R.color.text : R.color.text_2));
         body.setTextSize(15);
-        body.setLineSpacing(6f, 1.0f);
-        body.setPadding(0, 6, 0, 0);
+        body.setLineSpacing(dp(6), 1.0f);
+        body.setPadding(0, dp(6), 0, 0);
         turn.addView(body);
 
         convo.addView(turn);
         ScrollView sv = findViewById(R.id.convoScroll);
         sv.post(() -> sv.fullScroll(View.FOCUS_DOWN));
         return body;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }
