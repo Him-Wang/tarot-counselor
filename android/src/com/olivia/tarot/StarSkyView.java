@@ -22,6 +22,7 @@ public class StarSkyView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
+    private float density;
     private long startTime;
 
     private static class Star {
@@ -48,14 +49,15 @@ public class StarSkyView extends View {
 
     private void init() {
         startTime = System.currentTimeMillis();
+        density = getResources().getDisplayMetrics().density;
         // Layer configs: [starCount, rotSpeed(deg/ms), twinkleSpeed(ms), twinkleAmp]
         float[][] configs = {
-            {18, 0, 2200, 0.8f},   // l1: dense, no rotation, fast twinkle
-            {14, 0, 2800, 0.7f},   // l2: medium
-            {10, 0.000003f, 3400, 0.65f}, // l3: sparse, very slow rotation
-            {8, 0, 4000, 0.6f},    // l4: sparse
-            {6, -0.000005f, 4800, 0.55f}, // l5: very sparse, slow counter-rotation
-            {4, 0.000004f, 5600, 0.5f},   // l6: 4 stars, slow rotation
+            {26, 0, 2200, 0.8f},        // l1: dense, no rotation, fast twinkle
+            {20, 0, 2800, 0.7f},        // l2: medium
+            {14, 0.000003f, 3400, 0.65f}, // l3: sparse, very slow rotation
+            {11, 0, 4000, 0.6f},        // l4: sparse
+            {8, -0.000005f, 4800, 0.55f}, // l5: very sparse, slow counter-rotation
+            {6, 0.000004f, 5600, 0.5f},   // l6: 4 stars, slow rotation
         };
 
         for (int i = 0; i < LAYERS; i++) {
@@ -69,7 +71,7 @@ public class StarSkyView extends View {
                 Star s = new Star();
                 s.x = random.nextFloat();
                 s.y = random.nextFloat();
-                s.size = 0.6f + random.nextFloat() * 1.2f;
+                s.size = (0.6f + random.nextFloat() * 1.4f) * density;
                 s.baseAlpha = 0.3f + random.nextFloat() * 0.5f;
                 s.phase = random.nextFloat() * (float) (Math.PI * 2);
                 layer.stars[j] = s;
@@ -86,34 +88,30 @@ public class StarSkyView extends View {
         float w = getWidth();
         float h = getHeight();
 
-        // Draw veil (radial gradient warm glow at top)
+        // 顶部暖金 veil：柔和的径向光晕（中心亮、往外淡）
         paint.setShader(null);
-        paint.setColor(Color.argb(18, 201, 168, 106));
-        canvas.drawRect(0, 0, w, h * 0.35f, paint);
+        android.graphics.RadialGradient veil = new android.graphics.RadialGradient(
+            w / 2f, 0, h * 0.7f,
+            new int[]{Color.argb(30, 201, 168, 106), Color.argb(0, 201, 168, 106)},
+            null, android.graphics.Shader.TileMode.CLAMP);
+        paint.setShader(veil);
+        canvas.drawRect(0, 0, w, h, paint);
+        paint.setShader(null);
 
+        // 每层星点独立闪烁相位
         for (int i = 0; i < LAYERS; i++) {
             StarLayer layer = layers[i];
-            layer.rotation += layer.rotSpeed * 16; // ~16ms per frame
-
-            // Twinkle factor
-            float twinkle = 0.5f + 0.5f * (float) Math.sin(
-                (elapsed / (float) layer.twinkleSpeed) * (float) (Math.PI * 2) + layer.stars[0].phase
-            );
-            float alpha = 0.3f + layer.twinkleAmp * twinkle;
-
-            paint.setColor(Color.argb((int) (alpha * 255), 232, 226, 214));
+            layer.rotation += layer.rotSpeed * 66;
 
             for (Star star : layer.stars) {
-                // Individual star phase offset
                 float sTwinkle = 0.5f + 0.5f * (float) Math.sin(
-                    (elapsed / (float) layer.twinkleSpeed) * (float) (Math.PI * 2) + star.phase
-                );
-                float a = 0.2f + layer.twinkleAmp * sTwinkle * star.baseAlpha;
+                    (elapsed / (float) layer.twinkleSpeed) * (float) (Math.PI * 2) + star.phase);
+                float a = 0.12f + layer.twinkleAmp * sTwinkle * star.baseAlpha;
+                if (a > 0.9f) a = 0.9f;
                 paint.setColor(Color.argb((int) (a * 255), 232, 226, 214));
 
                 float cx = star.x * w;
                 float cy = star.y * h;
-                // Apply rotation around center
                 if (layer.rotSpeed != 0) {
                     float dx = cx - w / 2f;
                     float dy = cy - h / 2f;
@@ -127,8 +125,8 @@ public class StarSkyView extends View {
             }
         }
 
-        // Schedule next frame
-        handler.postDelayed(this::invalidate, 32); // ~30fps
+        // Schedule next frame —— 星空闪烁 15fps 足够，留出主线程给滚动/解码。
+        handler.postDelayed(this::invalidate, 66);
     }
 
     @Override

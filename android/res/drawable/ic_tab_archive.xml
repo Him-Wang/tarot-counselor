@@ -1,9 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 档案：归档盒。对齐网页 #i-archive（stroke 盒子） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#C9A86A"
-        android:pathData="M4,6h16v3H4zM4,10h16v3H4zM4,14h10v3H4z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#C9A86A"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:pathData="M4,6h16v3H4zM6,9v10h12V9M9,13h6" />
 </vector>

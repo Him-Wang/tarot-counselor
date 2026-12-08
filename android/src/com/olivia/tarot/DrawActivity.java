@@ -156,7 +156,6 @@ public class DrawActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(96), dp(163));
         lp.setMargins(dp(4), 0, dp(4), 0);
         slot.setLayoutParams(lp);
-
         TextView num = new TextView(this);
         num.setText(String.format("%02d", idx + 1));
         num.setTextColor(c(R.color.gold_dim));
@@ -174,15 +173,18 @@ public class DrawActivity extends Activity {
             img.setScaleType(ImageView.ScaleType.CENTER_CROP);
             img.setBackgroundResource(R.drawable.card_bg);
             if (dc.reversed) img.setRotation(180f);
-            try {
-                String p = dc.card.image.startsWith("cards/")
-                    ? dc.card.image.substring(6) : dc.card.image;
-                img.setImageBitmap(android.graphics.BitmapFactory.decodeStream(getAssets().open(p)));
-            } catch (Exception ignored) {}
             FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             ilp.setMargins(0, dp(4), 0, dp(16));
             slot.addView(img, ilp);
+            CardBitmap.load(this, dc.card.image, img, dp(96), dp(163));
+
+            // 翻牌揭示：新抽出的牌从横向翻到正面
+            img.setRotationY(90f);
+            img.setAlpha(0f);
+            img.animate().rotationY(0f).alpha(1f)
+                .setStartDelay(idx * 80L)
+                .setDuration(260).start();
 
             TextView name = new TextView(this);
             name.setText(dc.card.name + (dc.reversed ? " · 逆" : "")

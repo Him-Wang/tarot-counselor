@@ -89,6 +89,7 @@ public class Utils {
         if (target == null) return;
         if (target.isInstance(a)) return;
         a.startActivity(new android.content.Intent(a, target));
+        a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         a.finish();
     }
 

@@ -2,7 +2,6 @@ package com.olivia.tarot;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -18,13 +17,24 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 这副牌在读 —— 对齐网页 #/reading 的「点牌切换」交互：
+ * 顶部一排牌（点哪张切到哪张），下面固定四层（牌本身 / 牌阵位置 / 你的问题 / 你的情境）
+ * 跟着当前选中的牌走；再下面是一句「画龙点睛」和「下一步」。
+ */
 public class ReadingActivity extends Activity {
     private DataManager dm;
-    private final List<TextView> layerBodies = new ArrayList<>();
     private String question;
     private String spreadName;
-    private String cardsLine = "";
+    private final List<Card> cards = new ArrayList<>();
+    private final List<Boolean> reversed = new ArrayList<>();
+    private final List<View> stripCols = new ArrayList<>();
+
     private LinearLayout content;
+    private LinearLayout layersBox;
+    private final List<TextView> layerBodies = new ArrayList<>();
+    private TextView pullText;
+    private int active = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,8 +53,6 @@ public class ReadingActivity extends Activity {
         TextView crumb = findViewById(R.id.readCrumb);
         if (crumb != null) crumb.setText(spreadName + " · 这副牌在读");
 
-        List<Card> cards = new ArrayList<>();
-        List<Boolean> reversed = new ArrayList<>();
         if (names != null) {
             for (int i = 0; i < names.length; i++) {
                 Card c = dm.cardByName(names[i]);
@@ -52,7 +60,6 @@ public class ReadingActivity extends Activity {
             }
         }
         if (cards.isEmpty() && storedCards != null) {
-            // Reopened from archive: rebuild from stored card names.
             String[] parts = storedCards.split("·");
             for (String p : parts) {
                 String t = p.trim();
@@ -63,21 +70,20 @@ public class ReadingActivity extends Activity {
             }
         }
 
-        buildTitle(cards.size());
-        if (!cards.isEmpty()) buildStrip(cards, reversed);
-        buildLayers(cards, reversed);
+        buildTitle();
+        if (!cards.isEmpty()) buildStrip();
+        buildLayers();
+        buildPull();
         buildNext();
         buildBoundary();
 
-        // Archive: only when this is a fresh reading (not reopened from archive).
         if (names != null) {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < cards.size(); i++) {
                 if (i > 0) sb.append(" · ");
                 sb.append(cards.get(i).name).append(reversed.get(i) ? "（逆位）" : "（正位）");
             }
-            cardsLine = sb.toString();
-            dm.saveSession("reading", question == null ? "" : question, spreadName, cardsLine);
+            dm.saveSession("reading", question == null ? "" : question, spreadName, sb.toString());
         }
 
         View reshuffle = findViewById(R.id.reshuffleBtn);
@@ -86,13 +92,13 @@ public class ReadingActivity extends Activity {
 
         Utils.bindTabs(this, 1);
 
-        // Real interpretation via the user's own model key, when configured.
-        if (dm.getApiKey() != null && !dm.getApiKey().isEmpty() && !cards.isEmpty()) {
-            askModel(cards, reversed);
+        if (!cards.isEmpty() && dm.getApiKey() != null && !dm.getApiKey().isEmpty()) {
+            askModel();
         }
+        renderActive();
     }
 
-    private void buildTitle(int n) {
+    private void buildTitle() {
         TextView h = new TextView(this);
         h.setText("这副牌在读");
         h.setTextColor(C(R.color.gold_bright));
@@ -102,7 +108,7 @@ public class ReadingActivity extends Activity {
         content.addView(h);
 
         TextView sub = new TextView(this);
-        sub.setText(spreadName + " · " + n + " 张");
+        sub.setText(spreadName + " · " + cards.size() + " 张");
         sub.setTextColor(C(R.color.muted));
         sub.setTextSize(12);
         content.addView(sub);
@@ -112,23 +118,20 @@ public class ReadingActivity extends Activity {
             q.setText("「" + question + "」");
             q.setTextColor(C(R.color.text_2));
             q.setTextSize(14);
-            q.setPadding(0, dp(10), 0, dp(14));
+            q.setPadding(0, dp(10), 0, dp(12));
             content.addView(q);
-        } else {
-            TextView pad = new TextView(this);
-            pad.setHeight(dp(12));
-            content.addView(pad);
         }
     }
 
-    private void buildStrip(List<Card> cards, List<Boolean> rev) {
+    private void buildStrip() {
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, 0, 0, dp(16));
+        row.setPadding(0, 0, 0, dp(8));
 
         for (int i = 0; i < cards.size(); i++) {
+            final int idx = i;
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -141,70 +144,68 @@ public class ReadingActivity extends Activity {
             img.setScaleType(ImageView.ScaleType.FIT_CENTER);
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(54), dp(92));
             img.setLayoutParams(ilp);
-            if (rev.get(i)) img.setRotation(180f);
-            try {
-                String p = cards.get(i).image;
-                if (p.startsWith("cards/")) p = p.substring(6);
-                android.graphics.Bitmap bmp = BitmapFactory.decodeStream(getAssets().open(p));
-                if (bmp != null) img.setImageBitmap(bmp);
-            } catch (Exception ignored) {}
+            if (reversed.get(i)) img.setRotation(180f);
             col.addView(img);
+            CardBitmap.load(this, cards.get(i).image, img, dp(54), dp(92));
 
             TextView nm = new TextView(this);
-            nm.setText(cards.get(i).name);
+            nm.setText((i + 1) + " · " + cards.get(i).name);
             nm.setTextColor(C(R.color.muted));
             nm.setTextSize(10);
             nm.setGravity(Gravity.CENTER);
             nm.setPadding(0, dp(4), 0, 0);
             col.addView(nm);
 
+            col.setOnClickListener(v -> { active = idx; renderActive(); });
             row.addView(col);
+            stripCols.add(col);
         }
         hs.addView(row);
         content.addView(hs);
     }
 
-    private void buildLayers(List<Card> cards, List<Boolean> rev) {
-        if (cards.isEmpty()) {
-            layer("01 · 牌本身", "档案里只留下了牌名，牌义没能取到。");
-            layer("02 · 牌阵位置", "重新抽一次就能看到完整解读。");
-            return;
+    /** 四层解读容器：固定 4 个 label+body，随 active 切换内容。 */
+    private void buildLayers() {
+        layersBox = new LinearLayout(this);
+        layersBox.setOrientation(LinearLayout.VERTICAL);
+        content.addView(layersBox, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        String[] labels = {"01 · 牌本身", "02 · 牌阵位置", "03 · 你的问题", "04 · 你的情境"};
+        for (String label : labels) {
+            TextView h = new TextView(this);
+            h.setText(label);
+            h.setTextColor(C(R.color.gold));
+            h.setTextSize(12);
+            h.setLetterSpacing(0.12f);
+            h.setPadding(0, dp(14), 0, dp(6));
+            layersBox.addView(h);
+
+            TextView t = new TextView(this);
+            t.setTextColor(C(R.color.text_2));
+            t.setTextSize(15);
+            t.setLineSpacing(dp(6), 1f);
+            layersBox.addView(t);
+            layerBodies.add(t);
         }
-        Card first = cards.get(0);
-        boolean r = rev.get(0);
-        Spread sp = dm.spreadByName(spreadName);
-        String posName = sp != null && sp.positions.length > 0 ? sp.positions[0].name : "当前位置";
-        String posQ = sp != null && sp.positions.length > 0 ? sp.positions[0].question : "";
+    }
 
-        layer("01 · 牌本身",
-            first.name + (r ? "（逆位）" : "（正位）") + "。" + (r ? first.reversed : first.upright));
-        layer("02 · 牌阵位置",
-            "放在「" + posName + "」这一格。" + posQ + " 它在说的是这一格的事，不是整件事的结论。");
-        layer("03 · 你的问题",
-            question != null && !question.isEmpty()
-                ? "你说「" + question + "」。牌面先回应的是你此刻站在哪里，而不是替你挑一个答案。"
-                : "你还没有把问题写下来。把最想问的那一句留在这里，解读会更贴。");
-        layer("04 · 你的情境",
-            "最近是什么让你不得不想清楚这件事？先把它写下来，牌不会替你决定，但能帮你看清在犹豫什么。");
-
-        TextView pull = new TextView(this);
-        String line = r ? first.reversed : first.upright;
-        int cut = line.indexOf('。');
-        pull.setText("　" + (cut > 6 ? line.substring(0, cut + 1) : line));
-        pull.setTextColor(C(R.color.gold_bright));
-        pull.setTextSize(15);
-        pull.setTypeface(Typeface.SERIF);
+    private void buildPull() {
+        pullText = new TextView(this);
+        pullText.setTextColor(C(R.color.gold_bright));
+        pullText.setTextSize(15);
+        pullText.setTypeface(Typeface.SERIF);
         GradientDrawable g = new GradientDrawable();
         g.setColor(C(R.color.panel_2));
         g.setCornerRadius(dp(10));
         g.setStroke(dp(1), C(R.color.line_solid));
-        pull.setBackground(g);
-        pull.setPadding(dp(14), dp(14), dp(14), dp(14));
+        pullText.setBackground(g);
+        pullText.setPadding(dp(14), dp(14), dp(14), dp(14));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        plp.setMargins(0, dp(8), 0, dp(16));
-        pull.setLayoutParams(plp);
-        content.addView(pull);
+        plp.setMargins(0, dp(16), 0, dp(16));
+        pullText.setLayoutParams(plp);
+        content.addView(pullText);
     }
 
     private void buildNext() {
@@ -234,30 +235,46 @@ public class ReadingActivity extends Activity {
         content.addView(b);
     }
 
-    private void layer(String label, String body) {
-        TextView h = new TextView(this);
-        h.setText(label);
-        h.setTextColor(C(R.color.gold));
-        h.setTextSize(12);
-        h.setLetterSpacing(0.12f);
-        h.setPadding(0, dp(14), 0, dp(6));
-        content.addView(h);
+    /** 根据 active 刷新四层 + 画龙点睛 + 顶部选中态。 */
+    private void renderActive() {
+        if (cards.isEmpty()) {
+            layerBodies.get(0).setText("档案里只留下了牌名，牌义没能取到。");
+            layerBodies.get(1).setText("重新抽一次就能看到完整解读。");
+            return;
+        }
+        int i = Math.min(active, cards.size() - 1);
+        Card c = cards.get(i);
+        boolean r = reversed.get(i);
+        Spread sp = dm.spreadByName(spreadName);
+        String posName = sp != null && i < sp.positions.length ? sp.positions[i].name : "当前位置";
+        String posQ = sp != null && i < sp.positions.length ? sp.positions[i].question : "";
 
-        TextView t = new TextView(this);
-        t.setText(body);
-        t.setTextColor(C(R.color.text_2));
-        t.setTextSize(15);
-        t.setLineSpacing(dp(6), 1f);
-        content.addView(t);
-        layerBodies.add(t);
+        layerBodies.get(0).setText(c.name + (r ? "（逆位）" : "（正位）") + "　" + (r ? c.reversed : c.upright));
+        layerBodies.get(1).setText("放在「" + posName + "」这一格。它在问：" + posQ
+            + " 这一格说的是这一格的事，不是整件事的结论。");
+        layerBodies.get(2).setText(question != null && !question.isEmpty()
+            ? "回应「" + question + "」时，这张牌先说的是你此刻站在哪里，而不是替你挑答案。"
+            : "你还没有把问题写下来，这一格便先就事论事地看。");
+        layerBodies.get(3).setText("把它放回你最近正在经历的那件事里：它提示的往往不是一个答案，而是一个别忽略的地方。");
+
+        String line = r ? c.reversed : c.upright;
+        int cut = line.indexOf('。');
+        pullText.setText("　" + (cut > 6 ? line.substring(0, cut + 1) : line));
+
+        for (int k = 0; k < stripCols.size(); k++) {
+            View col = stripCols.get(k);
+            boolean on = k == i;
+            col.setAlpha(on ? 1f : 0.55f);
+            col.setBackgroundResource(on ? R.drawable.card_bg : 0);
+        }
     }
 
-    /** Ask the user's configured model for a four-layer reading, then fill the layers. */
-    private void askModel(List<Card> cards, List<Boolean> rev) {
+    /** 让配置好的模型给当前这副牌做整体解读，返回的四层填到当前选中那张牌。 */
+    private void askModel() {
         StringBuilder sb = new StringBuilder();
         Spread sp = dm.spreadByName(spreadName);
         for (int i = 0; i < cards.size(); i++) {
-            sb.append(i + 1).append(". ").append(cards.get(i).name).append(rev.get(i) ? "（逆位）" : "（正位）");
+            sb.append(i + 1).append(". ").append(cards.get(i).name).append(reversed.get(i) ? "（逆位）" : "（正位）");
             if (sp != null && i < sp.positions.length) sb.append("，位置：").append(sp.positions[i].name);
             sb.append("\n");
         }
@@ -271,9 +288,7 @@ public class ReadingActivity extends Activity {
             "你是奥莉薇娅，一位温和克制的塔罗咨询师。不做医疗法律财务建议，不通灵，不替人决定。",
             prompt, new ArrayList<>(), new LlmClient.Callback() {
                 @Override public void onToken(String text) {}
-                @Override public void onDone(String fullText) {
-                    fillLayers(fullText);
-                }
+                @Override public void onDone(String fullText) { fillLayers(fullText); }
                 @Override public void onError(String err) {
                     Toast.makeText(ReadingActivity.this, "模型未连上，先看本地牌义", Toast.LENGTH_SHORT).show();
                 }
@@ -281,11 +296,9 @@ public class ReadingActivity extends Activity {
     }
 
     private void fillLayers(String text) {
-        String[] lines = text.split("\n");
-        int idx = 0;
-        StringBuilder cur = null;
         List<String> out = new ArrayList<>();
-        for (String line : lines) {
+        StringBuilder cur = null;
+        for (String line : text.split("\n")) {
             String t = line.trim();
             if (t.matches("^[1-4][.、).].*") || t.matches("^[1-4] .*")) {
                 if (cur != null) out.add(cur.toString().trim());
