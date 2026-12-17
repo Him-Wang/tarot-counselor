@@ -16,7 +16,7 @@
 
 <sub>[首页](docs/media/home.png) · [牌阵](docs/media/spreads.png) · [牌面](docs/media/cards.png) · [解读](docs/media/reading.png) · [设置](docs/media/settings.png) · [手机端](docs/media/mobile.png)</sub>
 
-<sub>上面的 GIF 与截图记录的是 2026-11-27 的界面（浅色主题），当前运行时已是暗色星象主题、窄屏另有一套独立布局；以 [界面一节](#界面桌面三栏--窄屏单栏两套独立布局) 与 [原型截图](docs/prototype/README.md) 为准。</sub>
+<sub>截图按当前暗色星象主题重制；窄屏另有一套独立布局，以 [界面一节](#界面桌面三栏--窄屏单栏两套独立布局) 与 [原型截图](docs/prototype/README.md) 为准。</sub>
 
 <sub>[English](README.en.md)</sub>
 
@@ -57,6 +57,8 @@ Olivia 是一个**本地优先的塔罗咨询师 agent**，由三样东西组成
 | **Docker** | `docker compose up -d` | 数据挂在 `./agent/data`，删容器不失忆 |
 | **手机** | 同一个 Release 里的 `Olivia-release.apk` | WebView 薄客户端，连电脑上的 8765 端口 |
 
+仓库根目录还带一个 `run-olivia.bat`：双击即在项目目录起服务并打开浏览器（桌面快捷方式可直接指向它）。
+
 ### 从 PyPI 安装
 
 ```bash
@@ -89,7 +91,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 **三、读这副牌。** 落点固定为 **原本牌意 → 牌阵位置 → 你的问题 → 你的情境**。两张以上连读时，再从元素、数字阶段、大小牌对位、宫廷牌、叙事弧线五个角度看牌与牌的关系（`knowledge/meanings/牌间关系.md`）。这些是视角，不是套公式。
 
-**四、留下来。** 读到一半可以按「停止」，说过的话保留；想补一个视角就按「补一张」，新牌单列、不替换原牌；可以把牌面和她的话存成一张 1080 宽的 PNG；可以让她朗读；每条消息下面记着本轮 tokens。设置里还能开「每日一牌」——到点本地抽一张写进收件箱，不调模型，没 key 也照常送达。抽完牌还能点「分享链接」，把牌阵编进一条 `?reading=` 深链，别人打开只是只读预览，不写他的记忆也不调模型（见 [docs/SHARE.md](docs/SHARE.md)）。
+**四、留下来。** 读到一半可以按「停止」，说过的话保留；想补一个视角就按「补一张」，新牌单列、不替换原牌；可以把牌面和她的话存成一张 1080 宽的 PNG；可以让她朗读；每条消息下面记着本轮 tokens。设置里还能开「每日一牌」——**每天真随机抽一次并落库**（`daily_cards` 表），同一天内刷新不变、换一天才换，不调模型、没 key 也照常送达。抽完牌还能点「分享链接」，把牌阵编进一条 `?reading=` 深链，别人打开只是只读预览，不写他的记忆也不调模型（见 [docs/SHARE.md](docs/SHARE.md)）。
 
 ---
 
@@ -98,7 +100,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 - **牌不是现编的。** 78 张牌面是公有领域扫描（`agent/cards/`，来源见 `SOURCE.md`）。手选与一键真随机两条路径互不干扰，正逆位都由 `random.SystemRandom()` 即时产生，不可预测、不可复现、无可重放。
 - **时间是真的。** 每轮注入当前日期与时刻，所以「今晚睡前」「明早七点」有真实时间可依，不会拿训练数据里的年份瞎猜。
 - **没 key 不装。** 模型连不上或没填 key 时，`agent/offline.py` 把你已抽好的那副牌按「牌位 + 传统牌意」整理成文字，明确标【离线整理】不是 AI 解读。她不会为了显得有用而编一段话。
-- **记忆有边界。** 危机文本不进任何记忆表；「我不会自杀」这类否定句、梦到追杀这类梦境，不会被误判成危机。记错的东西可以删，也可以清空最近几条。
+- **记忆有边界。** 危机文本不进任何记忆表；「我不会自杀」这类否定句、梦到追杀这类梦境，不会被误判成危机。记错的东西可以删，也可以清空最近几条——关怀页里能直接看到并删掉她记下的每一条。
 - **方法可查。** 解牌方法在 `knowledge/readings/`：读牌流程、单张深读、逆位读法、宫廷牌读法。牌义只做韦特体系，参考书目列在各文件头部；写法是读图后的原创重写。
 
 ---
@@ -136,9 +138,9 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 另外两本：`agent/plugin_kb.py` 是个人笔记库（`kb.db`，可归档、检索、导出 Markdown）；会话簿存在浏览器本地，可命名、回访，深链 `#/chat/<id>`，危机对话只存占位、不存原文。
 
-数据全在 `agent/data/`：`memory.db`、`kb.db`、`scheduler.db`、`watchers.db`、`extras.jsonl`。删掉这些文件等于让她失忆，删掉安装目录就是彻底清除。
+数据全在 `agent/data/`：`memory.db`、`kb.db`、`scheduler.db`、`watchers.db`、`extras.jsonl`、`daily_cards`。删掉这些文件等于让她失忆，删掉安装目录就是彻底清除。
 
-设置里可以整体导出 / 导入一个 JSON：画像、线索、抽牌、对话、笔记、定时任务、盯事都在里面，**不含 key**。数据库用 WAL 并带 schema 版本号，升级时自动迁移。也可以设口令导出加密备份 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 20 万轮 + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。
+设置里可以整体导出 / 导入一个 JSON：画像、线索、抽牌、对话、笔记、定时任务、盯事都在里面，**不含 key**。数据库用 WAL 并带 schema 版本号，升级时自动迁移。也可以设口令导出加密备份 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 **60 万轮** + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。
 
 ---
 
@@ -146,9 +148,9 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 默认 `127.0.0.1`，只有本机能访问，没有配对步骤。
 
-一旦把 `AGENT_HOST` 设成非回环地址（比如手机要连），启动时控制台会打印一个 8 位配对码，也存在 `agent/data/access_token`；`OLIVIA_TOKEN` 可以指定自己的。别的设备第一次打开要输入这串码，之后靠 HttpOnly Cookie 记住；脚本可以带 `X-Olivia-Token` 头。同一 IP 十分钟内错 8 次会被暂时挡住。可选 `AGENT_TLS=1` 用纯标准库自签证书裹住 HTTP（`agent/tls_server.py`），自签仅加密传输，浏览器需手动放行。
+一旦把 `AGENT_HOST` 设成非回环地址（比如手机要连），启动时控制台会打印一个 8 位配对码，也存在 `agent/data/access_token`；`OLIVIA_TOKEN` 可以指定自己的。别的设备第一次打开要输入这串码，之后靠 HttpOnly Cookie 记住；脚本可以带 `X-Olivia-Token` 头。同一 IP 十分钟内错 8 次会被暂时挡住。可选 `AGENT_TLS=1` 用纯标准库自签证书裹住 HTTP（`agent/tls_server.py`）——私钥素数与 witness 走 `secrets` CSPRNG，证书为叶子证书（CA:FALSE）、有效期 ≤397 天，自签仅加密传输，浏览器需手动放行。
 
-对话、记忆、笔记、key 都不上传、不过中间服务器。API key 落盘前加密：Windows 走 DPAPI，其它平台退化为收紧权限的包装。旧配置里的明文 key 会在下一次保存时自动迁移。
+对话、记忆、笔记、key 都不上传、不过中间服务器。API key 落盘前加密：Windows 走 DPAPI，其它平台退化为收紧权限的包装（启动时显式告警）。旧配置里的明文 key 会在下一次保存时自动迁移。
 
 要放到公网上给别人体验？用 [`OLIVIA_DEMO=1` 只读演示模式](docs/DEMO.md)（不保存任何数据、离线回复，须置于 HTTPS 反向代理之后）。
 
@@ -202,7 +204,7 @@ python agent/mcp_http.py
 # 端点：http://127.0.0.1:8766/mcp ；健康检查：http://127.0.0.1:8766/health
 ```
 
-可用 `MCP_HTTP_HOST` / `MCP_HTTP_PORT` 改地址端口（绑 `0.0.0.0` 会打印警告，请放在有认证的代理后）。POST `/mcp` 支持 JSON 或 SSE（`Accept: text/event-stream`）响应，GET/DELETE `/mcp` 返回 405，支持 CORS 预检。客户端配置示例：
+可用 `MCP_HTTP_HOST` / `MCP_HTTP_PORT` 改地址端口。**绑 `0.0.0.0` 时必须设 `MCP_HTTP_TOKEN`**（Bearer 或 `X-MCP-Token`），否则拒绝启动；CORS 收敛为 `MCP_HTTP_ALLOWED_ORIGINS` 白名单而非通配 `*`。POST `/mcp` 支持 JSON 或 SSE（`Accept: text/event-stream`）响应，GET/DELETE `/mcp` 返回 405，支持 CORS 预检。客户端配置示例：
 
 ```json
 {"mcpServers": {"olivia-tarot": {"url": "http://127.0.0.1:8766/mcp"}}}
