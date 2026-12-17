@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 from datetime import datetime, timedelta
 
 import db as _db
@@ -63,8 +64,55 @@ def _now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+# P5：进程级共享 SQLite 连接（check_same_thread=False + 一把锁），避免一轮 chat
+# 里 extract/record/facts/draws 反复 open/close 并重复执行 PRAGMA。close() 变
+# no-op，连接随进程存活；写操作经锁串行化，跨线程安全。
+_CONN_LOCK = threading.Lock()
+_SHARED_CONN = None
+
+
+class _SharedConn:
+    def __init__(self, real):
+        self._real = real
+
+    def close(self):
+        pass  # 进程共享，不随单次调用关闭
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+    def execute(self, *a, **k):
+        with _CONN_LOCK:
+            return self._real.execute(*a, **k)
+
+    def executemany(self, *a, **k):
+        with _CONN_LOCK:
+            return self._real.executemany(*a, **k)
+
+    def executescript(self, *a, **k):
+        with _CONN_LOCK:
+            return self._real.executescript(*a, **k)
+
+    def commit(self):
+        with _CONN_LOCK:
+            return self._real.commit()
+
+    def rollback(self):
+        with _CONN_LOCK:
+            return self._real.rollback()
+
+
 def _conn():
-    return _db.connect(DB_PATH, timeout=10)
+    global _SHARED_CONN
+    if _SHARED_CONN is None:
+        with _CONN_LOCK:
+            if _SHARED_CONN is None:
+                real = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
+                real.row_factory = sqlite3.Row
+                real.execute("PRAGMA journal_mode=WAL")
+                real.execute("PRAGMA foreign_keys=ON")
+                _SHARED_CONN = _SharedConn(real)
+    return _SHARED_CONN
 
 
 _SCHEMA_V1 = """

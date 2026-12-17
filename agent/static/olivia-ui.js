@@ -535,9 +535,9 @@
       var c = document.createElement('div');
       c.style.cssText = 'width:52px;cursor:pointer';
       var rev = it.orientation === '逆位';
-      c.innerHTML = '<img src="' + cardSrc(it.image) + '" alt="' + esc(it.name) + '" style="width:100%;border-radius:3px;' +
-        (rev ? 'transform:rotate(180deg)' : '') + '">' +
-        '<span style="display:block;font-size:11px;line-height:1.3;color:#918B9F;margin-top:3px">' + esc(it.position) + '</span>';
+      c.innerHTML = cardImg(cardSrc(it.image), it.name, 'style="width:100%;border-radius:3px;' +
+        (rev ? 'transform:rotate(180deg)' : '') + '"') +
+        '<span style="display:block;font-size:11px;line-height:1.3;color:#9A94A8;margin-top:3px">' + esc(it.position) + '</span>';
       c.onclick = function () { showLightbox(it); };
       strip.appendChild(c);
     });
@@ -555,6 +555,12 @@
     if (/^cards\//.test(image)) return '/' + image;
     if (/^https?:\/\//.test(image) || image.charAt(0) === '/') return image;
     return '/cards/' + image;
+  }
+
+  // P7：牌面图懒加载 + 异步解码，避免卡片网格一次性拉多张全尺寸图拖慢首屏。
+  function cardImg(src, alt, extra) {
+    return '<img loading="lazy" decoding="async" src="' + src + '" alt="' + esc(alt) + '"' +
+           (extra ? (' ' + extra) : '') + '>';
   }
 
   function renderSpreadChoices(bub, choices) {
@@ -725,8 +731,8 @@
         var it = deckItems[idx];
         s.innerHTML = '<div class="frame"><span class="num">' + (i + 1) + '</span>' +
           (it.orientation === '逆位' ? '<span class="revtag">逆位</span>' : '') +
-          '<img src="' + cardSrc(it.image) + '" alt="' + esc(it.name) + '" style="width:100%;height:100%;object-fit:cover;' +
-          (cell[2] === 90 ? 'transform:rotate(90deg) scale(1.42)' : (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '')) + '">' +
+          cardImg(cardSrc(it.image), it.name, 'style="width:100%;height:100%;object-fit:cover;' +
+          (cell[2] === 90 ? 'transform:rotate(90deg) scale(1.42)' : (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '')) + '"') +
           '</div>';
       } else {
         s.innerHTML = '<div class="frame is-empty"><span class="num">' + (i + 1) + '</span>' +
@@ -903,7 +909,7 @@
       s.style.gridColumn = cell[0];
       s.style.gridRow = cell[1];
       var c = chosen[i];
-      s.innerHTML = '<span class="sn">' + (i + 1) + '</span>' + (c ? '<img src="' + cardSrc(c.image) + '">' : '<span class="ph">' + esc(positions[i] || '') + '</span>');
+      s.innerHTML = '<span class="sn">' + (i + 1) + '</span>' + (c ? cardImg(cardSrc(c.image), '') : '<span class="ph">' + esc(positions[i] || '') + '</span>');
       grid.appendChild(s);
     });
     grid.style.gridTemplateColumns = 'repeat(' + L.cols + ', 1fr)';
@@ -923,8 +929,8 @@
       s.className = 'slot';
       if (cell[2] === 90) s.classList.add('rot');
       s.style.gridColumn = cell[0]; s.style.gridRow = cell[1];
-      s.innerHTML = '<img src="' + cardSrc(it.image) + '" alt="' + esc(it.name) + '" style="' +
-        (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '') + '">' +
+      s.innerHTML = cardImg(cardSrc(it.image), it.name, 'style="' +
+        (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '') + '"') +
         '<span class="sn">' + (i + 1) + '</span>';
       s.onclick = function () {
         $('smPos').textContent = it.position;
@@ -1189,9 +1195,19 @@
         var d = document.createElement('div');
         d.className = 'fact';
         d.innerHTML = '<span class="fk">' + esc(f.kind || '记得') + '</span><span class="tx">' + esc(f.text || f.content || '') + '</span>';
+        // F3/E3：记忆可见可删——用户能看到 Olivia 记了什么，并能亲手删掉。
+        var del = document.createElement('button');
+        del.className = 'fact-del';
+        del.title = '删掉这条';
+        del.textContent = '×';
+        del.onclick = function () {
+          api('/api/memory', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ op: 'delete_fact', id: f.id }) }).then(refreshCare);
+        };
+        d.appendChild(del);
         fbox.appendChild(d);
       });
-      if (!facts.length) fbox.innerHTML = '<p style="font-size:12px;color:#918B9F">还没有记下关于你的事。聊过之后，你亲口说的会被记在这里。</p>';
+      if (!facts.length) fbox.innerHTML = '<p style="font-size:12px;color:#9A94A8">还没有记下关于你的事。聊过之后，你亲口说的会被记在这里。</p>';
       $('careDailyCard').checked = !!status.daily_card;
       $('careWatchers').checked = !!(j.watchers && j.watchers.length);
     } catch (e) { console.warn('[olivia] care failed', e); }

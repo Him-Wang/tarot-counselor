@@ -14,6 +14,8 @@ import sys
 DPAPI_PREFIX = "dpapi:"
 B64_PREFIX = "b64:"
 
+_WARNED_NO_DPAPI = False
+
 
 class DATA_BLOB(object):
     pass
@@ -59,6 +61,14 @@ def protect(value):
             return DPAPI_PREFIX + base64.b64encode(_windows_dpapi(raw, True)).decode("ascii")
         except Exception:
             pass
+    # S4：非 Windows 平台退化为 base64 包装（是混淆不是加密）。首次写入时
+    # 显式告警，提醒用户在 POSIX 上依赖 0600 文件权限而非真正的密钥库。
+    global _WARNED_NO_DPAPI
+    if not _WARNED_NO_DPAPI:
+        _WARNED_NO_DPAPI = True
+        print("[secret_store] WARNING: OS=%s has no DPAPI; API key stored as base64 "
+              "(obfuscation, not encryption). Protect it with filesystem perms 0600." % sys.platform,
+              file=sys.stderr)
     return B64_PREFIX + base64.b64encode(raw).decode("ascii")
 
 

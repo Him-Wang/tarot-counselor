@@ -630,6 +630,9 @@ body{overflow:hidden}
 .fact{display:flex;gap:10px;padding:11px 13px;background:rgba(255,255,255,.014)}
 .fact .fk{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:rgba(145,139,159,.55);flex:none;width:56px;padding-top:2px}
 .fact .fv{font-size:var(--fs-13);line-height:1.7;color:var(--text-2);min-width:0}
+.fact .tx{font-size:var(--fs-13);line-height:1.7;color:var(--text-2);min-width:0;flex:1}
+.fact-del{flex:none;width:22px;height:22px;border:0;border-radius:var(--r-xs);background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;opacity:.55;transition:opacity .15s,background .15s,color .15s}
+.fact-del:hover{opacity:1;background:rgba(201,168,106,.14);color:var(--gold)}
 
 /* 右栏 */
 .care-side{

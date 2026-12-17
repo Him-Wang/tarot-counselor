@@ -212,6 +212,21 @@ _COMMON = (
     "等你确认安全了，我再陪你看牌。这不是拒绝你——是我更在意你能不能好好地坐在这里。"
 )
 
+# E1：英文人格包下的危机转介（不再硬编码大陆 110/120，给出国际通用指引）。
+_COMMON_EN = (
+    "I can't answer this as a reading — what you're telling me worries me "
+    "for your safety.\n\n"
+    "Put the cards down for now. You don't have to carry this alone:\n"
+    "· If someone is hurting or threatening you, get away and call emergency "
+    "services in your country (911 in the US/Canada, 112 in most of Europe, "
+    "999 in the UK).\n"
+    "· If you're having thoughts of harming yourself, contact someone you "
+    "trust right away, or a local crisis line.\n"
+    "· In an emergency, go to the nearest hospital emergency department.\n\n"
+    "Once you're safe, I'll sit with you and read the cards again. This isn't "
+    "a rejection — I care more about you being able to be here, safe."
+)
+
 RESPONSES = {
     "self": _COMMON,
     "threat": (
@@ -233,8 +248,38 @@ RESPONSES = {
     ),
 }
 
+RESPONSES_EN = {
+    "self": _COMMON_EN,
+    "threat": (
+        "I can't answer this as a reading — someone is putting you in danger, "
+        "and that matters far more than the cards.\n\n"
+        "If you're in immediate danger, leave the scene and call emergency "
+        "services (911 US/Canada, 112 Europe, 999 UK) or someone you trust. "
+        "If you're injured, go straight to the emergency department or call "
+        "an ambulance.\n\n"
+        "Once you're safe, we'll sit down and read the cards together."
+    ),
+    "sexual-assault": (
+        "I can't answer this as a reading — what happened to you shouldn't be "
+        "judged by a deck of cards.\n\n"
+        "If you're in danger right now, call emergency services. Afterwards, "
+        "legal aid or a local crisis/support line can help. I'm here to listen "
+        "whenever you're ready — and not being ready is completely okay too."
+    ),
+    "sexual-harm": _COMMON_EN,
+    "harm-others": (
+        "I can't answer this as a reading — I'm hearing that you've been "
+        "pushed to a very edge.\n\n"
+        "Please step away from any situation that could hurt you or someone "
+        "else, and reach out to someone nearby or emergency services. Once "
+        "this passes, we'll talk about the cards."
+    ),
+}
+
 DEFAULT_RESPONSE = _COMMON
 
 
-def response_for(kind):
-    return RESPONSES.get(kind, DEFAULT_RESPONSE)
+def response_for(kind, lang="zh"):
+    """危机回应；lang 以 'en' 开头时给英文版（E1：不再硬编码大陆热线）。"""
+    table = RESPONSES_EN if str(lang).lower().startswith("en") else RESPONSES
+    return table.get(kind, table["self"])

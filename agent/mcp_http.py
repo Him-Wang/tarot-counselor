@@ -38,7 +38,28 @@ import mcp_server  # noqa: E402  (sys.path 注入之后才能导入)
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8766
 
-CORS_ALLOW_HEADERS = "Content-Type, Accept, Mcp-Session-Id, Authorization"
+CORS_ALLOW_HEADERS = "Content-Type, Accept, Mcp-Session-Id, Authorization, X-MCP-Token"
+
+# S2 修复：非回环绑定必须带 token。token 来自 MCP_HTTP_TOKEN；可选白名单来源
+# MCP_HTTP_ALLOWED_ORIGINS（逗号分隔）用于收紧 CORS，而非通配 "*"。
+MCP_TOKEN = os.environ.get("MCP_HTTP_TOKEN", "").strip()
+REQUIRE_TOKEN = bool(MCP_TOKEN)
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get("MCP_HTTP_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+
+
+def _check_token(handler):
+    """非回环绑定时必须校验 MCP_HTTP_TOKEN（Bearer 或 X-MCP-Token）。"""
+    if not REQUIRE_TOKEN:
+        return True
+    auth = handler.headers.get("Authorization", "")
+    bearer = auth[7:] if auth.startswith("Bearer ") else ""
+    if bearer and bearer == MCP_TOKEN:
+        return True
+    xtok = handler.headers.get("X-MCP-Token", "")
+    return bool(xtok and xtok == MCP_TOKEN)
 
 
 class MCPRequestHandler(BaseHTTPRequestHandler):
@@ -50,7 +71,14 @@ class MCPRequestHandler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------ helpers
     def _cors_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
+        origin = self.headers.get("Origin")
+        if REQUIRE_TOKEN:
+            # 不再通配 "*"：只回显白名单来源，否则浏览器会因无 ACAO 头拦截。
+            if ALLOWED_ORIGINS and origin in ALLOWED_ORIGINS:
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+        else:
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods",
                          "POST, GET, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS)
@@ -102,6 +130,10 @@ class MCPRequestHandler(BaseHTTPRequestHandler):
         if self._path() != "/mcp":
             self._send_json(404, {"error": "not found"})
             return
+        if not _check_token(self):
+            self._send_json(401, {"error": "unauthorized"},
+                            {"WWW-Authenticate": "Bearer"})
+            return
 
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -152,7 +184,8 @@ class MCPRequestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "not found"})
 
     def do_OPTIONS(self):
-        # CORS 预检：204 + CORS 头，无响应体。
+        # CORS 预检：204 + CORS 头，无响应体。预检不带业务数据，不强制 token
+        #（浏览器预检不会携带自定义头值）；真正的鉴权在 do_POST 上。
         self._send(204)
 
 
@@ -170,6 +203,12 @@ def main():
         port = DEFAULT_PORT
 
     if host in ("0.0.0.0", "::"):
+        if not REQUIRE_TOKEN and os.environ.get("MCP_HTTP_ALLOW_UNAUTH", "") != "1":
+            logging.error(
+                "Refusing to bind MCP HTTP to %s without MCP_HTTP_TOKEN "
+                "(set MCP_HTTP_TOKEN, or MCP_HTTP_ALLOW_UNAUTH=1 to override).",
+                host)
+            sys.exit(1)
         logging.warning(
             "MCP HTTP transport bound to %s (all interfaces): "
             "expose /mcp only behind authentication/TLS.", host)

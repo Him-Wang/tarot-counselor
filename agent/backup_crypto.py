@@ -32,7 +32,7 @@ import os
 import struct
 
 MAGIC = b"OLIVIA-E1"
-ITERATIONS = 200000
+ITERATIONS = 600000  # S5：2026 OWASP 建议 ≥600k（旧备份仍按各自 header 里的迭代数解密）
 SALT_LEN = 16
 NONCE_LEN = 16
 KEY_LEN = 32

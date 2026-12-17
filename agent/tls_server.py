@@ -26,7 +26,7 @@ import base64
 import datetime
 import hashlib
 import os
-import random
+import secrets
 import socket
 import ssl
 import struct
@@ -133,7 +133,7 @@ def _is_probable_prime(n, rounds=24):
         d //= 2
         r += 1
     for _ in range(rounds):
-        a = random.randrange(2, n - 1)
+        a = secrets.randbelow(n - 3) + 2  # [2, n-1]，CSPRNG
         x = pow(a, d, n)
         if x in (1, n - 1):
             continue
@@ -148,7 +148,7 @@ def _is_probable_prime(n, rounds=24):
 
 def _prime(bits):
     while True:
-        cand = random.getrandbits(bits) | (1 << (bits - 1)) | 1
+        cand = secrets.randbits(bits) | (1 << (bits - 1)) | 1  # CSPRNG
         if _is_probable_prime(cand):
             return cand
 
@@ -218,7 +218,7 @@ def _pkcs1_private(key):
 # ---------------- 公开 API ----------------
 
 
-def generate_self_signed(host="127.0.0.1", lan_ip=None, dns="localhost", days=825,
+def generate_self_signed(host="127.0.0.1", lan_ip=None, dns="localhost", days=397,
                          cert_path=None, key_path=None, bits=2048):
     """生成自签证书。返回 (cert_pem, key_pem)。给 paths 就顺手落盘并收紧权限。"""
     key = _generate_rsa(bits)
@@ -244,10 +244,10 @@ def generate_self_signed(host="127.0.0.1", lan_ip=None, dns="localhost", days=82
 
     extensions = _seq(
         _seq(_oid("2.5.29.19"), _boolean(True),
-             _der(0x04, _seq(_boolean(True)))),  # basicConstraints CA:TRUE
+             _der(0x04, _seq(_boolean(False)))),  # basicConstraints CA:FALSE（叶子证书）
         _seq(_oid("2.5.29.15"), _boolean(True),
-             _der(0x04, _bitstring(bytes([0xA4]), 0))),
-        # digitalSignature + keyEncipherment + keyCertSign
+             _der(0x04, _bitstring(bytes([0x50]), 0))),
+        # digitalSignature(0x40) + keyEncipherment(0x10)，不含 keyCertSign
         _seq(_oid("2.5.29.17"), _der(0x04, san)),
     )
 
@@ -296,7 +296,7 @@ def wrap_httpd(httpd, cert_path, key_path, password=None):
     return httpd
 
 
-def ensure_cert(data_dir, host="127.0.0.1", lan_ip=None, days=825):
+def ensure_cert(data_dir, host="127.0.0.1", lan_ip=None, days=397):
     """证书不存在就生成；存在就直接返回路径。供 server.py 启动时调用。"""
     os.makedirs(data_dir, exist_ok=True)
     cert = os.path.join(data_dir, "lan-cert.pem")

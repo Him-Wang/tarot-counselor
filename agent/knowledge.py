@@ -50,10 +50,35 @@ def _meanings_root(lang=None):
     return os.path.join(_doc_root(lang), "meanings")
 
 
+# P6：语料缓存——按 (lang, 目录最新 mtime) 缓存已读取的 docs，避免每次
+# search/retrieve 都重新读盘 + tokenize 全部 markdown。语料改动时自动失效。
+_CORPUS_CACHE = {}
+
+
+def _corpus_key(lang):
+    root = _doc_root(lang)
+    sig = 0
+    try:
+        for dp, _ds, fs in os.walk(root):
+            for fn in fs:
+                try:
+                    sig = max(sig, int(os.path.getmtime(os.path.join(dp, fn))))
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    return (lang, sig)
+
+
 def _read_files(lang=None):
+    key = _corpus_key(lang)
+    cached = _CORPUS_CACHE.get(key)
+    if cached is not None:
+        return cached
     root = _doc_root(lang)
     docs = []
     if not os.path.isdir(root):
+        _CORPUS_CACHE[key] = docs
         return docs
     for dirpath, _dirs, files in os.walk(root):
         if not _is_en(lang):
@@ -73,6 +98,7 @@ def _read_files(lang=None):
                 continue
             rel = os.path.relpath(path, root).replace("\\", "/")
             docs.append({"rel": rel, "text": text})
+    _CORPUS_CACHE[key] = docs
     return docs
 
 

@@ -102,7 +102,12 @@ def decode(token: str):
         if len(token.encode("utf-8")) > MAX_TOKEN_BYTES:
             return None
         if token.startswith(Z_PREFIX):
-            raw = zlib.decompress(_b64url_decode(token[len(Z_PREFIX):]))
+            # 限幅解压：16 KB token 解压不得超过 MAX_DECODED_BYTES，防止解压炸弹。
+            d = zlib.decompressobj()
+            raw = d.decompress(_b64url_decode(token[len(Z_PREFIX):]), MAX_DECODED_BYTES + 1)
+            if d.unconsumed_tail:
+                return None  # 原始体积超限，解压炸弹
+            raw += d.flush()
         elif token.startswith(PREFIX):
             raw = _b64url_decode(token[len(PREFIX):])
         else:

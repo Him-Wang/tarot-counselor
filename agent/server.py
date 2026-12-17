@@ -24,6 +24,7 @@ import re
 import sys
 import time
 import datetime
+import gzip
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 import llm
@@ -156,7 +157,19 @@ DEFAULT_CONFIG = {
 LOCKED_DEFAULTS = ("tools_enabled", "tone_enabled", "two_phase_draw")
 
 
-def load_config():
+# P3：load_config() 结果按 config.json 的 mtime 缓存，避免 /api/chat 热路径
+# 每次请求都 open + json.load + secret_store.unprotect（DPAPI 非 0 开销）。
+_CONFIG_CACHE = {"mtime": 0.0, "cfg": None}
+
+
+def load_config(force=False):
+    try:
+        mtime = os.path.getmtime(CONFIG_PATH) if os.path.exists(CONFIG_PATH) else 0.0
+    except OSError:
+        mtime = 0.0
+    cached = _CONFIG_CACHE["cfg"]
+    if not force and cached is not None and _CONFIG_CACHE["mtime"] == mtime:
+        return dict(cached)  # 返回浅拷贝，避免调用方改动污染缓存
     cfg = dict(DEFAULT_CONFIG)
     if os.path.exists(CONFIG_PATH):
         try:
@@ -173,7 +186,10 @@ def load_config():
         cfg[key] = True
     # 演示模式：配置在离开本函数前就被夹到安全基线（清 key、强制离线、关记忆）。
     # 非演示进程下 enforce() 只返回浅拷贝，行为不变。
-    return demo_mode.enforce(cfg)
+    cfg = demo_mode.enforce(cfg)
+    _CONFIG_CACHE["mtime"] = mtime
+    _CONFIG_CACHE["cfg"] = cfg
+    return dict(cfg)
 
 
 def _saved_key_enc():
@@ -210,6 +226,7 @@ def save_config(cfg, drop_key=False):
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(disk, f, ensure_ascii=False, indent=2)
     secret_store.harden(CONFIG_PATH)
+    _CONFIG_CACHE["cfg"] = None  # 让下一次 load_config 重新读盘
 
 
 def _lang(cfg=None):
@@ -301,6 +318,47 @@ def _purge_pending():
     for sid in [k for k, v in _pending_archive.items()
                 if now - v.get("at", 0) > _EMOTION_TTL]:
         _pending_archive.pop(sid, None)
+
+
+# ---- F1：把两阶段抽牌的中间态落到磁盘，服务重启/换设备后用同一 session_id 可续 ----
+_PENDING_FILE = os.path.join(BASE_DIR, "data", "pending_state.json")
+
+
+def _persist_pending():
+    """原子写一份 pending 快照（best-effort，失败不影响主流程）。"""
+    try:
+        os.makedirs(os.path.dirname(_PENDING_FILE), exist_ok=True)
+        snapshot = {
+            "pending_draws": _pending_draws,
+            "awaiting_spread": _awaiting_spread,
+            "last_spreads": _last_spreads,
+            "pending_archive": _pending_archive,
+        }
+        tmp = _PENDING_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, ensure_ascii=False)
+        os.replace(tmp, _PENDING_FILE)
+    except Exception as e:
+        print("[pending] persist failed: %s" % e)
+
+
+def _load_pending():
+    global _pending_draws, _awaiting_spread, _last_spreads, _pending_archive
+    try:
+        if os.path.isfile(_PENDING_FILE):
+            with open(_PENDING_FILE, "r", encoding="utf-8") as f:
+                snap = json.load(f) or {}
+            _pending_draws = snap.get("pending_draws") or {}
+            _awaiting_spread = snap.get("awaiting_spread") or {}
+            _last_spreads = snap.get("last_spreads") or {}
+            _pending_archive = snap.get("pending_archive") or {}
+    except Exception:
+        pass
+
+
+_load_pending()
+import atexit
+atexit.register(_persist_pending)
 
 
 def _draw_requested(message):
@@ -545,7 +603,8 @@ def mask(cfg):
     out = dict(cfg)
     k = out.get("api_key", "")
     out["api_key_set"] = bool(k)
-    out["api_key"] = (k[:6] + "…" + k[-4:]) if len(k) > 10 else ("****" if k else "")
+    # S8：只暴露末 4 位，不再发前 6 + 后 4（降低 key 泄露面）。
+    out["api_key"] = ("…" + k[-4:]) if len(k) > 4 else ("****" if k else "")
     return out
 
 
@@ -563,6 +622,8 @@ def _effective_api_key(cfg, supplied):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # P1：启用 keep-alive，减少每请求握手/建线程
+
     def log_message(self, *args):
         pass  # quiet
 
@@ -604,13 +665,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_json(self, obj, status=200, headers=None):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        body, enc = self._gzip_body(body, "application/json")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        if enc:
+            self.send_header("Content-Encoding", enc)
+            self.send_header("Vary", "Accept-Encoding")
         for k, v in (headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def _gzip_body(self, body, ctype):
+        """P2：对可压缩的文本类响应做 gzip（纯 stdlib）。JPEG 等已压缩资源不动。"""
+        if "gzip" not in (self.headers.get("Accept-Encoding") or ""):
+            return body, None
+        if len(body) < 1024:
+            return body, None
+        if not any(t in ctype for t in ("text/", "javascript", "json", "svg", "manifest")):
+            return body, None
+        return gzip.compress(body, 6), "gzip"
 
     def _send_static(self, root_dir, rel, ctype, cache="public, max-age=86400"):
         """安全地发送 root_dir 下的静态文件（禁止路径穿越）。"""
@@ -626,10 +701,14 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             self._send_json({"error": "not found"}, 404)
             return
+        body, enc = self._gzip_body(body, ctype)
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
+        if enc:
+            self.send_header("Content-Encoding", enc)
+            self.send_header("Vary", "Accept-Encoding")
         self.end_headers()
         self.wfile.write(body)
 
@@ -657,6 +736,7 @@ class Handler(BaseHTTPRequestHandler):
         if demo_mode.enabled():
             demo_mode.reset_in_memory_state(
                 _pending_draws, _awaiting_spread, _last_spreads, _pending_archive)
+            _persist_pending()  # demo：清掉磁盘快照，别让重启后复活旧牌
 
         # ---- PWA / 拆分后的静态资源（不需要鉴权）----
         if p == "/manifest.webmanifest":
@@ -817,6 +897,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": "not found"}, 404)
 
     def do_POST(self):
+        try:
+            self._do_POST()
+        finally:
+            _persist_pending()
+
+    def _do_POST(self):
         p = self.path.split("?")[0]
         if demo_mode.enabled():
             demo_mode.reset_in_memory_state(
@@ -1037,6 +1123,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
                 self.send_header("X-Accel-Buffering", "no")
+                self.send_header("Connection", "close")  # P1：SSE 无 Content-Length，必须显式关连接
+                self.close_connection = True
                 self.end_headers()
 
                 def _emit_gate(obj):
@@ -1045,7 +1133,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.flush()
 
                 _emit_gate({"safety": _crisis})
-                _emit_gate({"token": _safety.response_for(_crisis)})
+                _emit_gate({"token": _safety.response_for(_crisis, lang=_lang(cfg))})
                 _emit_gate({"done": True})
                 return
             # 历史里若残留危机文本（上一轮被拦截的话前端仍会记进 history），
@@ -1242,6 +1330,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Connection", "close")  # P1：SSE 无 Content-Length，显式关连接
+            self.close_connection = True
             self.end_headers()
             try:
                 def emit(obj):
