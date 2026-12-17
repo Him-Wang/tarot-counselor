@@ -1,0 +1,29 @@
+{
+  "screens": {
+    "index.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "cards.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "care.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "safety.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

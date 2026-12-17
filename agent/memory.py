@@ -18,6 +18,7 @@ All data lives in agent/data/memory.db (gitignored, local & private).
 
 import json
 import os
+import random as _random
 import re
 import sqlite3
 import threading
@@ -158,6 +159,17 @@ _SCHEMA_V2 = """
         );
         """
 
+_SCHEMA_V3 = """
+        CREATE TABLE IF NOT EXISTS daily_cards (
+            day TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            orientation TEXT NOT NULL,
+            image TEXT DEFAULT '',
+            meaning TEXT DEFAULT '',
+            drawn_at TEXT
+        );
+        """
+
 
 def init_db():
     conn = _conn()
@@ -165,9 +177,50 @@ def init_db():
         _db.migrate(conn, [
             (1, lambda c: c.executescript(_SCHEMA_V1)),
             (2, lambda c: c.executescript(_SCHEMA_V2)),
+            (3, lambda c: c.executescript(_SCHEMA_V3)),
         ])
     finally:
         conn.close()
+
+
+def daily_card_today():
+    """今日一牌：每天真随机抽一次（SystemRandom / CSPRNG），落库后当天稳定。
+
+    首次访问当天时抽一张并写入 daily_cards；之后同一天内重复访问直接读库，
+    换一天才再抽。重启服务也不会重抽（已落库）。
+    """
+    today = datetime.now().date().isoformat()
+    init_db()  # 确保 daily_cards 表存在（迁移到 v3）
+    conn = _conn()
+    try:
+        row = conn.execute("SELECT * FROM daily_cards WHERE day=?", (today,)).fetchone()
+        if row:
+            return dict(row)
+    except Exception:
+        pass
+
+    import tools as tools_mod
+    import knowledge as knowledge_mod
+    rng = _random.SystemRandom()  # CSPRNG，每天真随机一次
+    name = rng.choice(tools_mod.DECK)
+    orientation = "逆位" if rng.random() < 0.35 else "正位"
+    meaning = ""
+    try:
+        meaning = knowledge_mod.get_card_meaning(name, orientation) or ""
+    except Exception:
+        meaning = ""
+    image = tools_mod.card_image(name) or ""
+    drawn_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO daily_cards(day,name,orientation,image,meaning,drawn_at) "
+            "VALUES(?,?,?,?,?,?)",
+            (today, name, orientation, image, meaning, drawn_at))
+        conn.commit()
+    except Exception:
+        pass
+    return {"day": today, "name": name, "orientation": orientation,
+            "image": image, "meaning": meaning}
 
 
 def _norm(s):
