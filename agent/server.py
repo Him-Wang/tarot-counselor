@@ -24,6 +24,8 @@ import re
 import sys
 import time
 import datetime
+import hashlib
+import random as _random
 import gzip
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -359,6 +361,36 @@ def _load_pending():
 _load_pending()
 import atexit
 atexit.register(_persist_pending)
+
+
+# ---- 今日一牌：按当天稳定抽一张（同一天内刷新不变，换一天才变） ----
+_DAILY_CACHE = {"date": "", "data": None}
+
+
+def _daily_card():
+    today = datetime.date.today().isoformat()
+    if _DAILY_CACHE["date"] == today and _DAILY_CACHE["data"]:
+        return _DAILY_CACHE["data"]
+    deck = tools.DECK
+    seed = int(hashlib.sha256(("daily:" + today).encode("utf-8")).hexdigest(), 16)
+    rng = _random.Random(seed)
+    name = rng.choice(deck)
+    orientation = "逆位" if rng.random() < 0.35 else "正位"
+    meaning = ""
+    try:
+        meaning = knowledge.get_card_meaning(name, orientation) or ""
+    except Exception:
+        meaning = ""
+    data = {
+        "date": today,
+        "name": name,
+        "orientation": orientation,
+        "image": tools.card_image(name) or "",
+        "meaning": meaning,
+    }
+    _DAILY_CACHE["date"] = today
+    _DAILY_CACHE["data"] = data
+    return data
 
 
 def _draw_requested(message):
@@ -893,6 +925,8 @@ class Handler(BaseHTTPRequestHandler):
                 },
                 "vision": plugin_sight.settings(),
             })
+        elif p == "/api/daily":
+            self._send_json(_daily_card())
         else:
             self._send_json({"error": "not found"}, 404)
 

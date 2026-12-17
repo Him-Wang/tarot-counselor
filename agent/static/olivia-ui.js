@@ -268,16 +268,36 @@
     pop.hidden = true;
     pop.innerHTML =
       '<div class="top">' +
-        '<img src="/cards/major-17.jpeg" alt="星星">' +
-        '<div><div class="nm">星星 · 逆位</div><div class="kw">希望 / 疗愈 · 十七号</div>' +
+        '<img id="mTodayImg" src="/cards/major-17.jpeg" alt="星星">' +
+        '<div><div class="nm" id="mTodayName">星星 · 逆位</div><div class="kw" id="mTodayKw">希望 / 疗愈</div>' +
         '<div class="dt">' + todayStr() + '</div></div>' +
       '</div>' +
-      '<p>不是看不见未来，是今天太累了。把期待降到「今天比昨天好一点」就够了。</p>';
+      '<p id="mTodayText">不是看不见未来，是今天太累了。把期待降到「今天比昨天好一点」就够了。</p>';
     document.body.appendChild(pop);
   }
   function toggleTodayPop() {
     var pop = $('mTodayPop');
     if (pop) pop.hidden = !pop.hidden;
+  }
+
+  // 今日一牌：按当天真实抽的牌刷新（桌面左轨 + 手机展开卡共用）
+  async function refreshDaily() {
+    try {
+      var d = await api('/api/daily');
+      var name = d.name || '星星';
+      var ori = d.orientation || '正位';
+      var img = d.image || ('cards/major-' + (17) + '.jpeg');
+      var kw = (d.meaning || '').split(/[。·、,，]/)[0].slice(0, 12) || '今日一张牌';
+      var txt = d.meaning || ('今天这张牌：' + name + '（' + ori + '）。');
+      $('railTodayName').textContent = name + ' · ' + ori;
+      $('railTodayImg').src = '/' + img.replace(/^cards\//, '');
+      $('railTodayKw').textContent = kw;
+      $('railTodayText').textContent = txt;
+      var mImg = $('mTodayImg'); if (mImg) mImg.src = '/' + img.replace(/^cards\//, '');
+      var mName = $('mTodayName'); if (mName) mName.textContent = name + ' · ' + ori;
+      var mKw = $('mTodayKw'); if (mKw) mKw.textContent = kw + ' · ' + (d.date || '');
+      var mTxt = $('mTodayText'); if (mTxt) mTxt.textContent = txt;
+    } catch (e) { /* 保持静态默认 */ }
   }
   document.addEventListener('click', function (e) {
     var pop = $('mTodayPop');
@@ -1188,7 +1208,7 @@
       list.appendChild(careItem('定时', tasks.length ? tasks.length + ' 个定时任务' : '还没有定时任务', '每日一牌与问候', 'i-sun'));
       list.appendChild(careItem('盯的事', String(j.watchers ? j.watchers.length : 0) + ' 件在盯', '到点问一句', 'i-heart'));
       list.appendChild(careItem('目标', goals.length + ' 个在推进', (goals[0] && goals[0].title) || '还没有目标', 'i-spark'));
-      list.appendChild(careItem('档案', ((mem.stats && mem.stats.messages) || 0) + ' 条记忆', '她记得的关于你的事', 'i-archive'));
+      list.appendChild(careItem('对话', ((mem.stats && mem.stats.messages) || 0) + ' 条对话记录', '你说过的话都在这台机器', 'i-archive'));
       var fbox = $('facts');
       fbox.innerHTML = '';
       facts.forEach(function (f, i) {
@@ -1550,6 +1570,7 @@
 
     await loadConfig();
     await loadDeck();
+    refreshDaily();
     /* routeFromHash 上面已经按 hash 渲染过屏，这里不再重复 showScreen */
   }
 
