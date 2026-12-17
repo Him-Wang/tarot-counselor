@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Him-Wang
  * sw.js — PWA 壳离线：缓存界面与牌图，/api/* 永不缓存。
  */
-const CACHE = 'olivia-shell-v10';
+const CACHE = 'olivia-shell-v11';
 const CORE = [
   '/',
   '/static/ui-tokens.css',
@@ -11,7 +11,6 @@ const CORE = [
   '/static/ui-mobile.css',
   '/static/ui-stage.css',
   '/static/ui-overlays.css',
-  '/static/olivia-ui.js',
   '/static/i18n.js',
   '/manifest.webmanifest',
   '/static/icon.svg'
@@ -39,6 +38,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
+
+  // 主控 JS：永远走网络，绝不缓存——保证界面更新（今日一牌等）即时生效
+  if (url.pathname === '/static/olivia-ui.js') {
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
+    return;
+  }
 
   // 页面：先网络，断网时回落到缓存的首页
   if (req.mode === 'navigate') {
