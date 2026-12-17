@@ -42,3 +42,6 @@ android/keystore/
 
 # 本地工作区（审计/验收脚本不进仓库）
 _scratch/
+
+# design-studio 棰勮宸ュ叿娈嬬暀锛屼笉鍏ュ簱
+agent/page-settings.json
