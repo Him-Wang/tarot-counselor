@@ -286,14 +286,15 @@
       var d = await api('/api/daily');
       var name = d.name || '星星';
       var ori = d.orientation || '正位';
-      var img = d.image || ('cards/major-' + (17) + '.jpeg');
+      var img = d.image || 'cards/major-17.jpeg';
+      if (img.charAt(0) !== '/') img = '/' + img;  // card_image 返回 "cards/xxx.jpeg"
       var kw = (d.meaning || '').split(/[。·、,，]/)[0].slice(0, 12) || '今日一张牌';
       var txt = d.meaning || ('今天这张牌：' + name + '（' + ori + '）。');
       $('railTodayName').textContent = name + ' · ' + ori;
-      $('railTodayImg').src = '/' + img.replace(/^cards\//, '');
+      $('railTodayImg').src = img;
       $('railTodayKw').textContent = kw;
       $('railTodayText').textContent = txt;
-      var mImg = $('mTodayImg'); if (mImg) mImg.src = '/' + img.replace(/^cards\//, '');
+      var mImg = $('mTodayImg'); if (mImg) mImg.src = img;
       var mName = $('mTodayName'); if (mName) mName.textContent = name + ' · ' + ori;
       var mKw = $('mTodayKw'); if (mKw) mKw.textContent = kw + ' · ' + (d.date || '');
       var mTxt = $('mTodayText'); if (mTxt) mTxt.textContent = txt;
