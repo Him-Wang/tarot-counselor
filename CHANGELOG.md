@@ -45,6 +45,7 @@
 - MCP `search_archive` 的 `limit` 未夹取：负数只回 1 条、非整数直接 JSON-RPC 错误；夹取 1–100（`agent/mcp_server.py`）。
 - 英文牌义在抽牌链里不可达：英文知识库按英文牌名建键（`## The Fool`），而 `draw_cards`/`lookup_card`/`每日一牌`/`牌义目录` 传来的永远是中文牌名，`lang="en"` 时必然 miss 并回退到中文——英文包等于摆设。新增 78 项中英牌名双射映射（`knowledge._ZH_EN_NAMES`），`_meaning_entry` 先按中文名查英文库、再按映射查英文牌名；`lang` 串进 `tools.draw_cards` / `draw_cards_random` / `lookup_card` / `extra_card` / `memory.daily_card_today` / `card_catalog` 与 `/api/chat` 工具执行。白盒新增「映射 78 项双射 + 英文界面下 78 张牌牌义全部走英文库」断言（`tests/test_whitebox.py`）。
 - `GET /api/cards` 整条断连：server 内的包装函数 `card_catalog()` 没跟上模块签名（不接受 `lang`），传 kwarg 即 TypeError；包装函数补上 `lang` 透传，黑盒新增「/api/cards 200 且 78 张」断言（`agent/server.py`、`tests/test_blackbox.py`）。
+- 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 
 ### Changed
 

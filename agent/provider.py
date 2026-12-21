@@ -166,6 +166,9 @@ def _openai_events(messages, cfg, tools):
         else:
             raise
     parts, calls, usage = [], {}, None
+    # 位置兜底计数器必须在 chunk 循环外：per-chunk 重置会让「省略 index 的
+    # provider」在第二个 chunk 又把首个工具调用撞回 slot 0，两个调用被合并。
+    seq = 0
     with resp:
         for _type, chunk in _sse_events(resp):
             if chunk == "[DONE]":
@@ -185,7 +188,6 @@ def _openai_events(messages, cfg, tools):
             if text:
                 parts.append(text)
                 yield {"type": "token", "text": text}
-            seq = 0
             for tc in (delta.get("tool_calls") or []):
                 idx = tc.get("index")
                 if idx is None:

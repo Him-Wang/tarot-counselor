@@ -150,6 +150,9 @@ def stream_chat_events(messages, cfg, tools=None):
 
     content_parts = []
     calls_by_index = {}
+    # 位置兜底计数器必须在 chunk 循环外：per-chunk 重置会让「省略 index 的
+    # provider」在第二个 chunk 又把首个工具调用撞回 slot 0，两个调用被合并。
+    tool_call_seq = 0
 
     with resp:
         for raw in resp:
@@ -174,7 +177,6 @@ def stream_chat_events(messages, cfg, tools=None):
             if text:
                 content_parts.append(text)
                 yield {"type": "token", "text": text}
-            tool_call_seq = 0
             for tc in (delta.get("tool_calls") or []):
                 # m3: some providers omit "index"; use a positional counter so
                 # parallel tool calls don't collapse into one merged slot.
