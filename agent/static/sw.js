@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Him-Wang
  * sw.js — PWA 壳离线：缓存界面与牌图，/api/* 永不缓存。
  */
-const CACHE = 'olivia-shell-v11';
+const CACHE = 'olivia-shell-v12';
 const CORE = [
   '/',
   '/static/ui-tokens.css',
@@ -39,8 +39,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
 
-  // 主控 JS：永远走网络，绝不缓存——保证界面更新（今日一牌等）即时生效
-  if (url.pathname === '/static/olivia-ui.js') {
+  // 主控 JS 与 i18n 字典：永远走网络，绝不缓存——界面与翻译更新即时生效
+  //（i18n 曾漏在保护外，翻译改动会被 SW 旧缓存挡一个周期）。
+  if (url.pathname === '/static/olivia-ui.js' || url.pathname === '/static/i18n.js') {
     event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }

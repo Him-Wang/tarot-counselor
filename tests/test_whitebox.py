@@ -1017,6 +1017,15 @@ check("server EXTRAS_LOG / _PENDING_FILE 支持 env 覆盖（测试隔离）",
                                    encoding="utf-8").read()
       and _server_mod._PENDING_FILE.startswith(_pending_tmp))
 
+# ------------------------------------------------------- SW 缓存策略
+# olivia-ui.js 有网络优先保护，但 i18n.js 曾漏在保护外——install 时进
+# CORE 缓存，翻译改动会被 SW 旧缓存挡一个周期。锁住两者都在保护内。
+_sw_src = open(os.path.join(AGENT, "static", "sw.js"),
+               encoding="utf-8", errors="replace").read()
+_i18n_guarded = ("'/static/i18n.js'" in _sw_src and
+                 "olivia-ui.js" in _sw_src)
+check("sw.js 网络优先覆盖 olivia-ui.js 与 i18n.js", _i18n_guarded)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)
