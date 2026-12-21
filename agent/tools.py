@@ -310,7 +310,7 @@ READ_TOOLS = [t for t in TOOLS if t["function"]["name"] in READ_TOOL_NAMES]
 # 即时从内核熵产生：没有种子、不可复现、无可重放的数字。
 
 
-def draw_cards(spread="三张", question="", picks=None):
+def draw_cards(spread="三张", question="", picks=None, lang=None):
     """手动选牌落位：只接受来访者亲手挑出的牌，不再自行随机抽牌。
 
     需要「一键真随机」请用 draw_cards_random()（OS 内核熵，每次不同、不可复现）。
@@ -353,7 +353,7 @@ def draw_cards(spread="三张", question="", picks=None):
             "image": card_image(name),
             # 传统牌意由工具随牌面一并返回，作为解牌的既定依据；
             # 模型不得自行编造或替换这里的牌意。
-            "meaning": knowledge.get_card_meaning(name, orientation),
+            "meaning": knowledge.get_card_meaning(name, orientation, lang=lang),
         })
     return {
         "ok": True,
@@ -369,7 +369,7 @@ def draw_cards(spread="三张", question="", picks=None):
     }
 
 
-def draw_cards_random(spread="三张", question=""):
+def draw_cards_random(spread="三张", question="", lang=None):
     """一键真随机抽牌：每次都从操作系统内核熵重新采样，不可预测、不可复现。
 
     走 random.SystemRandom()（底层 os.urandom，混入硬件熵），每次调用都取新熵，
@@ -392,7 +392,7 @@ def draw_cards_random(spread="三张", question=""):
             "name": name,
             "orientation": orientation,
             "image": card_image(name),
-            "meaning": knowledge.get_card_meaning(name, orientation),
+            "meaning": knowledge.get_card_meaning(name, orientation, lang=lang),
         })
     return {
         "ok": True,
@@ -409,7 +409,7 @@ def draw_cards_random(spread="三张", question=""):
     }
 
 
-def extra_card(result, reason=""):
+def extra_card(result, reason="", lang=None):
     """来访者主动要求的「补一张」。
 
     补牌是模型不能做的动作（见 draw_cards 的 note），只能由用户在界面上点按钮
@@ -436,7 +436,7 @@ def extra_card(result, reason=""):
             "name": name,
             "orientation": orientation,
             "image": card_image(name),
-            "meaning": knowledge.get_card_meaning(name, orientation),
+            "meaning": knowledge.get_card_meaning(name, orientation, lang=lang),
             "extra": True,
             "reason": reason,
         },
@@ -486,7 +486,7 @@ def search_notes(query=""):
             "context": context or "个人知识库中没有匹配的笔记；不要臆测。"}
 
 
-def lookup_card(name="", orientation="两者"):
+def lookup_card(name="", orientation="两者", lang=None):
     """按牌名直查传统牌意（精确匹配，不走关键词检索）。"""
     raw = str(name or "").strip()
     if not raw:
@@ -515,9 +515,9 @@ def lookup_card(name="", orientation="两者"):
     want = str(orientation or "两者")
     out = {"ok": True, "name": norm}
     if want in ("正位", "两者"):
-        out["正位"] = knowledge.get_card_meaning(norm, "正位")
+        out["正位"] = knowledge.get_card_meaning(norm, "正位", lang=lang)
     if want in ("逆位", "两者"):
-        out["逆位"] = knowledge.get_card_meaning(norm, "逆位")
+        out["逆位"] = knowledge.get_card_meaning(norm, "逆位", lang=lang)
     out["image"] = card_image(norm)
     out["note"] = "这是既定的传统牌意，不要改写或替换；解读时按「牌意→牌位→问题→情境」使用。"
     return out
@@ -622,13 +622,11 @@ def schedule_reminder(name="", intent="", kind="once", run_at="",
 
 
 EXECUTORS = {
-    "draw_cards": lambda a: draw_cards_random(a.get("spread", "三张"), a.get("question", "")),
     "search_knowledge": lambda a: search_knowledge(a.get("query", "")),
     "save_memory": lambda a: save_memory(a.get("kind", "fact"), a.get("text", "")),
     "crisis_check": lambda a: crisis_check(a.get("text", "")),
     "save_note": lambda a: save_note(a.get("title", ""), a.get("content", ""), a.get("tags", "")),
     "search_notes": lambda a: search_notes(a.get("query", "")),
-    "lookup_card": lambda a: lookup_card(a.get("name", ""), a.get("orientation", "两者")),
     "recall_memory": lambda a: recall_memory(a.get("what", "facts"),
                                              a.get("limit", 10), a.get("text", "")),
     "schedule_reminder": lambda a: schedule_reminder(
@@ -638,9 +636,18 @@ EXECUTORS = {
 }
 
 
-def execute(name, arguments=None):
-    """Execute a tool call; always return a JSON-serialisable dict."""
+def execute(name, arguments=None, lang=None):
+    """Execute a tool call; always return a JSON-serialisable dict.
+
+    lang（界面语言）只对会返回牌义的工具有意义：draw_cards / lookup_card。
+    """
     args = arguments if isinstance(arguments, dict) else {}
+    if name == "draw_cards":
+        return draw_cards_random(args.get("spread", "三张"), args.get("question", ""),
+                                 lang=lang)
+    if name == "lookup_card":
+        return lookup_card(args.get("name", ""), args.get("orientation", "两者"),
+                           lang=lang)
     fn = EXECUTORS.get(name)
     if not fn:
         return {"ok": False, "error": "未知工具：%s" % name}

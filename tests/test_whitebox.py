@@ -171,6 +171,24 @@ for s in spread_list:
 check("LAYOUTS 原始数据与牌位数一致（防静默退化）", not _data_bad,
       "; ".join(_data_bad[:5]))
 
+# 中英牌名映射：英文知识库按英文牌名建键，抽牌链传来的是中文牌名；
+# 映射缺失或漏项时 lang="en" 会静默回退到中文牌义（英文包不可达）。
+import importlib as _il2
+import re as _re
+_know = _il2.import_module("knowledge")
+_tools = _il2.import_module("tools")
+_map = _know._ZH_EN_NAMES
+check("中英牌名映射 78 项双射",
+      len(_map) == 78 and set(_map) == set(_tools.DECK)
+      and len(set(_map.values())) == 78, "got %d" % len(_map))
+_en_fallback = []
+for _name in _tools.DECK:
+    _en = _know.get_card_meaning(_name, "正位", lang="en") or ""
+    if _en and _re.search(r"[\u4e00-\u9fff]", _en):
+        _en_fallback.append(_name)
+check("英文界面下 78 张牌牌义全部走英文库", not _en_fallback,
+      "回退中文: %r" % _en_fallback[:5])
+
 
 # ----------------------------------------------------------------- tools
 section("tools.py 抽牌")

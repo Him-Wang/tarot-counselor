@@ -183,11 +183,11 @@ def init_db():
         conn.close()
 
 
-def daily_card_today():
+def daily_card_today(lang=None):
     """今日一牌：每天真随机抽一次（SystemRandom / CSPRNG），落库后当天稳定。
 
     首次访问当天时抽一张并写入 daily_cards；之后同一天内重复访问直接读库，
-    换一天才再抽。重启服务也不会重抽（已落库）。
+    换一天才再抽。重启服务也不会重抽（已落库）。lang 透传给牌义检索（英文界面）。
     """
     today = datetime.now().date().isoformat()
     init_db()  # 确保 daily_cards 表存在（迁移到 v3）
@@ -206,7 +206,7 @@ def daily_card_today():
     orientation = "逆位" if rng.random() < 0.35 else "正位"
     meaning = ""
     try:
-        meaning = knowledge_mod.get_card_meaning(name, orientation) or ""
+        meaning = knowledge_mod.get_card_meaning(name, orientation, lang=lang) or ""
     except Exception:
         meaning = ""
     image = tools_mod.card_image(name) or ""

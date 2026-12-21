@@ -38,7 +38,7 @@ def _brief_card(text, limit=72):
     return head
 
 
-def card_catalog():
+def card_catalog(lang=None):
     """78 张牌的目录：名字/图片/花色/数字/元素 + knowledge/ 里的牌义。"""
     out = []
     for name in tools.DECK:
@@ -46,7 +46,7 @@ def card_catalog():
         if not image:
             continue
         cid = os.path.splitext(os.path.basename(image))[0]
-        entry = knowledge.get_card_entry(name)
+        entry = knowledge.get_card_entry(name, lang=lang)
         if name in _MAJOR_ELEMENTS:
             idx = tools.DECK.index(name)
             out.append({

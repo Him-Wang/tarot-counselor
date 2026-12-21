@@ -24,7 +24,7 @@
 - 离线兜底也会先把图上的字念出来（`offline.compose_chat(..., image_note=...)`），
   并说明这些字是本机 OCR 读的、可能有错字。
 - 统一看图管线（`agent/plugin_sight.py`）：本机 OCR 优先，读不到字再按需升级到云端视觉模型，都没有则明确提示看不了图；设置页两处引擎配置合并为一个入口，调用点只剩一行。
-- 英文知识库（`knowledge/en/`，17 份文件覆盖 78 张牌与全部语料）：设置语言选英文时，检索、牌义与资料清单优先走英文，缺失时回退中文；中文路径逐字节不变。
+- 英文知识库（`knowledge/en/`，18 份文件覆盖 78 张牌与全部语料）：设置语言选英文时，检索、牌义与资料清单优先走英文，缺失时回退中文；中文路径逐字节不变。
 - PyPI 一行安装：`pyproject.toml` / `MANIFEST.in` / `olivia_cli.py`，`pip install olivia-tarot` 后 `olivia`（网页）与 `olivia-mcp`（stdio MCP）两个命令；wheel 含 78 张牌图与全部资料，零第三方依赖。
 - 安全页与 AI 披露：`SAFETY.md` + 站点 `/safety` 路由（AI 身份、危机闸门、边界、危机热线、隐私与上报）。
 - 局域网 HTTPS（可选）：`agent/tls_server.py` 纯标准库自签证书（RSA-2048 + X.509v3 SAN），`AGENT_TLS=1` 启动即裹住 HTTP；自签仅加密传输，浏览器需手动放行。
@@ -43,6 +43,7 @@
 - 档案文件含非法 UTF-8 字节时 `search`/`stats` 直接 500：解码异常不在捕获范围；读档改用 `errors="replace"`（`agent/archive.py`）。
 - agentic 轮数用尽且末轮仍有工具调用时，用户收到空回复：末轮缓冲的 token 从不发出、也无纯文本收尾流；循环后补一次 `tools=None` 收尾（`agent/server.py`）。
 - MCP `search_archive` 的 `limit` 未夹取：负数只回 1 条、非整数直接 JSON-RPC 错误；夹取 1–100（`agent/mcp_server.py`）。
+- 英文牌义在抽牌链里不可达：英文知识库按英文牌名建键（`## The Fool`），而 `draw_cards`/`lookup_card`/`每日一牌`/`牌义目录` 传来的永远是中文牌名，`lang="en"` 时必然 miss 并回退到中文——英文包等于摆设。新增 78 项中英牌名双射映射（`knowledge._ZH_EN_NAMES`），`_meaning_entry` 先按中文名查英文库、再按映射查英文牌名；`lang` 串进 `tools.draw_cards` / `draw_cards_random` / `lookup_card` / `extra_card` / `memory.daily_card_today` / `card_catalog` 与 `/api/chat` 工具执行。白盒新增「映射 78 项双射 + 英文界面下 78 张牌牌义全部走英文库」断言（`tests/test_whitebox.py`）。
 
 ### Changed
 

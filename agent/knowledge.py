@@ -50,6 +50,27 @@ def _meanings_root(lang=None):
     return os.path.join(_doc_root(lang), "meanings")
 
 
+# 中英牌名映射：英文知识库按英文牌名建键（## The Fool），而抽牌链传来的
+# 永远是中文牌名（DECK）。没有这张表，lang="en" 时查中文名必然 miss 并
+# 回退到中文牌义——英文包等于不可达。78 项双射由 tests/test_whitebox.py 校验。
+_SUIT_EN = {"权杖": "Wands", "圣杯": "Cups", "宝剑": "Swords", "星币": "Pentacles"}
+_RANK_EN = {"王牌": "Ace", "二": "Two", "三": "Three", "四": "Four", "五": "Five",
+            "六": "Six", "七": "Seven", "八": "Eight", "九": "Nine", "十": "Ten",
+            "侍从": "Page", "骑士": "Knight", "王后": "Queen", "国王": "King"}
+_ZH_EN_NAMES = {
+    "愚者": "The Fool", "魔术师": "The Magician", "女祭司": "The High Priestess",
+    "皇后": "The Empress", "皇帝": "The Emperor", "教皇": "The Hierophant",
+    "恋人": "The Lovers", "战车": "The Chariot", "力量": "Strength",
+    "隐者": "The Hermit", "命运之轮": "Wheel of Fortune", "正义": "Justice",
+    "倒吊人": "The Hanged Man", "死神": "Death", "节制": "Temperance",
+    "恶魔": "The Devil", "塔": "The Tower", "星星": "The Star", "月亮": "The Moon",
+    "太阳": "The Sun", "审判": "Judgement", "世界": "The World",
+}
+for _suit, _suit_en in _SUIT_EN.items():
+    for _rank, _rank_en in _RANK_EN.items():
+        _ZH_EN_NAMES[_suit + _rank] = "%s of %s" % (_rank_en, _suit_en)
+
+
 # P6：语料缓存——按 (lang, 目录最新 mtime) 缓存已读取的 docs，避免每次
 # search/retrieve 都重新读盘 + tokenize 全部 markdown。语料改动时自动失效。
 _CORPUS_CACHE = {}
@@ -330,11 +351,20 @@ def _load_meanings(lang=None):
 
 
 def _meaning_entry(name, lang=None):
-    """Look up a card entry in the requested language, falling back to zh."""
+    """Look up a card entry in the requested language, falling back to zh.
+
+    lang="en" 时先按中文牌名查英文库（抽牌链传来的都是中文牌名）；miss 再用
+    中英牌名映射查英文牌名；仍 miss 才回退中文库。
+    """
     m = _load_meanings(lang).get(name)
     if m and (m.get("core") or m.get("正位") or m.get("逆位")):
         return m
     if _is_en(lang):
+        en_name = _ZH_EN_NAMES.get(name)
+        if en_name:
+            m = _load_meanings(lang).get(en_name)
+            if m and (m.get("core") or m.get("正位") or m.get("逆位")):
+                return m
         m = _load_meanings(None).get(name)
         if m and (m.get("core") or m.get("正位") or m.get("逆位")):
             return m

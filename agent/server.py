@@ -805,7 +805,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if p == "/api/cards":
-            self._send_json({"cards": card_catalog()})
+            self._send_json({"cards": card_catalog(lang=_lang(load_config()))})
             return
         if p == "/api/config":
             cfg = load_config()
@@ -897,7 +897,7 @@ class Handler(BaseHTTPRequestHandler):
                 "vision": plugin_sight.settings(),
             })
         elif p == "/api/daily":
-            self._send_json(memory.daily_card_today())
+            self._send_json(memory.daily_card_today(lang=_lang(load_config())))
         else:
             self._send_json({"error": "not found"}, 404)
 
@@ -1219,7 +1219,8 @@ class Handler(BaseHTTPRequestHandler):
                     last = _last_spreads.get(sid)
                     base = last.get("result") if last else None
                 if base is not None:
-                    extra = tools.extra_card(base, _extra_reason(message))
+                    extra = tools.extra_card(base, _extra_reason(message),
+                                           lang=_lang(cfg))
                     if extra.get("ok"):
                         card = extra["card"]
                         base.setdefault("extras", []).append(card)
@@ -1435,7 +1436,7 @@ class Handler(BaseHTTPRequestHandler):
                                         args = json.loads(c["arguments"]) if c.get("arguments") else {}
                                     except Exception:
                                         args = {}
-                                    result = tools.execute(name, args)
+                                    result = tools.execute(name, args, lang=_lang(cfg))
                                     emit({"tool": tools.summary(name, result)})
                                 else:
                                     # 防御：白名单之外的工具一律不执行。
