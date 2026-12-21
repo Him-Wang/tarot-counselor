@@ -71,7 +71,9 @@ internal class Uninstall
             "Olivia 卸载完成", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
-    /// 服务由 server.py 写的 olivia.pid 精确停止，不误杀别的 python。
+    /// 服务由 server.py 写的 olivia.pid 精确停止。PID 文件可能是崩溃残留：
+    /// 操作系统会回收 PID 给无关进程（IDE/浏览器）——Kill 前必须验证进程身份
+    /// （MainModule 指向 python.exe），否则卸载器会误杀用户别的程序。
     private static void StopServer()
     {
         string pidFile = Path.Combine(_baseDir, "agent", "olivia.pid");
@@ -87,8 +89,25 @@ internal class Uninstall
             }
             int pid = int.Parse(File.ReadAllText(pidFile).Trim());
             var p = Process.GetProcessById(pid);
-            p.Kill();
-            p.WaitForExit(5000);
+            string exe = "";
+            try { exe = p.MainModule.FileName; } catch { /* 无权限/已退出 */ }
+            bool isPython = exe.Length > 0 &&
+                (exe.EndsWith("python.exe", StringComparison.OrdinalIgnoreCase) ||
+                 exe.EndsWith("pythonw.exe", StringComparison.OrdinalIgnoreCase) ||
+                 exe.IndexOf("python", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (!isPython)
+            {
+                // PID 已被回收给无关进程：不杀，只删记录，卸载继续。
+                MessageBox.Show(
+                    "PID " + pid + " 已被其它程序占用（不是 Olivia 的服务进程），\n" +
+                    "已跳过停止服务——请确认 Olivia 已关闭，再完成卸载。",
+                    "Olivia 卸载", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                p.Kill();
+                p.WaitForExit(5000);
+            }
         }
         catch { /* 进程已退出/无权限：继续卸载 */ }
     }

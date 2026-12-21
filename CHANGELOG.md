@@ -67,6 +67,7 @@
 - 数据层 env 覆盖（彻底隔离）：黑盒的 `/api/chat` 会把测试会话写进真实 `memory.db`（`remember()` 不分 session）——实测 messages 566→582、draws +16。六个数据层模块（memory / archive / scheduler / watchers / plugin_kb / goals）加 `OLIVIA_*_DB` / `OLIVIA_*_DIR` env 覆盖，默认行为不变；黑盒套件用临时目录启动服务（env 注入），真实数据零污染（实测跑后 messages/draws 原样）。开发者已在跑的服务不受影响（进程 env 已固定）。白盒同步隔离 memory 写盘（此前直接写真实库），并新增三条断言锁住覆盖机制。清理了本会话浏览器 E2E 留下的测试残留（582 条消息 / 182 条抽牌全是测试产物）。
 - SW 缓存策略修复：`sw.js` 的网络优先保护只覆盖 `olivia-ui.js`——`i18n.js` 在 install 时进 CORE 缓存，翻译改动（如「分享链接」「朗读」等 i18n 补全）会被 SW 旧缓存挡一个周期，装了 PWA 的用户拿到旧翻译。i18n.js 纳入网络优先保护；`CACHE` 版本号 v11→v12 让旧缓存自动失效。白盒新增断言锁住。
 - 「安全边界与求助资源」链接指向错误：SPA 里指向 `#/settings`（设置屏只有一行「危机内容优先处理」说明），而 `/safety` 专页（AI 身份披露 + 110/120 热线 + 边界声明）才是语义正确的目的地。改为 `href="/safety" target="_blank"`——新标签打开，手机端也不破坏返回流。
+- 卸载器误杀风险（安全）：`Uninstall.cs` 读 `olivia.pid` 后**不验证进程身份就 Kill**——服务崩溃后 PID 文件残留，操作系统回收该 PID 给无关进程（IDE/浏览器）→ 卸载器误杀用户别的程序。Kill 前验证 `MainModule.FileName` 指向 python.exe（pythonw.exe 同口径），非 python 则跳过 Kill 只删记录；白盒新增断言锁住。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

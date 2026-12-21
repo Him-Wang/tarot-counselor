@@ -794,6 +794,13 @@ check("installer build 生成 manifest.json（版本取自 pyproject）",
 check("installer 编译 VersionInfo.cs（Launcher/Uninstall 引用它）",
       os.path.isfile(os.path.join(_installer_dir, "VersionInfo.cs"))
       and _build_src.count("VersionInfo.cs") >= 2)
+# 卸载器读 olivia.pid 后必须验证进程身份（python.exe）再 Kill——PID 文件可能
+# 是崩溃残留，OS 回收该 PID 给 IDE/浏览器，不验证就 Kill 会误杀用户别的程序。
+_uninst_src = open(os.path.join(_installer_dir, "Uninstall.cs"),
+                   encoding="utf-8", errors="replace").read()
+check("卸载器 StopServer 验证进程身份（python.exe）再 Kill（防误杀）",
+      "MainModule" in _uninst_src and "python" in _uninst_src
+      and "isPython" in _uninst_src)
 _pkg_ver = None
 try:
     with open(os.path.join(_REPO, "pyproject.toml"), encoding="utf-8") as _f:
