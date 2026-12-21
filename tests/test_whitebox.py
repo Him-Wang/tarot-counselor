@@ -27,6 +27,7 @@ import sys
 import json
 import random
 import shutil
+import subprocess
 import tempfile
 import importlib
 
@@ -758,6 +759,21 @@ _missing_routes = [r for r in sorted(_called_routes)
                    and ('"%s"' % r) not in _server_src and ("'%s'" % r) not in _server_src]
 check("前端 JS 调用的 /api 路由全部存在（防 UI 漂移）",
       not _missing_routes, "missing: %s" % ", ".join(_missing_routes))
+
+# ------------------------------------------------------- 全模块导入冒烟
+# 每个 agent 模块在独立子进程里按字母序导入：能抓到进程内导入顺序掩盖的
+# 循环依赖与模块级语法错误（本套件自身的 sys.path 注入只对当前进程有效）。
+_all_mods = sorted(m[:-3] for m in os.listdir(AGENT)
+                   if m.endswith(".py") and m != "__init__.py")
+_import_code = "import sys; sys.path.insert(0, %r)\n" % AGENT
+for _m in _all_mods:
+    _import_code += "import %s\n" % _m
+_import_code += "print(len(%r))" % (_all_mods,)
+_imp = subprocess.run([sys.executable, "-c", _import_code],
+                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+check("agent 全部 %d 个模块独立进程可导入" % len(_all_mods),
+      _imp.returncode == 0 and _imp.stdout.strip() == str(len(_all_mods)),
+      (_imp.stderr or "")[:200])
 
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
