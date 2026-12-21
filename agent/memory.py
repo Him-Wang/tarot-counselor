@@ -28,8 +28,10 @@ import db as _db
 import safety as _safety
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "memory.db")
+DATA_DIR = os.environ.get("OLIVIA_DATA_DIR") or os.path.join(BASE_DIR, "data")
+# 测试隔离：OLIVIA_MEMORY_DB 指向临时库时写盘走临时目录（黑盒套件自足，
+# 不污染开发者真实 memory.db）。默认行为不变。
+DB_PATH = os.environ.get("OLIVIA_MEMORY_DB") or os.path.join(DATA_DIR, "memory.db")
 
 # Core RWS card names (long/specific first). Used to spot draws in replies.
 _MAJORS = [

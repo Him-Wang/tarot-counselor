@@ -32,7 +32,8 @@ from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "kb.db")
+# 测试隔离：OLIVIA_KB_DB 指向临时库时写盘走临时目录（套件自足）。
+DB_PATH = os.environ.get("OLIVIA_KB_DB") or os.path.join(DATA_DIR, "kb.db")
 
 
 def _now():

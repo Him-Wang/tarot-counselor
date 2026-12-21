@@ -18,7 +18,8 @@ import uuid
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ARCHIVE_DIR = os.path.join(BASE_DIR, "data", "archive")
+# 测试隔离：OLIVIA_ARCHIVE_DIR 指向临时目录时档案写盘走临时目录（套件自足）。
+ARCHIVE_DIR = os.environ.get("OLIVIA_ARCHIVE_DIR") or os.path.join(BASE_DIR, "data", "archive")
 
 # 占卜档案不是医疗/心理病历；不做诊断式标签，只记录用户亲口说出的情绪词。
 KNOWN_EMOTIONS = (

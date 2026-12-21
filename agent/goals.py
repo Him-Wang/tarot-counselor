@@ -20,7 +20,7 @@ from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "goals.db")
+DB_PATH = os.environ.get("OLIVIA_GOALS_DB") or os.path.join(DATA_DIR, "goals.db")
 
 STATUSES = ("active", "paused", "done", "dropped")
 STATUS_LABEL = {"active": "进行中", "paused": "暂停", "done": "已完成", "dropped": "已放下"}

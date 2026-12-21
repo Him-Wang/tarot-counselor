@@ -24,6 +24,8 @@ import os
 import sys
 import json
 import time
+import shutil
+import tempfile
 import threading
 import subprocess
 import urllib.request
@@ -106,6 +108,18 @@ CONFIG_BAK = CONFIG_PATH + ".blackbox-test-bak"
 config_existed = os.path.exists(CONFIG_PATH)
 if config_existed:
     os.replace(CONFIG_PATH, CONFIG_BAK)
+
+# 数据隔离：blackbox 的 /api/chat 会把测试会话写进真实 memory.db（remember()
+# 不分 session）。用 env 覆盖把全部数据层指向临时目录——服务进程全新读取 env，
+# 开发者已在跑的服务（旧 env）不受影响。跑完清临时目录。
+_test_data = tempfile.mkdtemp(prefix="olivia-blackbox-data-")
+env["OLIVIA_DATA_DIR"] = _test_data
+env["OLIVIA_MEMORY_DB"] = os.path.join(_test_data, "memory.db")
+env["OLIVIA_ARCHIVE_DIR"] = os.path.join(_test_data, "archive")
+env["OLIVIA_SCHEDULER_DB"] = os.path.join(_test_data, "scheduler.db")
+env["OLIVIA_WATCHERS_DB"] = os.path.join(_test_data, "watchers.db")
+env["OLIVIA_KB_DB"] = os.path.join(_test_data, "kb.db")
+env["OLIVIA_GOALS_DB"] = os.path.join(_test_data, "goals.db")
 
 proc = subprocess.Popen(
     [sys.executable, "server.py"],
@@ -506,9 +520,10 @@ finally:
         proc.wait(timeout=5)
     except Exception:
         proc.kill()
-    # 恢复 ambient config.json（测试隔离的对称操作）
+    # 恢复 ambient config.json（测试隔离的对称操作），清理临时数据目录
     if config_existed and os.path.exists(CONFIG_BAK):
         os.replace(CONFIG_BAK, CONFIG_PATH)
+    shutil.rmtree(_test_data, ignore_errors=True)
 
 print("\n" + "=" * 46)
 print("黑盒自查：%d 通过 / %d 失败" % (PASS, FAIL))

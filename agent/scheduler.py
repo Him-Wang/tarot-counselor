@@ -31,7 +31,8 @@ import goals
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
-DB_PATH = os.path.join(DATA_DIR, "scheduler.db")
+# 测试隔离：OLIVIA_SCHEDULER_DB 指向临时库时写盘走临时目录（套件自足）。
+DB_PATH = os.environ.get("OLIVIA_SCHEDULER_DB") or os.path.join(DATA_DIR, "scheduler.db")
 TOAST_PS1 = os.path.join(BASE_DIR, "toast.ps1")
 
 TICK_SECONDS = 30

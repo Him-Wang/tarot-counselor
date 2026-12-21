@@ -233,10 +233,17 @@ check("旧 seed 参数已彻底删除（再传会 TypeError）", _seed_rejected)
 # --------------------------------------------------------------- memory
 section("memory.py 危机不入库")
 memory = importlib.import_module("memory")
+# 测试隔离：memory 写盘必须走临时库——此前直接写真实 memory.db，
+# 任何非危机 add_fact 用例都会污染开发者数据（现在靠危机文本被拒侥幸安全）。
+_mem_tmp = tempfile.mkdtemp(prefix="olivia-memory-wb-")
+_orig_mem_db = memory.DB_PATH
+memory.DB_PATH = os.path.join(_mem_tmp, "memory.db")
 check("memory 走统一闸门 self", memory.is_crisis_text("我不想活了"))
 check("memory 走统一闸门 threat", memory.is_crisis_text("他打我了"))
 check("memory 否定放行", not memory.is_crisis_text("我不会自杀的"))
 check("add_fact 拒危机文本", memory.add_fact("fact", "我想自杀") is False)
+memory.DB_PATH = _orig_mem_db
+shutil.rmtree(_mem_tmp, ignore_errors=True)
 
 
 # --------------------------------------------------------------- offline
@@ -983,6 +990,23 @@ check("i18n 字典含分享链接/朗读/新的一次（此前漏条目）",
       '"分享链接"' in _i18n_src and '"朗读"' in _i18n_src and '"新的一次"' in _i18n_src)
 check("olivia-ui 日期语言感知（uiLang）",
       "uiLang" in _js_src and "toLocaleDateString" in _js_src)
+
+# ------------------------------------------------------- 数据层 env 覆盖
+# 测试隔离：黑盒套件的 /api/chat 会把测试会话写进真实 memory.db——
+# 六个数据层模块支持 OLIVIA_*_DB / OLIVIA_*_DIR env 覆盖指向临时目录，
+# 套件从此自足，不污染开发者数据。锁住覆盖机制存在。
+_mem_src = open(os.path.join(AGENT, "memory.py"), encoding="utf-8").read()
+check("memory 支持 OLIVIA_MEMORY_DB env 覆盖（测试隔离）",
+      'os.environ.get("OLIVIA_MEMORY_DB")' in _mem_src)
+check("archive 支持 OLIVIA_ARCHIVE_DIR env 覆盖（测试隔离）",
+      "OLIVIA_ARCHIVE_DIR" in open(os.path.join(AGENT, "archive.py"),
+                                  encoding="utf-8").read())
+check("scheduler/watchers/plugin_kb/goals 支持 env DB 覆盖（测试隔离）",
+      all(v in open(os.path.join(AGENT, m), encoding="utf-8").read()
+          for m, v in (("scheduler.py", "OLIVIA_SCHEDULER_DB"),
+                      ("watchers.py", "OLIVIA_WATCHERS_DB"),
+                      ("plugin_kb.py", "OLIVIA_KB_DB"),
+                      ("goals.py", "OLIVIA_GOALS_DB"))))
 
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
