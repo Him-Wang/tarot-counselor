@@ -53,6 +53,7 @@
 - `run-olivia.bat` 同样写死本机绝对路径（`C:\Users\wbhh\Documents\...` 与 Python39 全路径），双击即坏——改用 `%~dp0` 定位脚本目录、Python 优先 PATH 再试常见安装位置；白盒新增两条「启动脚本不含写死用户目录」断言防回归。
 - 视觉桥 key 曾明文落盘（`agent/data/plugins.json`，SECURITY.md/ARCHITECTURE 自认）——与主配置对齐：`plugin_vision.save_config` 经 `secret_store.protect` 加密、读取回明文、旧明文透明可读（下次保存自动迁移），Windows 走 DPAPI；SECURITY.md / ARCHITECTURE.md / SELF_HOSTING.md 的「明文」表述同步改写，白盒新增五条断言（密文落盘 / 回明文 / 旧明文兼容 / 打码不含明文）。
 - `config.example.json` 停在早期键集（缺 protocol / language / 模式开关 / 历史与预算键），照它抄配置会丢一半当前默认值——与 `DEFAULT_CONFIG` 键集对齐；`backup_crypto.py` 文档字符串的 PBKDF2 轮数同步为 60 万（代码早已是 600000，文档停在 20 万）；白盒新增两条断言（键集一致 / api_key 留空）。
+- 黑盒新增两阶段抽牌仪式序列断言（meditate → cards → 固定提问 → done）：此前各事件单独验过，但整条 SSE 序列没锁过——缺一环前端节奏就断，实测序列完整；`scheduler._fire_toast` 清掉未使用的 `PSModulePath` 死变量。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

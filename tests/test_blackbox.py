@@ -199,6 +199,20 @@ try:
     check("抽牌轮不触发安全闸门", not [e for e in evs4 if "safety" in e])
     check("chat 抽牌是真随机（无 seed 字段、标记 random）",
           all_cards and "seed" not in all_cards[-1] and all_cards[-1].get("random") is True)
+    # 两阶段抽牌仪式序列：引导语 → 牌面 → 固定提问 → done（缺一环前端节奏就断）
+    seq = []
+    for e in evs4:
+        if "meditate" in e:
+            seq.append("meditate")
+        elif "cards" in e and isinstance(e.get("cards"), dict):
+            seq.append("cards")
+        elif "done" in e:
+            seq.append("done")
+    ask_text = "".join(e.get("token", "") for e in evs4 if "token" in e)
+    check("两阶段抽牌仪式序列完整（meditate→cards→done）",
+          seq[:3] == ["meditate", "cards", "done"], str(seq[:5]))
+    check("抽牌后固定提问（ASK_AFTER_DRAW）", "你有什么问题" in ask_text,
+          ask_text[:60])
 
     # ---------------------------------------------------- 一键真随机端点黑盒
     status, raw = http_post_json("/api/random-draw", {
