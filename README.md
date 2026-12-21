@@ -158,7 +158,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 ## 界面：桌面三栏 / 窄屏单栏，两套独立布局
 
-正式界面在 `agent/static/`，设计系统以 `design-tokens.css`（暗色星象 + 香槟金 + 宋体）为唯一来源。
+正式界面在 `agent/static/`。基础设计变量（色板 / 字体族 / 圆角）以 `design-tokens.css`（暗色星象 + 香槟金 + 宋体）为唯一来源；组件级变量——字号补充档（`--fs-11/15/20/28/32`）、布局尺寸（`--rail/--aside/--chat-max`）、语义色（`--surface/--warn-ink`）——在 `ui-app.css` 的 `:root` 里定义，别名（`--serif: var(--font-serif)`、`--r-xs: var(--radius-xs)`）转发基础变量，两层无漂移。
 
 - **宽屏（>720px）**：左轨导航 + 中栏对话/工作区 + 右栏上下文。牌阵按 `spreads.py` 里登记的**真实坐标**摆放（39 个牌阵的 `cols × rows` 与每牌位 `(col,row)`，横放牌另有标记），不是平铺成一行。
 - **窄屏（≤720px）**：完全独立的一套——单栏纵向滚动，底部 7 格标签栏（对话 / 抽牌 / 解读 / 牌阵库 / 关怀 / 档案 / 设置），今日一牌常驻左下角点开即看；右栏内容回到正文流。安卓端按这套窄屏思路做原生多 Activity 布局（`android/`，免 Gradle 构建），不依赖电脑服务。

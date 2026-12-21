@@ -1040,6 +1040,15 @@ _ui_tokens = open(os.path.join(AGENT, "static", "ui-tokens.css"),
 check("ui-tokens.css 转发 design-tokens.css（单一来源）",
       "@import" in _ui_tokens and "design-tokens.css" in _ui_tokens)
 
+# 组件级别名层（ui-app.css :root）：--serif/--r-xs 等必须转发基础变量
+# （var(--font-serif)/var(--radius-xs)），两层无漂移；新增档（--fs-11 等）
+# 属组件级补充，design-tokens.css 不必重复。
+_ui_app = open(os.path.join(AGENT, "static", "ui-app.css"),
+               encoding="utf-8", errors="replace").read()
+check("ui-app.css 别名层转发基础变量（serif/r-xs 无漂移）",
+      "var(--font-serif)" in _ui_app and "var(--radius-xs)" in _ui_app
+      and "var(--radius-pill)" in _ui_app)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)

@@ -69,6 +69,7 @@
 - 「安全边界与求助资源」链接指向错误：SPA 里指向 `#/settings`（设置屏只有一行「危机内容优先处理」说明），而 `/safety` 专页（AI 身份披露 + 110/120 热线 + 边界声明）才是语义正确的目的地。改为 `href="/safety" target="_blank"`——新标签打开，手机端也不破坏返回流。
 - 卸载器误杀风险（安全）：`Uninstall.cs` 读 `olivia.pid` 后**不验证进程身份就 Kill**——服务崩溃后 PID 文件残留，操作系统回收该 PID 给无关进程（IDE/浏览器）→ 卸载器误杀用户别的程序。Kill 前验证 `MainModule.FileName` 指向 python.exe（pythonw.exe 同口径），非 python 则跳过 Kill 只删记录；白盒新增断言锁住。
 - 设计系统色板从没到达浏览器：`index.html` 导入的是 `ui-tokens.css`（遗留副本）——A3 WCAG 提亮（gold-dim/muted/muted-2）与字体扩展（Noto Serif CJK SC/STSong）只改了 `design-tokens.css`，**主界面一直在用旧色板**（对比度不足的小字 + 缺字体回退）。`ui-tokens.css` 改为 `@import design-tokens.css` 转发（index.html / sw.js 引用路径不变）；白盒新增断言锁住单一来源。
+- README 界面段落措辞精确化：设计变量以 design-tokens.css 为唯一来源，但组件级变量（字号补充档 `--fs-11/15/20/28/32`、布局尺寸 `--rail/--aside/--chat-max`、语义色）在 `ui-app.css` 的 `:root` 定义，别名层转发基础变量——两层无漂移。白盒新增断言锁住别名转发。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 
