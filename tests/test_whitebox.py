@@ -799,6 +799,19 @@ except Exception:
 check("pyproject 版本号可解析（与 manifest 同源）",
       bool(_pkg_ver), repr(_pkg_ver))
 
+# ------------------------------------------------------- 启动脚本可移植性
+# run-olivia.bat / android/build.ps1 曾写死本机绝对路径（C:\Users\wbhh\…），
+# 换机器双击即坏。启动脚本必须用相对/环境变量定位。
+_run_bat = open(os.path.join(_REPO, "run-olivia.bat"), encoding="utf-8", errors="replace").read()
+check("run-olivia.bat 不含写死的用户目录",
+      "C:\\\\Users\\\\" not in _run_bat and "wbhh" not in _run_bat
+      and "%~dp0" in _run_bat, repr(_run_bat[:80]))
+_android_ps1 = open(os.path.join(_installer_dir and _REPO, "android", "build.ps1"),
+                    encoding="utf-8", errors="replace").read()
+check("android build.ps1 不含写死的用户目录",
+      "wbhh" not in _android_ps1 and "C:\\\\Users\\\\wbhh" not in _android_ps1,
+      repr(_android_ps1[:80]))
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)
