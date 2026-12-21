@@ -1060,6 +1060,12 @@ check("mcp_server search_knowledge 透传 lang",
       "args.get(\"lang\")" in open(os.path.join(AGENT, "mcp_server.py"),
                                 encoding="utf-8").read())
 
+# server 两处 tools.execute 都必须传 lang（主轮 + 解读轮只读工具——
+# 解读轮补查资料时英文界面此前拿中文文档）。
+_server_exec = open(os.path.join(AGENT, "server.py"), encoding="utf-8").read()
+check("server 两处 tools.execute 均传 lang（主轮+解读轮）",
+      _server_exec.count("tools.execute(name, args, lang=_lang(cfg))") == 2)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)

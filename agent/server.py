@@ -1515,7 +1515,7 @@ class Handler(BaseHTTPRequestHandler):
                                 args = json.loads(c["arguments"]) if c.get("arguments") else {}
                             except Exception:
                                 args = {}
-                            result = tools.execute(name, args)
+                            result = tools.execute(name, args, lang=_lang(cfg))
                             emit({"tool": tools.summary(name, result)})
                             if name == "draw_cards" and result.get("ok"):
                                 turn_draw = result
