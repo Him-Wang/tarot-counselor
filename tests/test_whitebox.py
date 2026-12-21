@@ -928,6 +928,22 @@ for _xml_name, _css_name in (("gold_dim", "gold-dim"),
           _xml_m is not None and _css_v is not None and _xml_m.group(1).upper() == _css_v,
           "xml=%s css=%s" % (_xml_m and _xml_m.group(1), _css_v))
 
+# dimens：间距与圆角必须与 CSS 1:1（字号是有意的平台适配，注释已改写）
+_dimens_xml = open(os.path.join(_REPO, "android", "res", "values",
+                                "dimens.xml"), encoding="utf-8").read()
+_d_css = dict(_re2.findall(r"--(sp-\d):\s*(\d+)px", _tok_css))
+_d_xml = dict(_re2.findall(r'<dimen name="(sp_\d)">(\d+)dp', _dimens_xml))
+check("安卓间距刻度与 CSS sp 变量 1:1",
+      {k.replace("-", "_"): v for k, v in _d_css.items()} == _d_xml,
+      "xml=%r css=%r" % (_d_xml, _d_css))
+_r_css = dict(_re2.findall(r"--(radius-[a-z]+):\s*(\d+)px", _tok_css))
+_r_xml = dict(_re2.findall(r'<dimen name="(radius_[a-z]+)">(\d+)dp', _dimens_xml))
+def _norm_radius(d):
+    return {k.replace("-", "_"): v for k, v in d.items()}
+check("安卓圆角刻度与 CSS radius 变量 1:1",
+      _norm_radius(_r_xml) == _norm_radius(_r_css),
+      "xml=%r css=%r" % (_r_xml, _r_css))
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

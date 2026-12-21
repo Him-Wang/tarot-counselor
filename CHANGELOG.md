@@ -59,6 +59,7 @@
 - `DataManager.saveSession` / `saveMemory` 双重插入：`execSQL` 已插入真实行，随后 `d.insert(..., null, null)` 又补一条全 NULL 的空行——每条会话/记忆都留垃圾行、列表读取时多一行空数据。改为 ContentValues 单插；白盒新增两条断言（无 execSQL INSERT / ContentValues 单插）。安卓 res 资源引用（7 layout / 54 id / 18 color / 11 drawable）与 data.json（78 牌名、39 牌阵、牌图）与 web 端全量比对一致。
 - `DrawEngine` 用 `java.util.Random`（可预测的 LCG，默认 nanoTime 种子）——与 web 端「OS 内核熵真随机、不可复现」的核心声明不符。改为 `java.security.SecureRandom`；白盒新增断言锁住。顺手清掉 `LlmClient` 里未使用的 `esc()` 死方法。
 - 安卓色板漂移：`android/res/values/colors.xml` 自称「逐条对应 design-tokens.css」，但 gold-dim / muted / muted-2 停在提亮前旧值（CSS 的 A3 WCAG 调整没同步过来）。三处修正对齐；白盒新增三条断言锁住同源。layout XML 里 27 色 / 38 dimens 的 @color/@dimen 引用全部可解析。
+- `dimens.xml` 注释失实：自称「字号阶梯对应 fs 变量」1:1，实际 Android 多出 11/15/17/20/22 细分档、CSS 的 21px 近似对应 22sp（两端不完全对齐，属有意的平台适配）——注释改写为诚实描述；实测间距（sp 1:1）与圆角（radius 1:1）确实一致，白盒新增两条断言锁住。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

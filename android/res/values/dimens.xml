@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Olivia 设计变量 · 尺寸
-  字号阶梯对应 design-tokens.css 的 fs 变量；间距对应 sp 变量；圆角对应 radius 变量。
+  间距对应 design-tokens.css 的 sp 变量（1:1），圆角对应 radius 变量（1:1）。
+  字号以 CSS 的 fs 阶梯为基准，Android 侧多出 11/15/17/20/22 几个细分档
+  （TabBar 11sp、次级标题 17sp、正文 20sp 等），CSS 的 21px 近似对应这里的
+  22sp——两端不完全 1:1，属有意的平台适配。
   布局里用 @dimen/*，不要再写字面 dp/sp。
 -->
 <resources>
