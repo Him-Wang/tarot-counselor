@@ -968,6 +968,22 @@ check("restoreHome 清除 share-view 残留（点「回到我的 Olivia」不残
       "share-view" in _js_src and "restoreHome" in _js_src
       and "removeChild" in _js_src)
 
+# ------------------------------------------------------- i18n 覆盖完整性
+# 浏览器实测：顶栏按钮/侧栏导航/composer 图标按钮/aria-label/动态日期
+# 此前漏翻（SELECTOR 不覆盖、字典缺条目）。锁住选择器与 aria 表。
+_i18n_src = open(os.path.join(AGENT, "static", "i18n.js"),
+                 encoding="utf-8", errors="replace").read()
+check("i18n SELECTOR 覆盖顶栏按钮与侧栏导航",
+      ".topbar-right button" in _i18n_src and ".nav-item" in _i18n_src)
+check("i18n SELECTOR 覆盖 aria-label 节点",
+      "[aria-label]" in _i18n_src)
+check("i18n ARIA_LABELS 覆盖图标按钮（无障碍一致性）",
+      '"发送": "Send"' in _i18n_src and '"换牌阵": "Change spread"' in _i18n_src)
+check("i18n 字典含分享链接/朗读/新的一次（此前漏条目）",
+      '"分享链接"' in _i18n_src and '"朗读"' in _i18n_src and '"新的一次"' in _i18n_src)
+check("olivia-ui 日期语言感知（uiLang）",
+      "uiLang" in _js_src and "toLocaleDateString" in _js_src)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

@@ -215,6 +215,26 @@
     "离线整理": "Offline digest",
     "会话簿": "Sessions",
     "分享图": "Share image",
+    "分享链接": "Share link",
+    "朗读": "Read aloud",
+    "新的一次": "New reading",
+    "撤回重选": "Undo & redraw",
+    "对话": "Chat",
+    "抽牌": "Draw",
+    "这副牌在读": "Reading this deck",
+    "牌阵库": "Spreads",
+    "关怀": "Care",
+    "占卜档案": "Archive",
+    "设置": "Settings",
+    "牌桌": "Table",
+    "档案": "Records",
+    "今日一牌": "Today's card",
+    "今晚 · 新的对话": "Tonight · a new conversation",
+    "晚上好。牌在抽屉里， 不用急着抽——先说说今天。":
+      "Good evening. The cards are in the drawer — no rush. Tell me about your day first.",
+    "说得慢一点也没关系，我在。": "Take your time — I'm here.",
+    "模型": "Model",
+    "只在这台机器": "Only on this machine",
     "知识库": "Notes",
     "记忆": "Memory",
     "牌义": "Meanings",
@@ -269,12 +289,19 @@
      已随旧界面一起移除。 */
   var SELECTOR = [
     ".topbar h1",
+    ".topbar-right button",
+    ".greeting .sub",
+    ".nav-item",
+    ".rail-sec",
+    ".rth .k",
+    ".foot-note .k",
     ".field > span",
     ".m-bar span",
     ".aside-h h2",
     ".sg-h",
     ".sg-acts button",
     ".ov-acts button",
+    ".composer-bar button",
     ".setting > div > b",
     ".setting > div > span",
     ".check > span",
@@ -285,8 +312,21 @@
     "#offlineChip",
     "#prophecyChip",
     "#composerTip",
+    "#homeMeta",
     "[data-i18n]"
   ].join(", ");
+
+  /* aria-label 翻译：图标按钮（发送/换牌阵/收起栏）没有可见文本，英文模式下
+     屏幕阅读器仍应读到英文。 */
+  var ARIA_LABELS = {
+    "输入消息": "Message",
+    "发送": "Send",
+    "换牌阵": "Change spread",
+    "收起左栏": "Collapse sidebar",
+    "收起右栏": "Collapse side panel",
+    "发一张图": "Attach an image",
+    "关闭": "Close"
+  };
 
   function apply(lang) {
     var en = String(lang || "zh").toLowerCase().indexOf("en") === 0;
@@ -310,6 +350,17 @@
       if (!el2) continue;
       if (!el2.dataset.zhTitle) el2.dataset.zhTitle = TITLES[id][0];
       el2.title = en ? TITLES[id][1] : el2.dataset.zhTitle;
+    }
+    var ariaEls = document.querySelectorAll("[aria-label]");
+    for (var j = 0; j < ariaEls.length; j++) {
+      var a = ariaEls[j];
+      if (!a.dataset.zhAria) a.dataset.zhAria = a.getAttribute("aria-label") || "";
+      var ak = a.dataset.zhAria;
+      if (en && ARIA_LABELS[ak]) {
+        a.setAttribute("aria-label", ARIA_LABELS[ak]);
+      } else if (ARIA_LABELS[ak]) {
+        a.setAttribute("aria-label", ak);
+      }
     }
     var imgBtn = document.querySelector(".icon-btn[title]");
     if (imgBtn && imgBtn.title === "发一张图") {

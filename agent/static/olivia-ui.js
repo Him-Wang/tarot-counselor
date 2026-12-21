@@ -11,6 +11,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var uiLang = 'zh';   // 界面语言（applyI18n 时更新），动态日期按它格式化
   var nowTime = function () {
     var d = new Date();
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -1292,6 +1293,7 @@
     } catch (e) { console.warn('[olivia] settings failed', e); }
   }
   function applyI18n(lang) {
+    uiLang = lang || 'zh';
     if (window.OliviaI18n) window.OliviaI18n.apply(lang);
   }
   function initSettings() {
@@ -1702,11 +1704,18 @@
 
     // 日期
     $('railTodayDate').textContent = todayStr();
-    $('daymark').textContent = new Date().getMonth() + 1 + ' 月 ' + new Date().getDate() + ' 日';
 
     await loadConfig();
     await loadDeck();
     refreshDaily();
+    // 语言确定后再渲染日期（英文格式按 uiLang）
+    var dm = $('daymark');
+    if (dm) {
+      var d2 = new Date();
+      dm.textContent = uiLang === 'en'
+        ? d2.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+        : (d2.getMonth() + 1) + ' 月 ' + d2.getDate() + ' 日';
+    }
     /* routeFromHash 上面已经按 hash 渲染过屏，这里不再重复 showScreen */
   }
 
