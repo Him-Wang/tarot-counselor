@@ -200,7 +200,8 @@ def search_notes(query, top_k=3, max_chars=4000):
         score += (r["pinned"] or 0) * 2
         if score:
             scored.append((score, r))
-    scored.sort(key=lambda x: -x[0])
+    # 次级键 -id：同分时按新→旧稳定排序（与 memory.context 同一口径）。
+    scored.sort(key=lambda x: (-x[0], -(x[1]["id"] or 0)))
 
     parts, ids, total = [], [], 0
     for _sc, r in scored:
