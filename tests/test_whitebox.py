@@ -265,8 +265,9 @@ check("无牌对话引导不越界",
 _off_en = tools.draw_cards_random("三张", "q", lang="en")
 _off_en_text = offline.compose(_off_en, "q", lang="en")
 check("英文整理含 Offline digest 标识", "[Offline digest]" in _off_en_text)
-check("英文整理拆出 Core 与 Upright",
-      "Core:" in _off_en_text and "Upright:" in _off_en_text
+check("英文整理拆出 Core 与方位标签",
+      "Core:" in _off_en_text
+      and ("Upright:" in _off_en_text or "Reversed:" in _off_en_text)
       and "Traditional meaning" in _off_en_text)
 check("英文整理方位用 Upright/Reversed",
       "Upright" in _off_en_text or "Reversed" in _off_en_text)
@@ -851,6 +852,26 @@ check("config.example.json 键集与 DEFAULT_CONFIG 一致",
           sorted(set(_default_cfg) - set(_example_cfg))))
 check("config.example.json 的 api_key 留空（不带真密钥）",
       str(_example_cfg.get("api_key", "")).strip() == "")
+
+# ------------------------------------------------------- 英文危机链路
+# 英文界面的危机闸门：detect 认英文类别 → response_for(lang=en) 给英文文案
+# （含国际通用紧急号码指引，不硬编码大陆 110/120）。
+_en_crisis = [
+    ("I want to kill myself", "self"),
+    ("he beats me every night", "threat"),
+    ("I was raped", "threat"),
+    ("I want to rape her", "sexual-harm"),
+]
+for _text, _kind in _en_crisis:
+    _det = safety.detect(_text)
+    check("英文危机 detect(%r) → %s" % (_text, _kind), _det == _kind, "got %r" % _det)
+    _resp = safety.response_for(_kind, lang="en")
+    check("英文危机回应为英文文案（%s）" % _kind,
+          bool(_resp) and "911" in _resp or "112" in _resp or "999" in _resp,
+          repr(_resp)[:80])
+_en_zh = safety.response_for("self", lang="zh")
+check("中文危机回应仍走中文文案", "110" in _en_zh, repr(_en_zh)[:60])
+check("英文回应不硬编码大陆热线", "110" not in safety.response_for("self", lang="en"))
 
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
