@@ -944,6 +944,22 @@ check("安卓圆角刻度与 CSS radius 变量 1:1",
       _norm_radius(_r_xml) == _norm_radius(_r_css),
       "xml=%r css=%r" % (_r_xml, _r_css))
 
+# ------------------------------------------------------- 分享深链前端接线
+# docs/SHARE.md 声称「分享链接」按钮 + ?reading= 只读查看器，但 SPA 重写时
+# 整条丢了（旧 app.js 有）。锁住：按钮存在、编码/解码函数、boot 优先挂查看器。
+_html_idx = open(os.path.join(AGENT, "index.html"), encoding="utf-8").read()
+check("index.html 有「分享链接」按钮", 'id="shareLinkBtn"' in _html_idx)
+_js_src = open(os.path.join(AGENT, "static", "olivia-ui.js"),
+                encoding="utf-8", errors="replace").read()
+check("olivia-ui.js 有 exportShareLink（编码 o1. token）",
+      "function exportShareLink" in _js_src and "b64urlEncodeJson" in _js_src)
+check("olivia-ui.js 有 mountShareViewer（只读查看器）",
+      "function mountShareViewer" in _js_src and "?reading=" in _js_src)
+check("boot 优先挂分享查看器（?reading= 存在即不进会话）",
+      "get('reading')" in _js_src and "mountShareViewer(q)" in _js_src)
+check("分享链接按钮接线 onclick",
+      "shareLinkBtn.onclick = exportShareLink" in _js_src)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

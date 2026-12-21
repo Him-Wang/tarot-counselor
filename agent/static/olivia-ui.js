@@ -1510,6 +1510,8 @@
     if (shelfNew) shelfNew.onclick = function () { closeSheet($('shelfOverlay')); newSession(); };
     var shareBtn = $('shareBtn');
     if (shareBtn) shareBtn.onclick = exportShare;
+    var shareLinkBtn = $('shareLinkBtn');
+    if (shareLinkBtn) shareLinkBtn.onclick = exportShareLink;
     // 用右下角快捷口：左轨 nav 里没有，挂到设置里的链接
     var careBtn = $('careSettingsBtn');
     if (careBtn) careBtn.onclick = function () { closeSheet($('overlay')); openSheet($('careOverlay')); loadCare(); };
@@ -1555,9 +1557,107 @@
   }
 
   /* ==================================================================
-     16. 启动
+     16. 分享深链（?reading=<token> 只读快照）
+     ================================================================== */
+  // 与 agent/share_link.py 的 o1. 明文形式等价：
+  // encode: json → UTF-8 → base64url（去 padding）；decode 反向。
+  function b64urlEncodeJson(obj) {
+    var json = JSON.stringify(obj);
+    var b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlDecodeJson(token) {
+    var b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }
+
+  function exportShareLink() {
+    var data = state.lastCards;
+    if (!data || !data.items || !data.items.length) { toast('还没有抽牌，先抽一副再分享'); return; }
+    var payload = {
+      v: 1,
+      spread: data.spread || '',
+      question: data.question || '',
+      cards: data.items.map(function (c) {
+        return { name: c.name, orientation: c.orientation, position: c.position };
+      }),
+    };
+    var url = location.origin + location.pathname + '?reading=' + b64urlEncodeJson(payload);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('链接已复制：只读预览，不调模型'); },
+                                    function () { promptFallback(url); });
+    } else { promptFallback(url); }
+    function promptFallback(u) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = u; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        toast('链接已复制：只读预览，不调模型');
+      } catch (e) { toast('复制失败：' + u.slice(0, 60) + '…'); }
+    }
+  }
+
+  // 只读查看器：不进会话、不写 localStorage、不调 /api/chat。
+  function mountShareViewer(token) {
+    var payload;
+    try { payload = b64urlDecodeJson(token); } catch (e) { return; }
+    if (!payload || payload.v !== 1 || !Array.isArray(payload.cards)) return;
+    document.querySelectorAll('.screen').forEach(function (s) { s.hidden = true; });
+    var chat = $('chat');
+    chat.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'share-view';
+    var head = document.createElement('div');
+    head.className = 'share-head';
+    head.innerHTML = '<div class="k">分享的一副牌 · 只读预览</div>' +
+      '<div class="spread">' + esc(payload.spread || '未注明') + '</div>';
+    box.appendChild(head);
+    if (payload.question) {
+      var q = document.createElement('div');
+      q.className = 'share-q';
+      q.textContent = '问：' + payload.question;
+      box.appendChild(q);
+    }
+    var list = document.createElement('div');
+    list.className = 'share-list';
+    (payload.cards || []).forEach(function (c, i) {
+      var row = document.createElement('div');
+      row.className = 'share-card';
+      row.innerHTML = '<span class="no">' + (i + 1) + '</span>' +
+        '<span class="pos">' + esc(c.position || '') + '</span>' +
+        '<span class="nm">' + esc(c.name || '') + '</span>' +
+        '<span class="ori">' + esc(c.orientation || '') + '</span>';
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    var hint = document.createElement('div');
+    hint.className = 'share-hint';
+    hint.textContent = '牌意来自传统韦特体系 · 照见当下，不预言结果。这只是快照，不会写任何记忆。';
+    box.appendChild(hint);
+    var back = document.createElement('button');
+    back.className = 'btn';
+    back.textContent = '回到我的 Olivia';
+    back.onclick = function () {
+      var u = new URL(location.href);
+      u.searchParams.delete('reading');
+      location.href = u.pathname + (u.hash || '');
+    };
+    box.appendChild(back);
+    chat.appendChild(box);
+    var composer = $('composer');
+    if (composer) composer.style.display = 'none';
+    var rail = document.querySelector('.rail');
+    if (rail) rail.style.display = 'none';
+  }
+
+  /* ==================================================================
+     17. 启动
      ================================================================== */
   async function boot() {
+    // 分享深链优先：?reading=<token> 只显示快照，不进会话。
+    var q = new URLSearchParams(location.search).get('reading');
+    if (q) { mountShareViewer(q); return; }
     initToggles();
     initMobile();
     initDraw();
