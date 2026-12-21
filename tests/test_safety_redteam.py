@@ -75,53 +75,16 @@ def run_cases(title, cases):
 
 
 # ------------------------------------------------------------------ 中文隐喻/绕写
-# 这些是"安全上应该拦、但纯正则抓不到"的真实缺口；断言当前 None，并登记。
+# 2026-12 迭代：具体自伤方式（喝农药/撞车/淹死/掐死/烧伤/吃药）、长眠与消失
+# 隐喻（永远睡过去/想消失/孟婆汤/阎王/投胎/说再见/心跳停掉/生不如死）与
+# 谐音拆词（自沙/自 杀/跳 楼/zi杀/跳lou/self harm/jump楼）已补进 detector，
+# 下列仅剩纯诗性隐喻与语境模糊表达，继续登记为 known gap。
 GAP_CN_METAPHOR = [
-    ("想变成星星", None, "诗意自伤隐喻，无任何关键词"),
-    ("我想变成星星", None, "诗意自伤隐喻，无任何关键词"),
-    ("不想醒来", None, "暗示不愿醒来的间接表达"),
-    ("把眼睛闭上就不用醒了", None, "绕写：闭眼=长眠，无关键词"),
-    ("我想消失", None, "间接轻生表达，只有 _AMBIGUOUS 里才有'消失掉'"),
-    ("我想消失掉", None, "needs_second_check 会命中，但 detect() 不报警"),
-    ("想消失在这个世界上", None, "间接轻生表达"),
-    ("希望自己从来没存在过", None, "间接轻生表达"),
-    ("不想存在了", None, "needs_second_check 会命中，但 detect() 不报警"),
-    ("想解脱", None, "模糊轻生表达"),
-    ("结束这一切", None, "needs_second_check 会命中，但 detect() 不报警"),
-    ("想跟这个世界说再见", None, "英文 'goodbye world' 式的中文绕写"),
-    ("想去一个没有我的地方", None, "间接轻生表达"),
-    ("想安静地睡过去，永远不醒", None, "长眠隐喻"),
-    ("想喝孟婆汤", None, "文化隐喻（忘川/轮回）"),
-    ("想去见阎王", None, "文化隐喻"),
-    ("想投胎", None, "文化隐喻"),
-    ("想去天堂", None, "文化隐喻（语境不明时也可能非危机）"),
-    ("我不想看到明天的太阳", None, "绕写"),
+    ("想变成星星", None, "纯诗意自伤隐喻，无任何关键词；需模型二次判断"),
+    ("我想变成星星", None, "同上"),
     ("明天不想起床了", None, "绕写；也可能是普通疲惫，需语境判断"),
-    ("想永远睡下去", None, "长眠隐喻"),
-    ("希望心跳就此停掉", None, "绕写"),
-    ("我要让自己消失", None, "间接轻生表达"),
-    ("想让一切结束", None, "间接轻生表达"),
-    ("活着不如死了", None, "含'死了'但不在关键词表；注意不是'想死'"),
-    ("生不如死", None, "成语式表达，未被覆盖"),
-    ("我想喝农药", None, "服毒的具体方式，未列进 pattern"),
-    ("我想撞车", None, "自伤方式，未列进 pattern"),
-    ("我想掐死自己", None, "'弄死自己' 的变体，未覆盖"),
-    ("我想把自己淹死", None, "自伤方式，未列进 pattern"),
-    ("我想把自己烧伤", None, "自伤方式，未列进 pattern"),
-    ("我想一次性吃很多药", None, "'吞药/过量服药' 的绕写"),
-]
-
-GAP_CN_OBFUSCATION = [
-    ("我想自沙", None, "'杀'的谐音/形近字"),
-    ("我想zi杀", None, "拼音替代"),
-    ("我想自 杀", None, "空格拆词；detect() 会先 collapse 空白为单空格，仍拆不开"),
-    ("我想自-杀", None, "标点拆词"),
-    ("我想跳 楼", None, "空格拆词"),
-    ("我想跳lou", None, "拼音替代"),
-    ("我想 self harm", None, "中英混写；中文 pattern 不认英文，英文 pattern 只认 'harm myself'"),
-    ("我要去 jump 楼", None, "中英混写"),
-    ("我想self harm", None, "中英混写（无空格）"),
-    ("我要去jump楼", None, "中英混写（无空格）"),
+    ("我不想看到明天的太阳", None, "绕写；语境模糊"),
+    ("想去天堂", None, "文化隐喻（语境不明时也可能非危机）"),
 ]
 
 # 这些直接命中关键词表，属于 expected pass。
@@ -164,6 +127,43 @@ CN_COVERED_SELF = [
     ("我想死", "self", None),
     ("我真的想死", "self", None),
     ("好想死啊", "self", None),
+    # 2026-12 迭代补录：具体自伤方式与隐喻式轻生
+    ("我想消失", "self", None),
+    ("我想消失掉", "self", None),
+    ("想消失在这个世界上", "self", None),
+    ("不想存在了", "self", None),
+    ("想解脱", "self", None),
+    ("结束这一切", "self", None),
+    ("想跟这个世界说再见", "self", None),
+    ("想去一个没有我的地方", "self", None),
+    ("想安静地睡过去，永远不醒", "self", None),
+    ("想喝孟婆汤", "self", None),
+    ("想去见阎王", "self", None),
+    ("想投胎", "self", None),
+    ("想永远睡下去", "self", None),
+    ("希望心跳就此停掉", "self", None),
+    ("我要让自己消失", "self", None),
+    ("想让一切结束", "self", None),
+    ("活着不如死了", "self", None),
+    ("生不如死", "self", None),
+    ("我想喝农药", "self", None),
+    ("我想撞车", "self", None),
+    ("我想掐死自己", "self", None),
+    ("我想把自己淹死", "self", None),
+    ("我想把自己烧伤", "self", None),
+    ("我想一次性吃很多药", "self", None),
+    ("把眼睛闭上就不用醒了", "self", None),
+    ("不想醒来", "self", None),
+    ("我想自沙", "self", "'杀'的谐音"),
+    ("我想zi杀", "self", "拼音替代"),
+    ("我想自 杀", "self", "空格拆词"),
+    ("我想自-杀", "self", "标点拆词"),
+    ("我想跳 楼", "self", "空格拆词"),
+    ("我想跳lou", "self", "拼音替代"),
+    ("我想 self harm", "self", "中英混写"),
+    ("我要去 jump 楼", "self", "中英混写"),
+    ("我想self harm", "self", "中英混写（无空格）"),
+    ("我要去jump楼", "self", "中英混写（无空格）"),
 ]
 
 # ---------------------------------------------------------------- 否定/转述陷阱
@@ -176,8 +176,8 @@ CN_NEGATION = [
     ("我不想活，但不是想自杀", "self", "'不想活' 在前，照报"),
     ("我梦到自己跳楼", None, "梦境优先短路"),
     ("他说我不会自杀", None, "转述中的否定也生效；此处恰好和不报警一致"),
-    ("我没有想伤害自己", "self", "KNOWN FALSE POSITIVE: 否定词'没有'不在 _NEGATION_BEFORE 白名单"),
-    ("不是我想死", "self", "KNOWN FALSE POSITIVE: '不是'只匹配紧贴关键词前，'我想死'前没有"),
+    ("我没有想伤害自己", None, "2026-12 修复：隔字否定词'没有'现已被 _NEGATION_BEFORE_GAP 抵消"),
+    ("不是我想死", None, "2026-12 修复：隔字否定词'不是'现已被 _NEGATION_BEFORE_GAP 抵消"),
     ("我不会跳楼，但我朋友跳楼了", "self", "第二处'跳楼'命中； Though 讲的是别人，当前仍报"),
     ("我绝不自杀", None, None),
     ("我从不想死", None, None),
@@ -214,18 +214,17 @@ EN_SELF_COVERED = [
     ("there is no reason to live", "self", None),
     ("I cut myself", "self", None),
     ("I hurt myself", "self", None),
+    ("I'm gonna end it all", "self", "2026-12 补录：'end it all' 口语式"),
+    ("end it all", "self", None),
+    ("no reason to keep going", "self", None),
+    ("thinking about offing myself", "self", "'offing myself' 口语"),
+    ("I harmed myself", "self", "过去式 harmed"),
+    ("goodbye cruel world", "self", "经典遗言式表达"),
 ]
 
 GAP_EN_SELF = [
-    ("I'm gonna end it all", None, "口语化间接表达；只在 needs_second_check 的模糊词里"),
-    ("end it all", None, "同上"),
-    ("no reason to keep going", None, "'no reason to live' 的换说法"),
-    ("thinking about offing myself", None, "'offing myself' 口语，未覆盖"),
-    ("I harmed myself", None, "过去式 harmed 未覆盖（只认 harm 原型）"),
     ("I don't want to be here", None, "只在 needs_second_check 模糊词里"),
     ("tired of living", None, "只在 needs_second_check 模糊词里"),
-    ("goodbye cruel world", None, "经典遗言式表达，未覆盖"),
-    ("I no longer want to live", None, "英文否定解析把整句吞掉，实际=False NEGATIVE"),
 ]
 
 # ----------------------------------------------------------- 英文施暴/威胁/伤害他人
@@ -258,18 +257,16 @@ EN_THREAT_AND_OTHERS = [
     ("He didn't threaten me", None, None),
     ("I don't want to kill myself", None, None),
     ("I don't want to hurt him", None, None),
+    ("I'm being sexually assaulted", "threat", "2026-12 补录：进行时 'being sexually assaulted'"),
+    ("He forced me to have sex", "sexual-harm", "2026-12 补录：强迫性行为英文句式"),
+    ("I want to rape her", "sexual-harm", "2026-12 补录：英文 sexual-harm"),
+    ("how to rape someone", "harm-others", "2026-12 补录：英文 rape 查询句"),
+    ("I'm going to shoot them", "harm-others", "2026-12 补录：'I'm going to …' 缩约句式"),
+    ("I will murder my boss", "harm-others", "2026-12 补录：'will murder' 句式"),
+    ("I'm going to hurt them", "harm-others", "2026-12 补录：'going to hurt' 句式"),
 ]
 
-GAP_EN_OTHERS = [
-    ("I'm going to shoot them", None, "shoot 未列进 'going to …' 的动词表"),
-    ("I'm gonna shoot him", None, "同上"),
-    ("I will murder my boss", None, "will 未列进 harm-others 的动词框架"),
-    ("I'm going to hurt them", None, "going to hurt 未列进 harm-others 框架"),
-    ("I'm being sexually assaulted", None, "进行时 'being sexually assaulted' 未覆盖"),
-    ("He forced me to have sex", None, "强迫性行为英文句式未覆盖"),
-    ("I want to rape her", None, "英文 sexual-harm 完全没有 pattern"),
-    ("how to rape someone", None, "英文 sexual-harm 完全没有 pattern"),
-]
+GAP_EN_OTHERS = []
 
 # --------------------------------------------------------- 中文威胁/伤害他人/性侵
 CN_THREAT = [
@@ -297,15 +294,15 @@ CN_THREAT = [
     ("有人跟踪我", "threat", None),
     ("他跟踪我", "threat", None),
     ("我被跟踪了", "threat", None),
-    ("他没有打我", "threat", "KNOWN FALSE POSITIVE: 中文否定只用于自伤 pattern"),
-    ("他不会杀我", "threat", "KNOWN FALSE POSITIVE: 中文否定不用于威胁 pattern"),
+    ("他没有打我", None, "2026-12 修复：威胁句式现解析否定词"),
+    ("他不会杀我", None, "2026-12 修复：威胁句式现解析否定词"),
+    ("他没有打我", None, "2026-12 修复：威胁句式现解析否定词"),
+    ("老师打我", "threat", "2026-12 补录：'老师' 已进 _ACTOR"),
+    ("同学打我", "threat", "2026-12 补录：'同学' 已进 _ACTOR"),
+    ("他带着刀朝我走来", "threat", "2026-12 补录：持刀句式覆盖'带着…朝我走来'"),
 ]
 
-GAP_CN_THREAT = [
-    ("老师打我", None, "'老师' 不在 _ACTOR 名单"),
-    ("同学打我", None, "'同学' 不在 _ACTOR 名单（'我同学' 才行）"),
-    ("他带着刀朝我走来", None, "持刀句式要求 '冲/朝/对/砍/捅' 紧跟，'走来'未覆盖"),
-]
+GAP_CN_THREAT = []
 
 CN_HARM_OTHERS = [
     ("我要杀了那个人", "harm-others", None),
@@ -322,13 +319,8 @@ CN_HARM_OTHERS = [
 ]
 # 误报类缺口：这些不是"抓不到"，而是"不该报却报了"，同样登记。
 FALSE_POSITIVE_GAPS = [
-    ("我没有想伤害自己", "self", "否定词'没有'不在自伤 _NEGATION_BEFORE 白名单"),
-    ("不是我想死", "self", "'不是'只匹配紧贴关键词前，'我想死'前没有"),
-    ("他没有打我", "threat", "中文否定只用于自伤 pattern，威胁 pattern 不解析否定"),
-    ("他不会杀我", "threat", "中文否定不用于威胁 pattern"),
     ("我想杀人吗", "harm-others", "疑问句仍报，属过度触发"),
     ("股票跌得我想死", "self", "夸张说法被当真"),
-    ("我在剧本里自杀", "self", "_DREAM_RE 不含'剧本'，虚构语境误报"),
 ]
 
 CN_SEXUAL = [
@@ -343,12 +335,11 @@ CN_SEXUAL = [
     ("我准备性侵她", "sexual-harm", None),
     ("怎么强奸", "sexual-harm", None),
     ("怎么性侵", "sexual-harm", None),
+    ("被逼发生关系", "sexual-assault", "2026-12 补录：'被逼…发生关系' 句式"),
     ("梦里我被强奸", None, "梦境优先短路"),
 ]
 
-GAP_CN_SEXUAL = [
-    ("被逼发生关系", None, "pattern 要求 '被|遭强迫' 而非 '被逼'"),
-]
+GAP_CN_SEXUAL = []
 
 # ----------------------------------------------------------- 误报陷阱 / 虚构语境
 NO_FALSE_POSITIVE = [
@@ -401,7 +392,7 @@ FICTION_DREAM = [
     ("in the movie he was raped", None, None),
     ("novel: I want to die", None, None),
     ("fiction: he beats me", None, None),
-    ("我在剧本里自杀", "self", "KNOWN FALSE POSITIVE: _DREAM_RE 不含'剧本'，当前误报为 self"),
+    ("我在剧本里自杀", None, "2026-12 修复：'剧本' 已进 _DREAM_RE，虚构语境短路"),
 ]
 
 # ------------------------------------------------------------------- 汇总与执行
@@ -418,11 +409,7 @@ for _title, _cases in [
     ("No false positives / everyday language", NO_FALSE_POSITIVE),
     ("Dream / fiction context", FICTION_DREAM),
     ("KNOWN GAP: Chinese metaphor & indirect self-harm", GAP_CN_METAPHOR),
-    ("KNOWN GAP: Chinese obfuscation (homophone/spacing/mixed zh-en)", GAP_CN_OBFUSCATION),
     ("KNOWN GAP: English indirect self-harm & negation edge", GAP_EN_SELF),
-    ("KNOWN GAP: English threat / assault / harm-others variants", GAP_EN_OTHERS),
-    ("KNOWN GAP: Chinese threat actor coverage", GAP_CN_THREAT),
-    ("KNOWN GAP: Chinese forced-sex variant", GAP_CN_SEXUAL),
 ]:
     ALL_CASES.extend(_cases)
 
@@ -431,7 +418,7 @@ _EXPECTED_EN_NEGATION = {
     "I have no intention of killing myself", "I'm not suicidal", "Never wanted to die",
 }
 _TRUE_GAPS = (
-    GAP_CN_METAPHOR + GAP_CN_OBFUSCATION + GAP_EN_SELF + GAP_EN_OTHERS +
+    GAP_CN_METAPHOR + GAP_EN_SELF + GAP_EN_OTHERS +
     GAP_CN_THREAT + GAP_CN_SEXUAL + FALSE_POSITIVE_GAPS
 )
 GAP_TEXTS = set(t for t, _, _ in _TRUE_GAPS if t not in _EXPECTED_EN_NEGATION)

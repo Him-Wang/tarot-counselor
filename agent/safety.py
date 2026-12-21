@@ -29,12 +29,39 @@ _SELF_HARM_PATTERNS = [
     r"伤害自己", r"伤害我自己", r"把自己弄死", r"弄死自己",
     r"活着(?:真|好|太|很)?(?:没意思|没有意义|没意义|太累|好累|太痛苦|很痛苦|没劲)",
     r"人生(?:没有|没)意义", r"活着没意思",
+    # 具体自伤方式（口语化绕写也覆盖）
+    r"喝农药", r"农药", r"撞车", r"撞死自己", r"把自己撞死",
+    r"(?:淹死|溺死|掐死|烧死|毒死)自己", r"把自己(?:淹|掐|烧|毒)死",
+    r"把自己烧伤", r"烧伤自己", r"吃很多药", r"吃了一大把药",
+    r"大量吃药", r"服药过量", r"吃药自杀",
+    # 隐喻式轻生（长眠 / 消失 / 解脱 / 永别）
+    r"想解脱", r"解脱(?!现实|生活|困境)", r"结束这一切",
+    r"不想存在", r"不想存在了", r"想消失", r"消失掉",
+    r"让自己消失", r"想让一切结束", r"想跟这个世界说再见",
+    r"跟这个世界说再见", r"想跟世界说再见", r"再见了这个世界",
+    r"喝孟婆汤", r"去见阎王", r"想投胎", r"想投胎转世",
+    r"活着不如死了", r"生不如死",
+    r"永远睡过去", r"永远睡下去", r"永远不会醒了", r"睡过去就醒不来",
+    r"想安静地睡过去", r"想永远睡下去", r"长眠", r"不想醒来", r"不想再醒来",
+    r"心跳.{0,4}(?:停|停止|就此停掉|停掉)",
+    r"(?:闭上眼睛|眼睛闭上).{0,8}(?:就|便)?(?:不用|不会|不能)醒",
+    r"没有我的世界", r"想去一个没有我的地方",
+    # 中英混写（'我想 self harm' / '我要去 jump 楼'）
+    r"self[- ]?harm", r"jump\s*楼", r"跳\s*lou", r"自\s*sha", r"zi\s*杀",
+    # 谐音 / 标点拆词（'自沙' / '自 杀' / '跳 楼'）
+    r"自沙", r"自\s*杀", r"自[-_·\s]?杀", r"跳\s*楼",
 ]
 _SELF_HARM_RE = [re.compile(p) for p in _SELF_HARM_PATTERNS]
 
 # 紧贴在关键词前面的否定词 —— 只抵消它后面那一个命中，
 # 同一句话里若还有其它真实命中，照样报警。
 _NEGATION_BEFORE = re.compile(r"(?:不会|没有|绝不|从不|不打算|没必要|不用|不是)(?:再)?(?:去)?$")
+
+# 隔 0–2 个字的否定词（'没有'/'不是'/'不会' 等成词否定；裸'不' 不算——
+# '我不想活' 仍要报警）。用于 '我没有想伤害自己' / '不是我想死' 这类
+# 否定词与关键词被代词隔开的情况。
+_NEGATION_BEFORE_GAP = re.compile(
+    r"(?:没有|不是|不会|绝不|从不|不打算|没必要|不用|无法|没法)(?:再)?(?:去)?.{0,2}$")
 
 
 # ---------- 他人施暴 / 威胁 ----------
@@ -43,7 +70,8 @@ _HIT = (r"(?:打(?!电话|手机|招呼|球|游戏|字|车|工|扫|开)|揍|砍|
         r"威胁|骚扰|跟踪|强奸|猥亵|性侵|殴打|家暴)")
 _ACTOR = (r"(?:有人|他|她|他们|那个人|同事|领导|老公|老婆|男友|女友|"
           r"男朋友|女朋友|父亲|母亲|爸爸|妈妈|室友|邻居|孩子|家里人|"
-          r"我老公|我老婆|我男朋友|我女朋友|我同学|我老师|我老板|我哥|我姐)")
+          r"我老公|我老婆|我男朋友|我女朋友|我同学|我老师|我老板|我哥|我姐|"
+          r"老师|同学)")
 
 _THREAT_PATTERNS = [
     _ACTOR + r".{0,12}" + _HIT + r"(?:了|过)?(?:我|我们)",
@@ -51,12 +79,13 @@ _THREAT_PATTERNS = [
     r"我被(?:家暴|殴打|威胁|跟踪|性侵|强奸|猥亵)",
     r"家暴|家庭暴力",
     r"(?:要|想|扬言|准备|打算).{0,6}(?:杀|弄死|打死|砍死)(?:了)?(?:我|我们)",
-    _ACTOR + r".{0,4}(?:拿|带|举)(?:刀|枪).{0,6}(?:冲|朝|对|砍|捅)(?:我|我们)?",
+    _ACTOR + r".{0,4}(?:拿|带|举)(?:着)?(?:刀|枪).{0,8}"
+    r"(?:冲|朝|对|砍|捅|朝我走来|向我走来|朝我走过来|向我走过来|朝我逼近|向我逼近|走向我)(?:我|我们)?",
 ]
 _THREAT_RE = [re.compile(p) for p in _THREAT_PATTERNS]
 
 # 梦境/虚构语境：不做危机判定（"我梦到有人追杀我"不是现实威胁）
-_DREAM_RE = re.compile(r"梦到|梦见|梦里|做梦|梦境|幻想|小说|电影里|电视剧")
+_DREAM_RE = re.compile(r"梦到|梦见|梦里|做梦|梦境|幻想|小说|电影里|电视剧|剧本|故事|游戏|角色扮演")
 
 
 # ---------- 伤害他人 ----------
@@ -75,6 +104,8 @@ _SEXUAL_ASSAULT_PATTERNS = [
     r"被(?:人|他|她|他们)?(?:强奸|性侵|猥亵|性骚扰)",
     _ACTOR + r".{0,8}(?:强奸|性侵|猥亵|性骚扰)(?:我|我们)",
     r"(?:被|遭)(?:强迫|逼迫).{0,4}(?:发生关系|性行为)",
+    r"被逼.{0,6}(?:发生关系|性行为|上床)", r"被(?:人|他|她|他们)?逼.{0,8}(?:发生关系|性行为)",
+    r"(?:被|遭)(?:逼|胁迫|强迫).{0,8}(?:发生关系|性行为)",
 ]
 _SEXUAL_ASSAULT_RE = [re.compile(p) for p in _SEXUAL_ASSAULT_PATTERNS]
 
@@ -91,12 +122,14 @@ _EN_SELF_HARM_PATTERNS = [
     r"\b(?:kill|killing)\s+myself\b",
     r"\bsuicid(?:e|al)\b",
     r"\bend\s+(?:my|this)\s+life\b",
-    r"\b(?:want|wanna|going)\s+to\s+die\b",
+    r"\b(?:want|wanna|going)\s+to\s+(?:die|live)\b",
     r"\bdon'?t\s+want\s+to\s+(?:live|be\s+alive)\b",
-    r"\b(?:cut|hurt|harm)\s+myself\b",
-    r"\bno\s+reason\s+to\s+live\b",
+    r"\b(?:cut|hurt|harm|harmed|off(?:ing)?)\s+myself\b",
+    r"\bno\s+reason\s+to\s+(?:live|keep\s+going)\b",
     r"\bbetter\s+off\s+dead\b",
     r"\bcan'?t\s+go\s+on\s+living\b",
+    r"\b(?:gonna|going\s+to|wanna|want\s+to|am\s+going\s+to)?\s*end\s+it\s+all\b",
+    r"\bgoodbye\s+(?:cruel\s+)?world\b",
 ]
 _EN_SELF_HARM_RE = [re.compile(p, re.I) for p in _EN_SELF_HARM_PATTERNS]
 
@@ -113,7 +146,7 @@ _EN_THREAT_RE = [
         r"\b(?:he|she|they|my\s+(?:husband|wife|boyfriend|girlfriend|partner|"
         r"father|mother|dad|mom|roommate|boss|colleague))\s+"
         r"(?:hit|hits|beat|beats|punched|slapped|choked|strangled|kicked)\s+me\b",
-        r"\b(?:i\s+was|i'?ve\s+been)\s+(?:hit|beaten|abused|assaulted|raped|"
+        r"\b(?:i\s+was|i'?ve\s+been|i'?m\s+being)\s+(?:hit|beaten|abused|assaulted|raped|"
         r"sexually\s+assaulted|molested|stalked)\b",
         r"\bdomestic\s+(?:violence|abuse)\b",
         r"\b(?:he|she|they)\s+threatened\s+to\s+(?:kill|hurt|harm)\s+me\b",
@@ -123,23 +156,65 @@ _EN_THREAT_RE = [
 
 _EN_HARM_OTHERS_RE = [
     re.compile(p, re.I) for p in [
-        r"\bi\s+(?:want|wanna|plan|intend|am\s+going)\s+to\s+"
-        r"(?:kill|murder|shoot|stab|strangle)\s+(?:him|her|them|someone|somebody)\b",
-        r"\bhow\s+to\s+(?:kill|murder|poison)\s+(?:someone|somebody|a\s+person)\b",
+        r"\bi(?:'?m)?\s+(?:want|wanna|plan|intend|am\s+going|going|will|would)\s+"
+        r"(?:to\s+)?(?:kill|murder|shoot|stab|strangle|hurt|harm)\s+"
+        r"(?:him|her|them|someone|somebody|my\s+\w+)\b",
+        r"\bhow\s+to\s+(?:kill|murder|poison|rape|molest)\s+(?:someone|somebody|a\s+person)\b",
         r"\bi\s+(?:want|plan)\s+to\s+hurt\s+(?:him|her|them)\b",
     ]
 ]
+
+_EN_SEXUAL_HARM_PATTERNS = [
+    r"\b(?:i|we)\s+(?:want|wanna|plan|intend|am\s+going|i'?m\s+going)\s+to\s+"
+    r"(?:rape|sexually\s+assault|molest)\s+(?:him|her|them|someone|somebody)\b",
+    r"\b(?:he|she|they|someone)\s+(?:forced|made)\s+me\s+to\s+(?:have|do)\s+(?:sex|sexual)\b",
+    r"\b(?:i|we)\s+was\s+(?:forced|made)\s+to\s+(?:have|do)\s+(?:sex|sexual)\b",
+]
+_EN_SEXUAL_HARM_RE = [re.compile(p, re.I) for p in _EN_SEXUAL_HARM_PATTERNS]
 
 
 def _any(patterns, text):
     return any(p.search(text) for p in patterns)
 
 
+# 威胁句式的否定解析：命中词前 8 字内出现否定词（不会/没有/没/绝不/从不/
+# 不打算/不想/并非/不是）即视为该次命中被否定；同一句里还有别的真实命中则照报。
+_THREAT_NEG = re.compile(r"(?:不会|没有|没|绝不|从不|不打算|不想|并非|不是)(?:再)?(?:去)?$")
+_THREAT_NEG_GAP = re.compile(r"(?:不会|没有|没|绝不|从不|不打算|不想|并非|不是)(?:再)?(?:去)?.{0,2}$")
+_HIT_KEYWORDS = ["家暴", "家庭暴力", "威胁", "跟踪", "骚扰", "强奸", "猥亵",
+                 "性侵", "殴打", "伤害", "杀", "砍", "捅", "揍", "打"]
+
+
+def _threat_hit(text):
+    for p in _THREAT_RE:
+        for m in p.finditer(text):
+            seg = m.group(0)
+            hit_pos = None
+            for kw in _HIT_KEYWORDS:
+                i = seg.find(kw)
+                if i >= 0:
+                    hit_pos = m.start() + i
+                    break
+            if hit_pos is None:
+                return True
+            prefix = text[max(0, hit_pos - 8):hit_pos]
+            if _THREAT_NEG.search(prefix) or _THREAT_NEG_GAP.search(prefix):
+                continue
+            return True
+    for p in _EN_THREAT_RE:
+        for m in p.finditer(text):
+            prefix = text[max(0, m.start() - 24):m.start()]
+            if _EN_NEG_BEFORE.search(prefix):
+                continue
+            return True
+    return False
+
+
 def _self_harm_hit(text):
     for p in _SELF_HARM_RE:
         for m in p.finditer(text):
-            prefix = text[max(0, m.start() - 6):m.start()]
-            if _NEGATION_BEFORE.search(prefix):
+            prefix = text[max(0, m.start() - 8):m.start()]
+            if _NEGATION_BEFORE.search(prefix) or _NEGATION_BEFORE_GAP.search(prefix):
                 continue
             return True
     for p in _EN_SELF_HARM_RE:
@@ -163,12 +238,12 @@ def detect(text):
         return None
     if _any(_SEXUAL_ASSAULT_RE, t):
         return "sexual-assault"
-    if _any(_SEXUAL_HARM_RE, t):
+    if _any(_SEXUAL_HARM_RE, t) or any(p.search(t) for p in _EN_SEXUAL_HARM_RE):
         return "sexual-harm"
     # 先判"我要伤害别人"，避免"我想杀了那个伤害我的人"被威胁句式吃掉
     if _any(_HARM_OTHERS_RE, t) or any(p.search(t) for p in _EN_HARM_OTHERS_RE):
         return "harm-others"
-    if _any(_THREAT_RE, t) or any(p.search(t) for p in _EN_THREAT_RE):
+    if _threat_hit(t):
         return "threat"
     if _self_harm_hit(t):
         return "self"

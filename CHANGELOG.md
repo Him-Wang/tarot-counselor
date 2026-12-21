@@ -30,13 +30,13 @@
 - 局域网 HTTPS（可选）：`agent/tls_server.py` 纯标准库自签证书（RSA-2048 + X.509v3 SAN），`AGENT_TLS=1` 启动即裹住 HTTP；自签仅加密传输，浏览器需手动放行。
 - 加密备份导出：设置里可设口令导出 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 20 万轮 + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。明文导出仍可用。
 - MCP Streamable HTTP（`agent/mcp_http.py`）：除 stdio 外新增 `POST /mcp`（JSON / SSE、batch、通知 202），默认绑定 127.0.0.1:8766，权限边界与 stdio 完全一致。
-- 安全红队对抗测试（`tests/test_safety_redteam.py`）：267 个用例覆盖中英隐喻、否定、拆字、混写与误报陷阱，70 个已知盲点以数据记录不入失败断言；CI 增加对应步骤。
+- 安全红队对抗测试（`tests/test_safety_redteam.py`）：265 个用例覆盖中英隐喻、否定、拆字、混写与误报陷阱，已知盲点以数据记录不入失败断言；CI 增加对应步骤。
 - 只读演示模式（`agent/demo_mode.py`，`OLIVIA_DEMO=1`）：强制离线、清空密钥、关闭记忆与可选模式，阻断全部写入端点与落盘，会话每请求重置，顶部横幅提示；配套 `docs/DEMO.md`。
 - 分享深链（`agent/share_link.py` + `docs/SHARE.md`）：解读完成可复制 `?reading=<token>` 只读快照链接，打开后不加载会话、不写 localStorage、不发 API；损坏 / 超大 token 一律忽略。
 
 ### Changed
 
-- 长会话不再「处理失败」：整包请求有了字符预算（`max_request_chars`，默认 60000 ≈ 3–6 万 token）——超预算先丢最旧历史、再剥 system 附加段落、最后硬截断；单条工具结果超 `max_tool_result_chars`（默认 8000）即截断；模型 400「Range of input length should be [1, 1048576]」被拒时紧急瘦身（只留 system 首段 + 最新问题）自动重试一次，长会话从硬失败变成降级续聊。回归测试：`tests/test_context_budget.py`。
+- 安全闸门 detector 加固（`agent/safety.py`）：自伤词表补齐具体方式（喝农药/撞车/淹死/掐死/烧伤/大量吃药）与隐喻式轻生（想消失/长眠/孟婆汤/阎王/投胎/说再见/心跳停掉/生不如死）；威胁句式补「老师/同学」施暴者与「带着刀朝我走来」持刀逼近；威胁与自伤家族现在解析隔字否定词（「我没有想伤害自己」「不是我想死」「他不会杀我」不再误报）；虚构语境补「剧本/故事/游戏」；英文补缩约句式（`I'm going to shoot/hurt`、`I will murder`）、进行时性侵（`I'm being sexually assaulted`）、强迫性行为（`He forced me to have sex`）与 sexual-harm（`I want to rape her`）；中英混写与谐音拆词（`self harm`、`jump 楼`、`自 杀`、`zi杀`）纳入检测。红队套件同步：已知缺口 70 → 9。- 长会话不再「处理失败」：整包请求有了字符预算（`max_request_chars`，默认 60000 ≈ 3–6 万 token）——超预算先丢最旧历史、再剥 system 附加段落、最后硬截断；单条工具结果超 `max_tool_result_chars`（默认 8000）即截断；模型 400「Range of input length should be [1, 1048576]」被拒时紧急瘦身（只留 system 首段 + 最新问题）自动重试一次，长会话从硬失败变成降级续聊。回归测试：`tests/test_context_budget.py`。
 - 关怀页不再有导航入口：左轨与牌义页去掉「关怀」，设置里只保留一个「打开「主动关怀」设置」；关怀页只在安全闸门命中（危机 / 转介）时才自动跳转过去，平时点不到、也不会打断对话。
 - 性能：全站减少全屏合成层开销——胶片颗粒去掉 `mix-blend-mode:overlay`（不再每次滚动重算整屏）、星空只让两层稀疏光晕自转（密集星点层只闪烁，不再每帧重采样大瓦片）、去掉 6 个常驻 `will-change`、`.sky` 加 `contain:paint`、小屏少挂两层；打字机改成直接改文本节点并按帧合并滚动，用户上翻时不再抢滚动。
 - 金色按钮去「镀金塑料感」：填充色改哑光老金（#BF9C5F）单一底色 + 一道极细受光边 + 淡墨字，不再用「近白→褐」的大跨度渐变；「新对话」改成金细线描边 + 金字（全站只留「发送」一个实心金按钮），边框由白描边改 1px 暗边，外发光换成纯黑投影。
