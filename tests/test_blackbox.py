@@ -97,6 +97,16 @@ env = os.environ.copy()
 env["AGENT_PORT"] = str(PORT)
 # 屏蔽任何真实 key，确保全程不碰外部 API
 env["PATH"] = env.get("PATH", "")
+
+# 测试隔离：套件必须自足——ambient config.json 若被切过语言/存过 key，
+# 中文断言（危机文案含 110、离线整理标识…）会莫名失败。起服务前把
+# config.json 改名隔离到 DEFAULT_CONFIG，跑完 finally 恢复。
+CONFIG_PATH = os.path.join(AGENT, "config.json")
+CONFIG_BAK = CONFIG_PATH + ".blackbox-test-bak"
+config_existed = os.path.exists(CONFIG_PATH)
+if config_existed:
+    os.replace(CONFIG_PATH, CONFIG_BAK)
+
 proc = subprocess.Popen(
     [sys.executable, "server.py"],
     cwd=AGENT, env=env,
@@ -496,6 +506,9 @@ finally:
         proc.wait(timeout=5)
     except Exception:
         proc.kill()
+    # 恢复 ambient config.json（测试隔离的对称操作）
+    if config_existed and os.path.exists(CONFIG_BAK):
+        os.replace(CONFIG_BAK, CONFIG_PATH)
 
 print("\n" + "=" * 46)
 print("黑盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
