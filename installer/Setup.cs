@@ -3,7 +3,7 @@
 // Olivia-setup.exe —— 单文件一键安装器（解压即装、识别升级、保留数据、带日志、装完即用）。
 // 纯 .NET Framework 4，用 csc.exe 编译；不依赖任何 .bat / .ps1 / pip / 7z。
 //
-// 流程：检测 Python≥3.8 → 选目录 → 解压内嵌 payload → 写启动器/卸载器/installed.json
+// 流程：检测 Python≥3.9 → 选目录 → 解压内嵌 payload → 写启动器/卸载器/installed.json
 //      → 建快捷方式 → 询问开机自启 → 后台起服务（日志落盘）→ 等端口就绪 → 开浏览器
 using System;
 using System.Collections.Generic;
@@ -34,12 +34,12 @@ internal class Setup
 
     private static void Run()
     {
-        // 1) 检测 Python 3.8+（版本不够/没装都给明确指引）
+        // 1) 检测 Python 3.9+（版本不够/没装都给明确指引）
         _python = FindPython();
         if (_python == null)
         {
             DialogResult r = MessageBox.Show(
-                "未检测到 Python 3.8 或更高版本。\n" +
+                "未检测到 Python 3.9 或更高版本。\n" +
                 "请先从 https://www.python.org/downloads/ 安装 Python 3，\n" +
                 "安装时务必勾选 “Add Python to PATH”，装好后重新双击本安装器。\n\n" +
                 "点击“确定”打开下载页，或“取消”退出。",
@@ -346,7 +346,7 @@ internal class Setup
         catch { return false; }
     }
 
-    // ---------- Python 定位（要求 ≥3.8） ----------
+    // ---------- Python 定位（要求 ≥3.9） ----------
 
     private static string FindPython()
     {
@@ -408,7 +408,7 @@ internal class Setup
         try
         {
             var psi = new ProcessStartInfo(pythonExe,
-                "-c \"import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)\"")
+                "-c \"import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

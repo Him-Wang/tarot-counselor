@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright (c) 2026 Him-Wang
 """
-build.py — 构建两个原生 exe（纯 csc.exe，零第三方依赖）：
-  Olivia.exe      —— 安装后的启动器：后台起服务 + 打开浏览器
-  Olivia-setup.exe—— 单文件安装器：内嵌 payload.zip 与 Olivia.exe，解压即装
+build.py — 构建三个原生 exe（纯 csc.exe，零第三方依赖）：
+  Olivia.exe        —— 安装后的启动器：后台起服务 + 打开浏览器
+  Olivia-Uninstall.exe —— 卸载器（停服务 / 删快捷方式 / 可选清数据）
+  Olivia-setup.exe  —— 单文件安装器：内嵌 payload.zip 与 Olivia.exe，解压即装
 
 用法： python installer/build.py
-产物： installer/dist/Olivia.exe、installer/dist/Olivia-setup.exe
+产物： installer/dist/Olivia.exe、installer/dist/Olivia-Uninstall.exe、installer/dist/Olivia-setup.exe
 """
 import os
 import subprocess
@@ -35,8 +36,22 @@ def build_launcher():
          "/out:" + out,
          "/r:" + os.path.join(FX, "System.dll"),
          "/r:" + os.path.join(FX, "System.Windows.Forms.dll"),
+         os.path.join(HERE, "VersionInfo.cs"),
          os.path.join(HERE, "Launcher.cs")])
     return out
+
+
+def _read_version():
+    """从 pyproject.toml 读版本号（唯一事实源），读不到回退 1.0.0。"""
+    try:
+        with open(os.path.join(REPO, "pyproject.toml"), "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if s.startswith("version"):
+                    return s.split("=", 1)[1].strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return "1.0.0"
 
 
 def make_payload():
@@ -102,8 +117,30 @@ def make_payload():
             if os.path.exists(p):
                 zf.write(p, name)
                 n += 1
+        # manifest.json：Setup.cs 安装时读它显示版本；此前 build 从不生成，
+        # 安装器版本永远是 unknown。版本取自 pyproject.toml（唯一事实源）。
+        import json as _json
+        manifest = {
+            "version": _read_version(),
+            "built_at": __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "python": ">=3.9",
+        }
+        zf.writestr("manifest.json", _json.dumps(manifest, ensure_ascii=False, indent=2))
+        n += 1
     print("payload: %d files, %.1f MB" % (n, os.path.getsize(path) / 1048576.0))
     return path
+
+
+def build_uninstall():
+    out = os.path.join(DIST, "Olivia-Uninstall.exe")
+    run([CSC, "/nologo", "/target:winexe", "/optimize+",
+         "/out:" + out,
+         "/r:" + os.path.join(FX, "System.dll"),
+         "/r:" + os.path.join(FX, "System.Core.dll"),
+         "/r:" + os.path.join(FX, "System.Windows.Forms.dll"),
+         os.path.join(HERE, "VersionInfo.cs"),
+         os.path.join(HERE, "Uninstall.cs")])
+    return out
 
 
 def build_setup(payload, launcher):
@@ -128,9 +165,11 @@ def main():
     os.makedirs(DIST, exist_ok=True)
     launcher = build_launcher()
     payload = make_payload()
+    uninstall = build_uninstall()
     setup = build_setup(payload, launcher)
     print("构建完成：")
     print("  " + launcher)
+    print("  " + uninstall)
     print("  " + setup)
     return 0
 

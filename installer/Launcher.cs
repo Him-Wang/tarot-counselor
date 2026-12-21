@@ -47,7 +47,7 @@ internal class Launcher
         string python = FindPython();
         if (python == null)
         {
-            MessageBox.Show("未找到 Python 3.8+（python.exe）。\n请先安装 Python 3 并勾选 “Add Python to PATH”。", "Olivia " + _version);
+            MessageBox.Show("未找到 Python 3.9+（python.exe）。\n请先安装 Python 3 并勾选 “Add Python to PATH”。", "Olivia " + _version);
             return;
         }
 
@@ -154,7 +154,7 @@ internal class Launcher
         catch { return "（日志读不出来）"; }
     }
 
-    // ---------- Python 定位（要求 ≥3.8） ----------
+    // ---------- Python 定位（要求 ≥3.9） ----------
 
     private static string FindPython()
     {
@@ -216,7 +216,7 @@ internal class Launcher
         try
         {
             var psi = new ProcessStartInfo(pythonExe,
-                "-c \"import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)\"")
+                "-c \"import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

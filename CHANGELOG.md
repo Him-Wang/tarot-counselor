@@ -46,6 +46,7 @@
 - 英文牌义在抽牌链里不可达：英文知识库按英文牌名建键（`## The Fool`），而 `draw_cards`/`lookup_card`/`每日一牌`/`牌义目录` 传来的永远是中文牌名，`lang="en"` 时必然 miss 并回退到中文——英文包等于摆设。新增 78 项中英牌名双射映射（`knowledge._ZH_EN_NAMES`），`_meaning_entry` 先按中文名查英文库、再按映射查英文牌名；`lang` 串进 `tools.draw_cards` / `draw_cards_random` / `lookup_card` / `extra_card` / `memory.daily_card_today` / `card_catalog` 与 `/api/chat` 工具执行。白盒新增「映射 78 项双射 + 英文界面下 78 张牌牌义全部走英文库」断言（`tests/test_whitebox.py`）。
 - `GET /api/cards` 整条断连：server 内的包装函数 `card_catalog()` 没跟上模块签名（不接受 `lang`），传 kwarg 即 TypeError；包装函数补上 `lang` 透传，黑盒新增「/api/cards 200 且 78 张」断言（`agent/server.py`、`tests/test_blackbox.py`）。
 - 白盒新增「agent 全部 30 个模块独立进程可导入」冒烟：抓进程内导入顺序掩盖的循环依赖与模块级语法错误（`tests/test_whitebox.py`）。
+- 安装器构建本来就是坏的：`Launcher.cs` / `Uninstall.cs` 引用 `VersionInfo.VERSION` 但该类型从未定义——csc 编译直接失败；同时 `build.py` 从不生成 `manifest.json`（Setup.cs 安装时读它显示版本，永远 unknown），也不构建 `Olivia-Uninstall.exe`。新增共享 `installer/VersionInfo.cs` 接入三个 exe 的编译；`build.py` 生成 `manifest.json`（版本取自 pyproject.toml，构建时间，Python ≥ 3.9）；Python 门槛与文案从 3.8 对齐到 3.9（pyproject `requires-python` 同源）。实测 `python installer/build.py` 端到端构建三个 exe + 179 文件 payload，白盒新增三条断言防回归。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

@@ -775,6 +775,30 @@ check("agent 全部 %d 个模块独立进程可导入" % len(_all_mods),
       _imp.returncode == 0 and _imp.stdout.strip() == str(len(_all_mods)),
       (_imp.stderr or "")[:200])
 
+# ------------------------------------------------------- installer 构建脚本
+# build.py 必须生成 manifest.json（Setup.cs 安装时读它显示版本，此前漏生成，
+# 安装器版本永远是 unknown）；VersionInfo.cs 必须存在且被三个 exe 共用。
+_installer_dir = os.path.join(_REPO, "installer")
+_build_src = open(os.path.join(_installer_dir, "build.py"), encoding="utf-8").read()
+check("installer build 生成 manifest.json（版本取自 pyproject）",
+      "manifest.json" in _build_src and "_read_version" in _build_src
+      and 'pyproject.toml' in _build_src)
+check("installer 编译 VersionInfo.cs（Launcher/Uninstall 引用它）",
+      os.path.isfile(os.path.join(_installer_dir, "VersionInfo.cs"))
+      and _build_src.count("VersionInfo.cs") >= 2)
+_pkg_ver = None
+try:
+    with open(os.path.join(_REPO, "pyproject.toml"), encoding="utf-8") as _f:
+        for _line in _f:
+            _s = _line.strip()
+            if _s.startswith("version"):
+                _pkg_ver = _s.split("=", 1)[1].strip().strip('"').strip("'")
+                break
+except Exception:
+    pass
+check("pyproject 版本号可解析（与 manifest 同源）",
+      bool(_pkg_ver), repr(_pkg_ver))
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

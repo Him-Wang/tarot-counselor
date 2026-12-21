@@ -207,7 +207,7 @@ Override with `MCP_HTTP_HOST` / `MCP_HTTP_PORT` (binding `0.0.0.0` logs a warnin
 No third-party dependencies, no real model API, runs without a key:
 
 ```bash
-python tests/test_whitebox.py     # 201 checks: source structure, pure functions, protocols, spreads, pairing/crypto/migrations/MCP/goals/archive/English KB, module import smoke
+python tests/test_whitebox.py     # 204 checks: source structure, pure functions, protocols, spreads, pairing/crypto/migrations/MCP/goals/archive/English KB, module import smoke, installer build
 python tests/test_blackbox.py     # 83 checks: starts a real server on its own port and makes HTTP requests
 python tests/test_safety_redteam.py  # 265 checks: safety-gate red-team cases (metaphors, negation, mixed zh-en); lists known gaps
 python tests/test_mcp_http.py     # 28 checks: MCP Streamable HTTP (JSON / SSE / CORS / permission boundary)

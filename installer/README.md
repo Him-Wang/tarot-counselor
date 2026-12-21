@@ -42,7 +42,7 @@ python installer/build.py
 
 - `Olivia.exe` —— 启动器，后台起服务并打开浏览器。
 - `Olivia-Uninstall.exe` —— 卸载器（停止服务 / 删快捷方式 / 可选清数据）。
-- `payload.zip` —— 打包的 agent/knowledge/prompts/skills（自动排除 config.json / 数据库 / 缓存），附 `manifest.json`（版本 / 构建时间 / 要求 Python ≥ 3.8）。
+- `payload.zip` —— 打包的 agent/knowledge/prompts/skills（自动排除 config.json / 数据库 / 缓存），附 `manifest.json`（版本取自 pyproject.toml / 构建时间 / 要求 Python ≥ 3.9）。
 - `Olivia-setup.exe` —— 最终单文件安装器，已内嵌上面三者。
 
 源码：`Setup.cs`（安装器）、`Launcher.cs`（启动器）、`Uninstall.cs`（卸载器）。改完 C# 源码后重新运行 `build.py` 即可。
