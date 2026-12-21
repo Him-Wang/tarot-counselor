@@ -28,7 +28,7 @@
 - PyPI 一行安装：`pyproject.toml` / `MANIFEST.in` / `olivia_cli.py`，`pip install olivia-tarot` 后 `olivia`（网页）与 `olivia-mcp`（stdio MCP）两个命令；wheel 含 78 张牌图与全部资料，零第三方依赖。
 - 安全页与 AI 披露：`SAFETY.md` + 站点 `/safety` 路由（AI 身份、危机闸门、边界、危机热线、隐私与上报）。
 - 局域网 HTTPS（可选）：`agent/tls_server.py` 纯标准库自签证书（RSA-2048 + X.509v3 SAN），`AGENT_TLS=1` 启动即裹住 HTTP；自签仅加密传输，浏览器需手动放行。
-- 加密备份导出：设置里可设口令导出 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 20 万轮 + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。明文导出仍可用。
+- 加密备份导出：设置里可设口令导出 `olivia-backup.olivia`（PBKDF2-HMAC-SHA256 **60 万轮** + HMAC 认证标签，`agent/backup_crypto.py`）；无口令拒绝导出，导入时口令错或文件被篡改即报错。明文导出仍可用。
 - MCP Streamable HTTP（`agent/mcp_http.py`）：除 stdio 外新增 `POST /mcp`（JSON / SSE、batch、通知 202），默认绑定 127.0.0.1:8766，权限边界与 stdio 完全一致。
 - 安全红队对抗测试（`tests/test_safety_redteam.py`）：265 个用例覆盖中英隐喻、否定、拆字、混写与误报陷阱，已知盲点以数据记录不入失败断言；CI 增加对应步骤。
 - 只读演示模式（`agent/demo_mode.py`，`OLIVIA_DEMO=1`）：强制离线、清空密钥、关闭记忆与可选模式，阻断全部写入端点与落盘，会话每请求重置，顶部横幅提示；配套 `docs/DEMO.md`。
@@ -52,6 +52,7 @@
 - `android/build.ps1` 两个机器专属硬编码路径：SDK 候选里的 `C:\Users\wbhh\Documents\...` 换成 `$env:USERPROFILE\Android\Sdk` + `$env:ANDROID_HOME`；JDK 锁死的 `jdk-17.0.21.10002-hotspot` 加任意 `jdk-17*` 通配扫描（带 javac.exe 校验）。
 - `run-olivia.bat` 同样写死本机绝对路径（`C:\Users\wbhh\Documents\...` 与 Python39 全路径），双击即坏——改用 `%~dp0` 定位脚本目录、Python 优先 PATH 再试常见安装位置；白盒新增两条「启动脚本不含写死用户目录」断言防回归。
 - 视觉桥 key 曾明文落盘（`agent/data/plugins.json`，SECURITY.md/ARCHITECTURE 自认）——与主配置对齐：`plugin_vision.save_config` 经 `secret_store.protect` 加密、读取回明文、旧明文透明可读（下次保存自动迁移），Windows 走 DPAPI；SECURITY.md / ARCHITECTURE.md / SELF_HOSTING.md 的「明文」表述同步改写，白盒新增五条断言（密文落盘 / 回明文 / 旧明文兼容 / 打码不含明文）。
+- `config.example.json` 停在早期键集（缺 protocol / language / 模式开关 / 历史与预算键），照它抄配置会丢一半当前默认值——与 `DEFAULT_CONFIG` 键集对齐；`backup_crypto.py` 文档字符串的 PBKDF2 轮数同步为 60 万（代码早已是 600000，文档停在 20 万）；白盒新增两条断言（键集一致 / api_key 留空）。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

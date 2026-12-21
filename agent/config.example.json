@@ -1,10 +1,23 @@
 {
   "backend": "deepseek-flash",
+  "protocol": "auto",
   "base_url": "https://api.deepseek.com/v1",
   "api_key": "",
   "model": "deepseek-flash",
   "temperature": 0.8,
   "timeout": 120,
+  "tools_enabled": true,
+  "memory_enabled": true,
+  "prophecy_enabled": false,
+  "occult_enabled": false,
+  "two_phase_draw": true,
+  "tone_enabled": true,
+  "language": "zh",
+  "daily_token_budget": 0,
+  "max_output_tokens": 0,
+  "max_history_messages": 20,
+  "max_history_chars": 24000,
   "max_request_chars": 60000,
-  "max_tool_result_chars": 8000
+  "max_tool_result_chars": 8000,
+  "safety_second_check": false
 }

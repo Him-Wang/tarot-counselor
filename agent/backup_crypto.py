@@ -7,7 +7,7 @@
 Olivia 是零依赖项目。这里只用 hashlib / hmac 就能做到「带认证的加密」，
 不引入cryptography。方案是教科书式的组合，不是自创算法：
 
-  * 密钥派生：PBKDF2-HMAC-SHA256(passphrase, salt, 200000, 64 字节)，
+  * 密钥派生：PBKDF2-HMAC-SHA256(passphrase, salt, 600000, 64 字节)，
     前 32 字节作加密密钥、后 32 字节作 MAC 密钥。
   * 加密：HMAC-SHA256(enc_key, nonce || counter_le64) 生成密钥流，与明文异或
     （CTR 模式；计数器从不重复，因为每次都换新 nonce）。

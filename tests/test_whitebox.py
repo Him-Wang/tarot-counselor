@@ -837,6 +837,21 @@ check("视觉 key 打码配置不含明文",
       "sk-wb-secret-vision" not in json.dumps(plugin_vision.masked_config()))
 shutil.rmtree(_plugin_tmp, ignore_errors=True)
 
+# ------------------------------------------------------- 配置示例一致性
+# config.example.json 曾长期停在早期键集（缺 protocol/language/模式开关等），
+# 照它抄配置会丢一半当前默认值。与 DEFAULT_CONFIG 键集对齐（值可不同）。
+_server_mod = importlib.import_module("server")
+_example_cfg = json.load(open(os.path.join(AGENT, "config.example.json"),
+                              encoding="utf-8"))
+_default_cfg = _server_mod.DEFAULT_CONFIG
+check("config.example.json 键集与 DEFAULT_CONFIG 一致",
+      set(_example_cfg) == set(_default_cfg),
+      "example-only=%r default-only=%r" % (
+          sorted(set(_example_cfg) - set(_default_cfg)),
+          sorted(set(_default_cfg) - set(_example_cfg))))
+check("config.example.json 的 api_key 留空（不带真密钥）",
+      str(_example_cfg.get("api_key", "")).strip() == "")
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)
