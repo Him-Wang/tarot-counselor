@@ -224,7 +224,7 @@ python agent/mcp_http.py
 零第三方依赖，不碰真实模型 API，没 key 也能跑：
 
 ```bash
-python tests/test_whitebox.py     # 224 项：源码结构、纯函数、协议转换、牌阵、配对/加密/迁移/MCP/目标/档案/英文知识库/全模块导入冒烟/安装器构建/启动脚本可移植性/视觉 key 加密/配置示例一致性/英文危机链路/安卓危机闸门接线
+python tests/test_whitebox.py     # 226 项：源码结构、纯函数、协议转换、牌阵、配对/加密/迁移/MCP/目标/档案/英文知识库/全模块导入冒烟/安装器构建/启动脚本可移植性/视觉 key 加密/配置示例一致性/英文危机链路/安卓危机闸门接线/安卓数据层单插
 python tests/test_blackbox.py     # 85 项：独立端口起真实服务，发 HTTP 请求（含两阶段抽牌仪式序列）
 python tests/test_safety_redteam.py  # 265 项：安全闸门红队对抗用例（隐喻/否定/中英混写），并列出已知缺口
 python tests/test_mcp_http.py     # 28 项：MCP Streamable HTTP（JSON / SSE / CORS / 权限边界）

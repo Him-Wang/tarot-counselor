@@ -71,10 +71,15 @@ public class DataManager {
     public void setEndpoint(String e) { prefs.edit().putString("endpoint", e).apply(); }
 
     public long saveSession(String title, String question, String spreadName, String cardsJson) {
-        SQLiteDatabase d = memoryDb();
-        d.execSQL("INSERT INTO sessions(title,question,spread,cards,created) VALUES(?,?,?,?,?)",
-            new Object[]{title, question, spreadName, cardsJson, System.currentTimeMillis()});
-        return d.insert("sessions", null, null) > 0 ? System.currentTimeMillis() : -1;
+        // 旧实现先 execSQL INSERT 再 d.insert(...)：execSQL 已插真实行，
+        // insert(..., null, null) 又补一条全 NULL 的空行——每条会话/记忆都留垃圾行。
+        android.content.ContentValues cv = new android.content.ContentValues();
+        cv.put("title", title);
+        cv.put("question", question);
+        cv.put("spread", spreadName);
+        cv.put("cards", cardsJson);
+        cv.put("created", System.currentTimeMillis());
+        return memoryDb().insert("sessions", null, cv);
     }
 
     public List<String[]> loadSessions() {
@@ -91,10 +96,11 @@ public class DataManager {
     }
 
     public long saveMemory(String kind, String text) {
-        SQLiteDatabase d = memoryDb();
-        d.execSQL("INSERT INTO memory(kind,text,created) VALUES(?,?,?)",
-            new Object[]{kind, text, System.currentTimeMillis()});
-        return d.insert("memory", null, null) > 0 ? System.currentTimeMillis() : -1;
+        android.content.ContentValues cv = new android.content.ContentValues();
+        cv.put("kind", kind);
+        cv.put("text", text);
+        cv.put("created", System.currentTimeMillis());
+        return memoryDb().insert("memory", null, cv);
     }
 
     public List<String[]> loadMemory(String kind) {

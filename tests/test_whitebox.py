@@ -892,6 +892,16 @@ _sg_src = open(os.path.join(_and_dir, "SafetyGate.java"),
 check("SafetyGate 覆盖中英危机词",
       "自杀" in _sg_src and "suicide" in _sg_src)
 
+# DataManager 曾双重插入：execSQL INSERT 已插真实行，d.insert(..., null, null)
+# 又补一条全 NULL 空行——每条会话/记忆都留垃圾行。锁住 ContentValues 单插。
+_dm_src = open(os.path.join(_and_dir, "DataManager.java"),
+               encoding="utf-8", errors="replace").read()
+check("DataManager 无 execSQL INSERT（防双重插入）",
+      'execSQL("INSERT' not in _dm_src and "execSQL('INSERT" not in _dm_src)
+check("DataManager saveSession/saveMemory 走 ContentValues 单插",
+      _dm_src.count("ContentValues") >= 2 and
+      'insert("sessions"' in _dm_src and 'insert("memory"' in _dm_src)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)
