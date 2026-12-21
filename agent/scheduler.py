@@ -46,6 +46,23 @@ def _now_s():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _clamp_weekday(v, default=1):
+    """weekly 的星期：0=周一..6=周日。显式 0 不能被 `or` 吞成默认值。"""
+    try:
+        w = int(v)
+    except (TypeError, ValueError):
+        return default
+    return max(0, min(w, 6))
+
+
+def _clamp_interval(v, default=120):
+    try:
+        m = int(v)
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(m, 60 * 24 * 7))
+
+
 def _conn():
     os.makedirs(DATA_DIR, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=10)
@@ -167,8 +184,8 @@ def add_task(data):
              str(data.get("intent", "关心一下我最近怎么样")).strip(),
              str(data.get("kind", "daily")),
              str(data.get("cron_time", "09:00")),
-             int(data.get("weekday", 1) or 1),
-             int(data.get("interval_min", 120) or 120),
+             _clamp_weekday(data.get("weekday", 1)),
+             _clamp_interval(data.get("interval_min", 120)),
              str(data.get("run_at", "") or "") or None,
              1 if data.get("enabled", True) else 0,
              1 if data.get("toast", True) else 0,
@@ -191,8 +208,10 @@ def update_task(task_id, data):
             if k in data:
                 if k in ("enabled", "toast"):
                     val = 1 if data[k] else 0
-                elif k in ("weekday", "interval_min"):
-                    val = int(data[k] or 0)
+                elif k == "weekday":
+                    val = _clamp_weekday(data[k], 0)
+                elif k == "interval_min":
+                    val = _clamp_interval(data[k], 120)
                 else:
                     val = str(data[k])
                 fields.append("%s=?" % k); vals.append(val)

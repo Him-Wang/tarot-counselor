@@ -1477,7 +1477,9 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     # ---- agentic loop: model <-> tools until no tool call ----
                     MAX_ROUNDS = 6
+                    _exhausted = True
                     for _round in range(MAX_ROUNDS):
+                        _exhausted = False
                         round_calls = []
                         final_content = ""
                         round_tokens = []
@@ -1547,6 +1549,18 @@ class Handler(BaseHTTPRequestHandler):
                         })
                         msgs.extend(result_msgs)
                     # ---- end agentic loop ----
+                    if _exhausted and round_calls:
+                        # 轮数用尽且末轮仍有工具调用：补一次纯文本收尾，避免空回复
+                        #（与解读轮 READ_ROUNDS 分支同口径；两阶段抽牌轮不受影响）。
+                        for t in round_tokens:
+                            full.append(t)
+                            emit({"token": t})
+                        for ev in _stream_with_shrink(msgs, cfg, tools=None):
+                            if ev["type"] == "token":
+                                full.append(ev["text"])
+                                emit({"token": ev["text"]})
+                            elif ev["type"] == "done":
+                                _add_usage(usage_totals, ev.get("usage"))
                 if usage_totals["total"]:
                     emit({"usage": usage_totals})
                     if demo_mode.should_persist():
@@ -1767,8 +1781,15 @@ class Handler(BaseHTTPRequestHandler):
                     _user = str(body.get("user") or "")
                     if not _user:
                         try:
-                            _prof = memory.list_profile() or {}
-                            _user = str(_prof.get("称呼") or _prof.get("name") or "")
+                            # list_profile() 返回 list[dict]，不是 dict——直接 .get 会抛
+                            # AttributeError 被吞掉，档案 user 永远为空。遍历取称呼。
+                            _user = ""
+                            for _p in (memory.list_profile() or []):
+                                if isinstance(_p, dict):
+                                    _name = str(_p.get("称呼") or _p.get("name") or "")
+                                    if _name:
+                                        _user = _name
+                                        break
                         except Exception:
                             _user = ""
                     rid = archive.append(

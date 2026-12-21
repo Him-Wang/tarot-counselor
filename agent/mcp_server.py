@@ -204,10 +204,14 @@ def call_tool(name, arguments):
     if name == "list_goals":
         return {"ok": True, "goals": goals.list_goals()}
     if name == "search_archive":
+        try:
+            _limit = max(1, min(int(args.get("limit", 20) or 20), 100))
+        except (TypeError, ValueError):
+            _limit = 20
         return {"ok": True, "records": archive.search(
             query=str(args.get("query", "")), topic=str(args.get("topic", "")),
             user=str(args.get("user", "")) or None,
-            limit=int(args.get("limit", 20) or 20))}
+            limit=_limit)}
 
     # ---- 有限写入：opt-in + 白名单 ----
     if name in WRITE_ALLOWLIST:

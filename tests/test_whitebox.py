@@ -158,6 +158,19 @@ check("全部牌阵格数=牌位数且无意外重叠", not bad_cells, "; ".join
 check("指引之星七格不重叠",
       len(set(tuple(c[:2]) for c in spreads.layout("指引之星")["cells"])) == 7)
 
+# 直接查原始 LAYOUTS 数据（绕开 layout() 的兜底）：坐标数与牌位数不符时，
+# layout() 会静默退化成单行，UI 上看不出错——数据层必须自己守住。
+_data_bad = []
+for s in spread_list:
+    lay = spreads.LAYOUTS.get(s["name"])
+    if lay is None:
+        _data_bad.append("%s: LAYOUTS 缺条目" % s["name"])
+    elif len(lay["cells"]) != len(s["positions"]):
+        _data_bad.append("%s: LAYOUTS cells %d != positions %d"
+                         % (s["name"], len(lay["cells"]), len(s["positions"])))
+check("LAYOUTS 原始数据与牌位数一致（防静默退化）", not _data_bad,
+      "; ".join(_data_bad[:5]))
+
 
 # ----------------------------------------------------------------- tools
 section("tools.py 抽牌")

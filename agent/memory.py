@@ -310,7 +310,9 @@ def _store_draw(conn, draw, question, now):
         return
     spread = draw.get("spread") or "未注明"
     found = []
-    for c in items[:12]:
+    # 抽牌历史上限：牌阵最多 13 张（概览），留一点余量；旧值 12 会把
+    # 「概览」牌阵的第 13 张永久截掉。
+    for c in items[:16]:
         name = str(c.get("name", "")).strip()
         if not name:
             continue

@@ -52,7 +52,7 @@ def _read_all(user=None):
     out = []
     for p in names:
         try:
-            with open(p, "r", encoding="utf-8") as f:
+            with open(p, "r", encoding="utf-8", errors="replace") as f:
                 for line in f:
                     line = line.strip()
                     if not line:
