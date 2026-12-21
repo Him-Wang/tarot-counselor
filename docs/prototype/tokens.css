@@ -20,20 +20,21 @@
   /* 香槟金 */
   --gold:          #C9A86A;
   --gold-bright:   #E0C58F;
-  --gold-dim:      #8A7346;
+  --gold-dim:      #A5874F;   /* A3：提亮以在深底满足 WCAG AA（正文级不用它） */
   --gold-soft:     rgba(201,168,106,.14);
 
   /* 字 */
   --text:          #ECE8DF;
   --text-2:        #D6D1C8;
-  --muted:         #918B9F;
-  --muted-2:       #8C8698;
+  --muted:         #9A94A8;   /* A3：深底小字对比度留余量 */
+  --muted-2:       #948E9E;
 
   --ok:            #7FAE8B;
   --danger:        #C97B6A;
 
-  /* 字体：中文衬线承担「牌」的重量，无衬线承担工具，等宽承担代码与轨迹 */
-  --font-serif: "Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+  /* 字体：中文衬线承担「牌」的重量，无衬线承担工具，等宽承担代码与轨迹。
+     A2：补齐 Linux/安卓常见衬线回落链，避免落到通用 serif 与设计预期不符。 */
+  --font-serif: "Songti SC","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","STSong","SimSun",Georgia,serif;
   --font-sans:  "PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   --font-mono:  "SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
 
