@@ -902,6 +902,13 @@ check("DataManager saveSession/saveMemory 走 ContentValues 单插",
       _dm_src.count("ContentValues") >= 2 and
       'insert("sessions"' in _dm_src and 'insert("memory"' in _dm_src)
 
+# DrawEngine 曾用 java.util.Random（可预测 LCG）——与 web 端「内核熵真随机、
+# 不可复现」的核心声明不符。锁住 SecureRandom。
+_de_src = open(os.path.join(_and_dir, "DrawEngine.java"),
+               encoding="utf-8", errors="replace").read()
+check("DrawEngine 用 SecureRandom（OS 熵，不可复现）",
+      "SecureRandom" in _de_src and "new Random()" not in _de_src)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

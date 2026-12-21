@@ -126,11 +126,6 @@ public class LlmClient {
         } catch (Exception e) { return ""; }
     }
 
-    private String esc(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"")
-                .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
-    }
-
     public static class ChatMessage {
         public final String role;
         public final String content;

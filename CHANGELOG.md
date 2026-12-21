@@ -57,6 +57,7 @@
 - 白盒新增英文危机链路断言（detect 认英文类别 → response_for(lang=en) 给国际通用紧急号码文案、不硬编码大陆热线）；修掉一条偶发失败断言——「英文整理拆出 Core 与 Upright」在三张牌全逆位时只有 Reversed 标签，改为接受任一方位。
 - 安卓端两处与实现不符：① README / README.en / ARCHITECTURE / prototype README 都写「WebView 薄客户端、手机只是窗口、不重新实现逻辑」，但实际 APK 是原生多 Activity 客户端（自带 DrawEngine 真随机抽牌、DataManager SQLite、LlmClient 直连模型 API，HomeActivity 才是 launcher，MainActivity WebView 壳根本不在 manifest 里）——四处文档全部改写为真实描述；② `SafetyGate.java` 定义了危机闸门但**从未被任何 Activity 调用**——native 聊天/抽牌/解读只有 SYSTEM_PROMPT 里的软约束，没有代码级闸门（web 端 safety.py 是服务端权威闸门）。在 HomeActivity 聊天前、DrawActivity 进台时、ReadingActivity 调模型前接入 SafetyGate.check，命中即只给关怀与求助资源；白盒新增两条断言锁住接线（三个入口调用 + 中英词覆盖）。
 - `DataManager.saveSession` / `saveMemory` 双重插入：`execSQL` 已插入真实行，随后 `d.insert(..., null, null)` 又补一条全 NULL 的空行——每条会话/记忆都留垃圾行、列表读取时多一行空数据。改为 ContentValues 单插；白盒新增两条断言（无 execSQL INSERT / ContentValues 单插）。安卓 res 资源引用（7 layout / 54 id / 18 color / 11 drawable）与 data.json（78 牌名、39 牌阵、牌图）与 web 端全量比对一致。
+- `DrawEngine` 用 `java.util.Random`（可预测的 LCG，默认 nanoTime 种子）——与 web 端「OS 内核熵真随机、不可复现」的核心声明不符。改为 `java.security.SecureRandom`；白盒新增断言锁住。顺手清掉 `LlmClient` 里未使用的 `esc()` 死方法。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

@@ -8,7 +8,9 @@ import java.util.Random;
 /** Objective random draw — model can never pick or swap cards. */
 public class DrawEngine {
     private final DataManager dm;
-    private final Random rng = new Random();
+    // SecureRandom（OS 熵，不可复现）——旧实现用 java.util.Random：可预测的 LCG，
+    // 与 web 端「内核熵真随机、不可复现」的核心声明不符。
+    private final Random rng = new java.security.SecureRandom();
 
     static class DrawnCard {
         Card card;
