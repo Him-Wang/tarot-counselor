@@ -14,10 +14,11 @@ $ErrorActionPreference = "Stop"
 if (-not $SdkRoot) {
     $candidates = @(
         "$env:LOCALAPPDATA\Android\Sdk",
-        "C:\Users\wbhh\Documents\deepseek-harness\default-workspace\_scratch\android-sdk"
+        "$env:USERPROFILE\Android\Sdk",
+        "$env:ANDROID_HOME"
     )
     foreach ($c in $candidates) {
-        if (Test-Path "$c\build-tools") { $SdkRoot = $c; break }
+        if ($c -and (Test-Path "$c\build-tools")) { $SdkRoot = $c; break }
     }
 }
 if (-not $SdkRoot) { throw "Android SDK not found. Pass -SdkRoot." }
@@ -34,6 +35,12 @@ if (-not $JavaHome) {
     )
     foreach ($c in $candidates) {
         if (Test-Path "$c\bin\javac.exe") { $JavaHome = $c; break }
+    }
+    if (-not $JavaHome) {
+        # 任意 jdk-17* 安装目录（版本号因安装器而异，不锁死具体小版本）
+        $found = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory -Filter "jdk-17*" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($found -and (Test-Path "$($found.FullName)\bin\javac.exe")) { $JavaHome = $found.FullName }
     }
 }
 if (-not $JavaHome) { throw "JDK not found. Pass -JavaHome." }

@@ -234,7 +234,7 @@ python tests/test_demo_mode.py    # 48 项：只读演示模式（配置夹取 /
 python tests/test_share_link.py   # 22 项：分享深链（编解码 / 损坏与超大 token 拒绝 / 只读快照）
 ```
 
-黑盒覆盖：危机请求不发牌 / 不调工具 / 先给资源；抽牌不放回；无 key 时解读轮标 offline 且不伪装 AI；历史里的危机残留不二次报警；牌图可访问、目录穿越被拒；`AGENT_HOST=0.0.0.0` 时未配对 401、错码限流、对码后 Cookie 放行。CI 在 Ubuntu 与 Windows 上跑 Python 3.9 / 3.12 四个组合。
+黑盒覆盖：危机请求不发牌 / 不调工具 / 先给资源；抽牌不放回；无 key 时解读轮标 offline 且不伪装 AI；历史里的危机残留不二次报警；牌图可访问、目录穿越被拒；`AGENT_HOST=0.0.0.0` 时未配对 401、错码限流、对码后 Cookie 放行。CI 在 Ubuntu 与 Windows 上跑 Python 3.9 / 3.12 四个组合 × 全部九套件自查。
 
 ---
 

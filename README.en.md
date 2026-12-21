@@ -219,7 +219,7 @@ python tests/test_share_link.py   # 22 checks: share deep links (encode/decode /
 
 The black box covers: crisis requests draw no cards, call no tools and give resources first; draws use no replacement; without a key the reading turn is marked offline and does not pretend to be AI; crisis residue in history does not re-alert; card images are reachable and traversal is rejected; with `AGENT_HOST=0.0.0.0` unpaired requests get 401, wrong codes are throttled and the cookie works after pairing.
 
-CI runs Python 3.9 / 3.12 on Ubuntu and Windows.
+CI runs Python 3.9 / 3.12 on Ubuntu and Windows, across all nine self-test suites.
 
 ---
 

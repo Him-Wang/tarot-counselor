@@ -50,3 +50,23 @@ jobs:
 
       - name: Safety red-team tests
         run: python tests/test_safety_redteam.py
+
+      # 其余六套件同样零依赖、纯本地（MCP HTTP 自起 8766、TLS 自签证书、
+      # 备份加密纯标准库），此前 CI 只跑上面三套件——补齐防回归盲区。
+      - name: MCP HTTP tests
+        run: python tests/test_mcp_http.py
+
+      - name: Backup crypto tests
+        run: python tests/test_backup_crypto.py
+
+      - name: TLS server tests
+        run: python tests/test_tls_server.py
+
+      - name: Share link tests
+        run: python tests/test_share_link.py
+
+      - name: Demo mode tests
+        run: python tests/test_demo_mode.py
+
+      - name: Context budget tests
+        run: python tests/test_context_budget.py
