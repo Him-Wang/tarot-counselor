@@ -1583,7 +1583,7 @@
         return { name: c.name, orientation: c.orientation, position: c.position };
       }),
     };
-    var url = location.origin + location.pathname + '?reading=' + b64urlEncodeJson(payload);
+    var url = location.origin + location.pathname + '?reading=o1.' + b64urlEncodeJson(payload);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () { toast('链接已复制：只读预览，不调模型'); },
                                     function () { promptFallback(url); });
@@ -1601,11 +1601,23 @@
   // 只读查看器：不进会话、不写 localStorage、不调 /api/chat。
   function mountShareViewer(token) {
     var payload;
-    try { payload = b64urlDecodeJson(token); } catch (e) { return; }
+    try { payload = b64urlDecodeJson(String(token).replace(/^o1\./, '')); } catch (e) { return; }
     if (!payload || payload.v !== 1 || !Array.isArray(payload.cards)) return;
-    document.querySelectorAll('.screen').forEach(function (s) { s.hidden = true; });
+    // #chat 在 home 屏内部：保留 home 屏可见（否则查看器跟着被隐藏），
+    // 隐藏顶栏、输入区与侧轨，只留正文流。
+    document.querySelectorAll('.screen').forEach(function (s) {
+      s.hidden = s.getAttribute('data-screen') !== 'home';
+    });
+    var home = document.querySelector('.screen[data-screen="home"]');
+    if (home) {
+      var tb = home.querySelector('.topbar');
+      if (tb) tb.style.display = 'none';
+      var greet = $('greeting');
+      if (greet) greet.style.display = 'none';
+    }
     var chat = $('chat');
     chat.innerHTML = '';
+    chat.classList.add('share-mode');
     var box = document.createElement('div');
     box.className = 'share-view';
     var head = document.createElement('div');
@@ -1641,7 +1653,8 @@
     back.onclick = function () {
       var u = new URL(location.href);
       u.searchParams.delete('reading');
-      location.href = u.pathname + (u.hash || '');
+      history.replaceState(null, '', u.pathname + (u.hash || ''));
+      restoreHome();
     };
     box.appendChild(back);
     chat.appendChild(box);
@@ -1649,6 +1662,28 @@
     if (composer) composer.style.display = 'none';
     var rail = document.querySelector('.rail');
     if (rail) rail.style.display = 'none';
+  }
+
+  // 分享查看器退出后恢复 home 屏原状（顶栏/问候区/输入区）。
+  function restoreHome() {
+    var home = document.querySelector('.screen[data-screen="home"]');
+    if (home) {
+      var tb = home.querySelector('.topbar');
+      if (tb) tb.style.display = '';
+      var greet = $('greeting');
+      if (greet) greet.style.display = '';
+    }
+    var chat = $('chat');
+    if (chat) {
+      chat.classList.remove('share-mode');
+      var views = chat.querySelectorAll('.share-view');
+      for (var i = 0; i < views.length; i++) views[i].parentNode.removeChild(views[i]);
+    }
+    var composer = $('composer');
+    if (composer) composer.style.display = '';
+    var rail = document.querySelector('.rail');
+    if (rail) rail.style.display = '';
+    showScreen('home');
   }
 
   /* ==================================================================

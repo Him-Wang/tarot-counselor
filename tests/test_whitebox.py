@@ -959,6 +959,14 @@ check("boot 优先挂分享查看器（?reading= 存在即不进会话）",
       "get('reading')" in _js_src and "mountShareViewer(q)" in _js_src)
 check("分享链接按钮接线 onclick",
       "shareLinkBtn.onclick = exportShareLink" in _js_src)
+# 实测修复（浏览器 E2E）：链接带 o1. 前缀、查看器剥前缀、restoreHome 清残留
+check("分享链接 URL 带 o1. 前缀（与 share_link.py 同格式）",
+      "?reading=o1." in _js_src)
+check("mountShareViewer 剥掉 o1. 前缀再解码",
+      "replace(/^o1" in _js_src)
+check("restoreHome 清除 share-view 残留（点「回到我的 Olivia」不残留）",
+      "share-view" in _js_src and "restoreHome" in _js_src
+      and "removeChild" in _js_src)
 
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
