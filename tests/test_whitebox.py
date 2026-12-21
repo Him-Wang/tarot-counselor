@@ -725,6 +725,27 @@ _zh_entry = knowledge.get_card_entry("愚者")
 check("get_card_entry 无 lang 时仍是中文内容",
       bool(_zh_entry["core"]) and "核心" not in _zh_entry["core"], repr(_zh_entry))
 
+# ------------------------------------------------------- 前端 API 路由漂移
+# JS 里 fetch 的 /api/* 必须在 server.py 有对应路由：UI 调一个被删掉的
+# 端点是静默坏掉（加载配置/抽牌都正常，只有那个功能死）。
+_server_src = open(os.path.join(AGENT, "server.py"), encoding="utf-8").read()
+_called_routes = set()
+_static_js = []
+import re as _re
+for _root, _dirs, _files in os.walk(os.path.join(AGENT, "static")):
+    for _fn in _files:
+        if _fn.endswith(".js"):
+            _static_js.append(os.path.join(_root, _fn))
+for _p in _static_js:
+    with open(_p, encoding="utf-8") as _f:
+        for _m in _re.findall(r"""["'](/api/[a-zA-Z0-9_/?=&.-]+)["']""", _f.read()):
+            _called_routes.add(_m.split("?")[0].rstrip("/"))
+_missing_routes = [r for r in sorted(_called_routes)
+                   if r != "/api"
+                   and ('"%s"' % r) not in _server_src and ("'%s'" % r) not in _server_src]
+check("前端 JS 调用的 /api 路由全部存在（防 UI 漂移）",
+      not _missing_routes, "missing: %s" % ", ".join(_missing_routes))
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)
