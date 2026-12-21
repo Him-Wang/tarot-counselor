@@ -849,6 +849,11 @@ shutil.rmtree(_plugin_tmp, ignore_errors=True)
 # config.example.json 曾长期停在早期键集（缺 protocol/language/模式开关等），
 # 照它抄配置会丢一半当前默认值。与 DEFAULT_CONFIG 键集对齐（值可不同）。
 _server_mod = importlib.import_module("server")
+# 导入 server 即注册 atexit 写 pending_state——白盒进程退出时会写真实
+# data/pending_state.json（EXTRAS_LOG 同理但白盒不走 chat 流）。指向临时文件，
+# 退出后清理。
+_pending_tmp = tempfile.mkdtemp(prefix="olivia-pending-wb-")
+_server_mod._PENDING_FILE = os.path.join(_pending_tmp, "pending_state.json")
 _example_cfg = json.load(open(os.path.join(AGENT, "config.example.json"),
                               encoding="utf-8"))
 _default_cfg = _server_mod.DEFAULT_CONFIG
@@ -1007,6 +1012,12 @@ check("scheduler/watchers/plugin_kb/goals 支持 env DB 覆盖（测试隔离）
                       ("watchers.py", "OLIVIA_WATCHERS_DB"),
                       ("plugin_kb.py", "OLIVIA_KB_DB"),
                       ("goals.py", "OLIVIA_GOALS_DB"))))
+check("server EXTRAS_LOG / _PENDING_FILE 支持 env 覆盖（测试隔离）",
+      "OLIVIA_EXTRAS_FILE" in open(os.path.join(AGENT, "server.py"),
+                                   encoding="utf-8").read()
+      and _server_mod._PENDING_FILE.startswith(_pending_tmp))
+
+shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))

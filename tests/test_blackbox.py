@@ -120,6 +120,9 @@ env["OLIVIA_SCHEDULER_DB"] = os.path.join(_test_data, "scheduler.db")
 env["OLIVIA_WATCHERS_DB"] = os.path.join(_test_data, "watchers.db")
 env["OLIVIA_KB_DB"] = os.path.join(_test_data, "kb.db")
 env["OLIVIA_GOALS_DB"] = os.path.join(_test_data, "goals.db")
+# pending_state.json / extras.jsonl 两个落盘点同样隔离（env 覆盖）
+env["OLIVIA_PENDING_FILE"] = os.path.join(_test_data, "pending_state.json")
+env["OLIVIA_EXTRAS_FILE"] = os.path.join(_test_data, "extras.jsonl")
 
 proc = subprocess.Popen(
     [sys.executable, "server.py"],
@@ -431,7 +434,9 @@ try:
     # ------------------------------------------------ 局域网配对（0.0.0.0）
     LAN_PORT = PORT + 1
     LAN = "http://127.0.0.1:%d" % LAN_PORT
-    env2 = os.environ.copy()
+    # env2 从隔离后的 env 派生（继承 OLIVIA_* 隔离变量），LAN 测试的会话
+    # 同样不污染真实数据。
+    env2 = dict(env)
     env2["AGENT_PORT"] = str(LAN_PORT)
     env2["AGENT_HOST"] = "0.0.0.0"
     env2["OLIVIA_TOKEN"] = "lantest-1234"

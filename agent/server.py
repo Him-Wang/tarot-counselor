@@ -58,7 +58,8 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 PERSONA_DIR = os.path.join(REPO_DIR, "prompts")
 INDEX_HTML = os.path.join(BASE_DIR, "index.html")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
-EXTRAS_LOG = os.path.join(BASE_DIR, "data", "extras.jsonl")
+# 测试隔离：OLIVIA_EXTRAS_FILE 指向临时文件时补牌记录写临时位置（套件自足）。
+EXTRAS_LOG = os.environ.get("OLIVIA_EXTRAS_FILE") or os.path.join(BASE_DIR, "data", "extras.jsonl")
 VERSION = "1.3.0"
 
 # Filled in main(); loopback keeps auth disabled so local use stays frictionless.
@@ -321,7 +322,8 @@ def _purge_pending():
 
 
 # ---- F1：把两阶段抽牌的中间态落到磁盘，服务重启/换设备后用同一 session_id 可续 ----
-_PENDING_FILE = os.path.join(BASE_DIR, "data", "pending_state.json")
+# 测试隔离：OLIVIA_PENDING_FILE 指向临时文件时快照写临时位置（套件自足）。
+_PENDING_FILE = os.environ.get("OLIVIA_PENDING_FILE") or os.path.join(BASE_DIR, "data", "pending_state.json")
 
 
 def _persist_pending():

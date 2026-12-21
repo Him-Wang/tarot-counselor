@@ -20,7 +20,8 @@ VERSION = 1
 
 
 def _extras_path(base_dir):
-    return os.path.join(base_dir, "data", "extras.jsonl")
+    # 测试隔离：OLIVIA_EXTRAS_FILE 指向临时文件时补牌记录写临时位置（套件自足）。
+    return os.environ.get("OLIVIA_EXTRAS_FILE") or os.path.join(base_dir, "data", "extras.jsonl")
 
 
 def build(base_dir):
