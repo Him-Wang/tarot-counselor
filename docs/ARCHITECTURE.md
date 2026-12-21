@@ -33,7 +33,8 @@ flowchart TB
   T --> K
 
   S --> KB
-  S --> V["plugin_vision.py<br/>视觉桥"]
+  S --> V["plugin_sight.py<br/>统一看图管线"]
+  V --> OCR["plugin_ocr.py<br/>本机 OCR"]
   V -->|"图片 → 文字描述"| VLM["第三方 VLM"]
   S --> BK["backup.py<br/>导出 / 导入"]
 
@@ -44,7 +45,7 @@ flowchart TB
   MCP -.->|"只读"| K
 ```
 
-`mcp_server.py` 不在 HTTP 服务进程里，是给 Claude Desktop、Cursor 等客户端单独启动的 stdio 旁路；它只读知识库并本地抽牌，不读写用户记忆与配置。界面壳在 `agent/index.html`，样式、脚本与 PWA 资源在 `agent/static/`（`app.css`、`olivia-ui.js`、`i18n.js`、`manifest.webmanifest`、`sw.js`）。
+`mcp_server.py` 不在 HTTP 服务进程里，是给 Claude Desktop、Cursor 等客户端单独启动的 stdio 旁路；它只读知识库并本地抽牌，不读写用户记忆与配置。界面壳在 `agent/index.html`，样式、脚本与 PWA 资源在 `agent/static/`（`ui-*.css` 分模块样式 + `app.css`、`olivia-ui.js`、`i18n.js`、`manifest.webmanifest`、`sw.js`）。
 
 ## 模块职责
 
@@ -61,7 +62,7 @@ flowchart TB
 | `agent/safety.py` | 中英文危机类别判定、可选的语言学二次检查与安全回应文案，不碰网络或数据库。 |
 | `agent/offline.py` | 无可用模型时，按已抽牌面、牌位与传统牌意生成明确的离线整理。 |
 | `agent/memory.py` | 用规则抽取维护画像、线索、对话、抽牌历史与每日 token 用量，并按相关度注入上下文。 |
-| `agent/knowledge.py` | 对 `knowledge/` 做中文二元组关键词检索，并提供按牌名直查牌义。 |
+| `agent/knowledge.py` | 对 `knowledge/` 做中文二元组关键词检索（英文界面走 `knowledge/en/` 镜像 + 英文分词），并提供按牌名直查牌义（中英牌名映射）。 |
 | `agent/scheduler.py` | 后台线程检查定时任务与盯事，生成关怀消息写入收件箱，并触发 Windows 通知。 |
 | `agent/watchers.py` | 抓取网页 / RSS / JSON / 天气数据源，按 contains、regex、阈值、变化等规则判断是否提醒。 |
 | `agent/plugin_kb.py` | 用户主动归档的个人笔记库，支持增删改查、置顶、检索与 Markdown 导出。 |
