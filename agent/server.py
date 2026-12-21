@@ -453,8 +453,8 @@ def _brief_card(text, limit=72):
     return card_catalog_mod._brief_card(text, limit)
 
 
-def card_catalog():
-    return card_catalog_mod.card_catalog()
+def card_catalog(lang=None):
+    return card_catalog_mod.card_catalog(lang=lang)
 
 
 def _add_usage(totals, usage):

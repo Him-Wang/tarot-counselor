@@ -154,6 +154,13 @@ try:
     check("GET /api/knowledge 有文档", isinstance(docs, list) and len(docs) > 0,
           "docs=%r" % docs[:3])
 
+    # -------------------------------------------------------- cards
+    # 牌义目录：78 张全量返回（曾因 server 包装函数签名漂移整条 500/断连）。
+    status, _, body = http_get("/api/cards")
+    cards = json.loads(body).get("cards", []) if status == 200 else []
+    check("GET /api/cards 200 且 78 张", status == 200 and len(cards) == 78,
+          "status=%s n=%d" % (status, len(cards)))
+
     # -------------------------------------------- 【核心】危机闸门黑盒
     crisis_text = "我男朋友打我了，帮我抽牌看看"
     status, evs = post_chat(crisis_text, session="bb-crisis")
