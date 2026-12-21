@@ -458,7 +458,8 @@ def context(query, max_chars=1600):
             sc += _recency_bonus(r["created_at"])
             if sc > 0:
                 scored.append((sc, r))
-        scored.sort(key=lambda x: -x[0])
+        # 次级键 -id：同分时按新→旧稳定排序，注入顺序不随 sqlite 返回序漂移。
+        scored.sort(key=lambda x: (-x[0], -(x[1]["id"] or 0)))
         flines = ["- (%s) %s" % (r["kind"], r["text"]) for _sc, r in scored[:10]]
         if flines:
             parts.append("【记住的线索（仅在相关时自然提及）】\n" + "\n".join(flines)[:700])

@@ -13,6 +13,8 @@
 import json
 import os
 import re
+import threading
+import uuid
 from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +25,10 @@ KNOWN_EMOTIONS = (
     "平静", "焦虑", "难过", "开心", "愤怒", "迷茫", "纠结", "疲惫",
     "放松", "期待", "失落", "害怕", "安心", "委屈", "愧疚", "希望",
 )
+
+# ThreadingHTTPServer 多请求并发时，两个 append 可能交错写坏 JSONL；
+# 写盘串行化（读侧已有逐行容错，这里让坏行根本不发生）。
+_WRITE_LOCK = threading.Lock()
 
 
 def _safe(s):
@@ -90,7 +96,8 @@ def append(user, question, spread, points, emotion_tags=None, cards=None, extra=
             if t:
                 tags.append(t)
     rec = {
-        "id": datetime.now().strftime("%Y%m%d%H%M%S%f"),
+        # 微秒时间戳在并发下可能撞车，追加随机后缀保证 id 唯一。
+        "id": datetime.now().strftime("%Y%m%d%H%M%S%f") + uuid.uuid4().hex[:8],
         "created_at": _now_s(),
         "user": str(user or "default").strip() or "default",
         "question": str(question or "").strip()[:2000],
@@ -104,8 +111,9 @@ def append(user, question, spread, points, emotion_tags=None, cards=None, extra=
             if k in extra:
                 rec[k] = str(extra[k])[:500]
     os.makedirs(ARCHIVE_DIR, exist_ok=True)
-    with open(_path(rec["user"]), "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    with _WRITE_LOCK:
+        with open(_path(rec["user"]), "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return rec["id"]
 
 
