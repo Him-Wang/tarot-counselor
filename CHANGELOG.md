@@ -70,6 +70,7 @@
 - 卸载器误杀风险（安全）：`Uninstall.cs` 读 `olivia.pid` 后**不验证进程身份就 Kill**——服务崩溃后 PID 文件残留，操作系统回收该 PID 给无关进程（IDE/浏览器）→ 卸载器误杀用户别的程序。Kill 前验证 `MainModule.FileName` 指向 python.exe（pythonw.exe 同口径），非 python 则跳过 Kill 只删记录；白盒新增断言锁住。
 - 设计系统色板从没到达浏览器：`index.html` 导入的是 `ui-tokens.css`（遗留副本）——A3 WCAG 提亮（gold-dim/muted/muted-2）与字体扩展（Noto Serif CJK SC/STSong）只改了 `design-tokens.css`，**主界面一直在用旧色板**（对比度不足的小字 + 缺字体回退）。`ui-tokens.css` 改为 `@import design-tokens.css` 转发（index.html / sw.js 引用路径不变）；白盒新增断言锁住单一来源。
 - README 界面段落措辞精确化：设计变量以 design-tokens.css 为唯一来源，但组件级变量（字号补充档 `--fs-11/15/20/28/32`、布局尺寸 `--rail/--aside/--chat-max`、语义色）在 `ui-app.css` 的 `:root` 定义，别名层转发基础变量——两层无漂移。白盒新增断言锁住别名转发。
+- `tools.search_knowledge` 不透传语言：英文界面下模型检索知识库拿到的仍是中文文档（`knowledge/en/` 英文镜像白建）——`tools` / `mcp_server` / `execute` 三条链路都不传 lang。修复：`search_knowledge(query, lang=None)` 透传 `knowledge.retrieve(lang=...)`；`tools.execute` 把界面语言注入 args；MCP schema 声明 `lang` 参数；MCP call_tool 透传。实测：中文 query→中文文档、英文 query→英文镜像（`meanings/major-arcana.md`），两条链路均验证；白盒新增三条断言锁住。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

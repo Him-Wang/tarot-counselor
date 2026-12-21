@@ -77,7 +77,10 @@ TOOLS = [
         "description": "检索解牌方法、牌间关系、共情式倾听、伦理与转介等本地资料。",
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string", "description": "检索词"}},
+            "properties": {
+                "query": {"type": "string", "description": "检索词"},
+                "lang": {"type": "string", "description": "语言（en 走英文镜像，默认中文）"},
+            },
             "required": ["query"],
         },
     },
@@ -198,7 +201,7 @@ def call_tool(name, arguments):
         return tools.lookup_card(str(args.get("name") or ""),
                                  str(args.get("orientation") or "两者"))
     if name == "search_knowledge":
-        return tools.search_knowledge(str(args.get("query") or ""))
+        return tools.search_knowledge(str(args.get("query") or ""), args.get("lang"))
     if name == "list_spreads":
         return {"ok": True, "spreads": spreads_mod.list_spreads()}
     if name == "list_goals":

@@ -443,8 +443,9 @@ def extra_card(result, reason="", lang=None):
     }
 
 
-def search_knowledge(query=""):
-    context, used = knowledge.retrieve(str(query), top_k=2)
+def search_knowledge(query="", lang=None):
+    """检索解牌资料。lang='en' 时走英文镜像（英文界面下模型不该拿到中文文档）。"""
+    context, used = knowledge.retrieve(str(query), top_k=2, lang=lang)
     return {
         "ok": bool(context),
         "query": query,
@@ -622,7 +623,7 @@ def schedule_reminder(name="", intent="", kind="once", run_at="",
 
 
 EXECUTORS = {
-    "search_knowledge": lambda a: search_knowledge(a.get("query", "")),
+    "search_knowledge": lambda a: search_knowledge(a.get("query", ""), a.get("lang")),
     "save_memory": lambda a: save_memory(a.get("kind", "fact"), a.get("text", "")),
     "crisis_check": lambda a: crisis_check(a.get("text", "")),
     "save_note": lambda a: save_note(a.get("title", ""), a.get("content", ""), a.get("tags", "")),
@@ -652,6 +653,10 @@ def execute(name, arguments=None, lang=None):
     if not fn:
         return {"ok": False, "error": "未知工具：%s" % name}
     try:
+        # lang 注入 args：search_knowledge 等工具按界面语言检索（英文界面拿英文文档）
+        if lang and "lang" not in args:
+            args = dict(args)
+            args["lang"] = lang
         return fn(args)
     except Exception as e:
         return {"ok": False, "error": "工具执行失败：%s" % e}

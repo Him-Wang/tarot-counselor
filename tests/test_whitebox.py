@@ -1049,6 +1049,17 @@ check("ui-app.css 别名层转发基础变量（serif/r-xs 无漂移）",
       "var(--font-serif)" in _ui_app and "var(--radius-xs)" in _ui_app
       and "var(--radius-pill)" in _ui_app)
 
+# search_knowledge 语言透传：英文界面下模型检索知识库应命中英文镜像
+# （此前 tools/mcp_server 都不透传 lang——en 镜像白建，英文界面拿到中文文档）。
+_tools_src = open(os.path.join(AGENT, "tools.py"), encoding="utf-8").read()
+check("tools.search_knowledge 接受 lang 参数",
+      "def search_knowledge(query=\"\", lang=None)" in _tools_src)
+check("tools.execute 把 lang 注入 args（英文界面按语言检索）",
+      "args[\"lang\"] = lang" in _tools_src)
+check("mcp_server search_knowledge 透传 lang",
+      "args.get(\"lang\")" in open(os.path.join(AGENT, "mcp_server.py"),
+                                encoding="utf-8").read())
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)
