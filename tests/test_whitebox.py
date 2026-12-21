@@ -1033,6 +1033,13 @@ _i18n_guarded = ("'/static/i18n.js'" in _sw_src and
                  "olivia-ui.js" in _sw_src)
 check("sw.js 网络优先覆盖 olivia-ui.js 与 i18n.js", _i18n_guarded)
 
+# ui-tokens.css 转发（此前是 design-tokens.css 的陈旧副本——index.html 导入它，
+# A3 提亮色（gold-dim/muted/muted-2）与字体扩展从未到达浏览器）。
+_ui_tokens = open(os.path.join(AGENT, "static", "ui-tokens.css"),
+                  encoding="utf-8", errors="replace").read()
+check("ui-tokens.css 转发 design-tokens.css（单一来源）",
+      "@import" in _ui_tokens and "design-tokens.css" in _ui_tokens)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)
