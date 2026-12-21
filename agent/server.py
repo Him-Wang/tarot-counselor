@@ -1396,7 +1396,7 @@ class Handler(BaseHTTPRequestHandler):
                         # 离线降级：不假装模型解读，只按传统牌意 + 牌位
                         # 客观整理这副已抽出的牌，让「看牌 → 读牌」链走完。
                         emit({"offline": True})
-                        for piece in offline.chunks(offline.compose(pending_result, message)):
+                        for piece in offline.chunks(offline.compose(pending_result, message, lang=_lang(cfg))):
                             full.append(piece)
                             emit({"token": piece})
                     elif not use_tools:
@@ -1607,7 +1607,7 @@ class Handler(BaseHTTPRequestHandler):
                 _fallback_draw = locals().get("turn_draw") or pending_result
                 if _fallback_draw:
                     _emit_err({"offline": True, "fallback": "模型连接失败，已改为离线整理"})
-                    for piece in offline.chunks(offline.compose(_fallback_draw, message)):
+                    for piece in offline.chunks(offline.compose(_fallback_draw, message, lang=_lang(cfg))):
                         _emit_err({"token": piece})
                 else:
                     _emit_err({"offline": True, "fallback": "模型连接失败"})

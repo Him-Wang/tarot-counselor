@@ -259,6 +259,16 @@ check("chunks 切分保留全部文本",
 check("无牌时 compose 有引导", "抽牌" in offline.compose(None))
 check("无牌对话引导不越界",
       "离线整理" in offline.compose_chat("你好") and "抽牌" in offline.compose_chat("你好"))
+# 英文离线整理：拆 'Core: … Upright: …' 格式，标签走英文（此前英文牌义整段
+# 塞进「核心」里，英文界面下离线降级等于不可用）。
+_off_en = tools.draw_cards_random("三张", "q", lang="en")
+_off_en_text = offline.compose(_off_en, "q", lang="en")
+check("英文整理含 Offline digest 标识", "[Offline digest]" in _off_en_text)
+check("英文整理拆出 Core 与 Upright",
+      "Core:" in _off_en_text and "Upright:" in _off_en_text
+      and "Traditional meaning" in _off_en_text)
+check("英文整理方位用 Upright/Reversed",
+      "Upright" in _off_en_text or "Reversed" in _off_en_text)
 
 
 # --------------------------------------------------------------- server
@@ -276,6 +286,9 @@ check("配置白名单含 protocol", '"protocol"' in server_src)
 check("导入 offline 降级模块", "import offline" in server_src)
 check("解读轮接离线降级", "offline.compose(pending_result" in server_src)
 check("模型失败也兜底离线", "fell back to offline" in server_src)
+check("离线整理透传界面语言",
+      "offline.compose(pending_result, message, lang=_lang(cfg))" in server_src
+      and "offline.compose(_fallback_draw, message, lang=_lang(cfg))" in server_src)
 check("保存配置走密文", 'disk["api_key_enc"] = secret_store.protect(key)' in server_src)
 check("读取配置走解密", 'secret_store.unprotect(enc)' in server_src)
 check("解读轮只读工具白名单",

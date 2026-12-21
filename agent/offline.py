@@ -41,9 +41,18 @@ _TAIL = (
 )
 
 
-def _split_meaning(meaning):
-    """把「核心：X 正位：Y」拆成 (核心, 本方位正文)。"""
+def _is_en(lang):
+    return str(lang or "").strip().lower().startswith("en")
+
+
+def _split_meaning(meaning, lang=None):
+    """把牌义拆成 (核心, 本方位正文)。英文牌义是 'Core: … Upright: …'。"""
     text = str(meaning or "").strip()
+    if _is_en(lang):
+        m = re.match(r"^Core:(.*?)\s+(?:Upright|Reversed):(.*)$", text, re.S)
+        if m:
+            return m.group(1).strip(), m.group(2).strip()
+        return text, ""
     m = re.match(r"^核心：(.*?)\s+(?:正位|逆位)：(.*)$", text, re.S)
     if m:
         return m.group(1).strip(), m.group(2).strip()
@@ -60,23 +69,53 @@ def _clip(text, limit=260):
     return (head[:at + 1] if at >= limit // 2 else head + "…")
 
 
-def compose(result, question=""):
+def compose(result, question="", lang=None):
     """把 tools.draw_cards 的结果整理成一段离线可读文本。"""
     if not result or not result.get("cards"):
         return _NOTICE + "\n\n还没有抽牌。请先说「用三张牌阵抽牌」。"
+
+    en = _is_en(lang)
+    if en:
+        L = {
+            "spread": "Spread: %s · %d cards",
+            "ask": "You asked: %s",
+            "posq": "This position asks: %s",
+            "core": "Traditional meaning · Core: %s",
+            "body": "As %s: %s",
+            "manual": "Draw method: cards picked by hand (orientation from kernel entropy; not reproducible, no seed)",
+            "random": "Draw method: true random from OS kernel entropy · different every time, not reproducible, no seed",
+            "tail": ("Meanings come from the traditional Rider–Waite–Smith system — "
+                     "clues for right here and now, not predictions or decisions for you. "
+                     "Once a model is reachable, say \"read these cards against my question\" "
+                     "and I'll give you the full interpretation."),
+        }
+        notice = ("[Offline digest] No model connection available — "
+                  "this is a local digest, not an AI reading.")
+    else:
+        L = {
+            "spread": "牌阵：%s · %d 张",
+            "ask": "你问的是：%s",
+            "posq": "这个位置在问：%s",
+            "core": "传统牌意 · 核心：%s",
+            "body": "%s时所指：%s",
+            "manual": "抽牌方式：来访者亲手挑选（牌由你选，正逆位由系统内核熵产生，不可复现、无种子）",
+            "random": "抽牌方式：系统真随机（OS 内核熵）· 每次都不同、不可复现、无种子",
+            "tail": _TAIL,
+        }
+        notice = _NOTICE
 
     spread = result.get("spread") or "抽牌"
     desc = result.get("spread_desc") or ""
     cards = result.get("cards") or []
     q = str(question or result.get("question") or "").strip()
 
-    lines = [_NOTICE]
-    head = "牌阵：%s · %d 张" % (spread, len(cards))
+    lines = [notice]
+    head = L["spread"] % (spread, len(cards))
     if desc:
         head += "（%s）" % desc
     lines.append(head)
     if q and q != "（来访者未明确说明）":
-        lines.append("你问的是：%s" % _clip(q, 120))
+        lines.append(L["ask"] % _clip(q, 120))
 
     lines.append("")
     for i, c in enumerate(cards, 1):
@@ -84,22 +123,25 @@ def compose(result, question=""):
         posq = c.get("position_meaning") or ""
         name = c.get("name") or "?"
         ori = c.get("orientation") or ""
-        core, body = _split_meaning(c.get("meaning"))
+        if en:
+            ori = {"正位": "Upright", "逆位": "Reversed"}.get(ori, ori)
+        core, body = _split_meaning(c.get("meaning"), lang)
 
         lines.append("%d. 【%s】%s · %s" % (i, pos, name, ori))
         if posq:
-            lines.append("    这个位置在问：%s" % _clip(posq, 80))
+            lines.append("    %s" % (L["posq"] % _clip(posq, 80)))
         if core:
-            lines.append("    传统牌意 · 核心：%s" % _clip(core, 180))
+            lines.append("    %s" % (L["core"] % _clip(core, 180)))
         if body:
-            lines.append("    %s时所指：%s" % (ori or "牌面", _clip(body)))
+            body_line = L["body"] % (ori or ("Reversed" if en else "牌面"), _clip(body))
+            lines.append("    " + body_line)
         lines.append("")
 
     if result.get("manual"):
-        lines.append("抽牌方式：来访者亲手挑选（牌由你选，正逆位由系统内核熵产生，不可复现、无种子）")
+        lines.append(L["manual"])
     else:
-        lines.append("抽牌方式：系统真随机（OS 内核熵）· 每次都不同、不可复现、无种子")
-    lines.append(_TAIL)
+        lines.append(L["random"])
+    lines.append(L["tail"])
     return "\n".join(lines)
 
 
