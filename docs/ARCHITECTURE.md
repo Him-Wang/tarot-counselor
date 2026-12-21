@@ -1,6 +1,6 @@
 # 架构说明
 
-Olivia 是一个单进程、纯标准库的本地 HTTP 服务。浏览器与安卓 WebView 只是窗口：牌、记忆、笔记、定时任务与安全闸门都在 `agent/` 里，只有“解读”这一步会把上下文发给模型。
+Olivia 是一个单进程、纯标准库的本地 HTTP 服务。浏览器端只是窗口：牌、记忆、笔记、定时任务与安全闸门都在 `agent/` 里，只有「解读」这一步会把上下文发给模型。安卓端是独立的原生多 Activity 客户端（自带本地 SQLite 与抽牌引擎，可直连模型 API，不经过本服务的 HTTP 接口）。
 
 ## 总览
 
@@ -8,11 +8,10 @@ Olivia 是一个单进程、纯标准库的本地 HTTP 服务。浏览器与安�
 flowchart TB
   subgraph Clients["客户端"]
     B["浏览器<br/>agent/index.html + static/"]
-    A["Android WebView<br/>android/"]
+    A["安卓原生 App<br/>android/（自带抽牌引擎与 SQLite）"]
   end
 
   B -->|"HTTP / SSE"| S["agent/server.py<br/>路由 · 两阶段抽牌 · SSE"]
-  A -->|"HTTP / SSE"| S
 
   S --> AUTH["auth.py<br/>局域网配对"]
   S --> P["provider.py<br/>三协议流式适配"]
@@ -178,7 +177,7 @@ sequenceDiagram
 | `agent/data/access_token` | 局域网配对码（未设置 `OLIVIA_TOKEN` 时生成的 8 位十六进制码）。 | 等同访问凭证；备份文件也应按密钥保管。 |
 | `agent/olivia.pid` | 当前服务进程号，供安装器卸载时精确停止。 | 运行时文件，无个人数据。 |
 | 浏览器 `localStorage` | 会话簿、深链与界面偏好。 | 留在浏览器，不在 `agent/data/`；清除站点数据即删除。 |
-| 安卓 WebView 存储 / 相册 | 会话簿、上次地址、下载的分享图。 | 留在手机；卸载 App 或清数据、删相册才彻底清除。 |
+| 安卓 App 存储（SharedPreferences / SQLite）/ 相册 | 上次服务地址、会话与本地牌阵数据、下载的分享图。 | 留在手机；卸载 App 或清数据、删相册才彻底清除。 |
 
 **隐私边界**：服务不向本项目自己的服务器发送任何数据，也没有遥测。会离开本机的只有三类请求：发给用户所选模型服务商的对话上下文；启用视觉桥时发给第三方 VLM 的图片；条件盯事访问用户配置的数据源与 Open-Meteo 天气接口。其余检索、抽牌、记忆、定时与安全判定都在本机完成。
 

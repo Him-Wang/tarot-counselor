@@ -44,6 +44,18 @@ public class DrawActivity extends Activity {
         if (spreadName == null) spreadName = "二选一";
         finalSpread = dm.spreadByName(spreadName);
 
+        // 危机闸门（代码级，早于抽牌）：问题带危机表达就不进抽牌台。
+        String crisis = SafetyGate.check(question);
+        if (crisis != null) {
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Olivia")
+                .setMessage(crisis)
+                .setPositiveButton("好", (d, w) -> finish())
+                .setCancelable(false)
+                .show();
+            return;
+        }
+
         ((TextView) findViewById(R.id.stageHeading)).setText(spreadName);
         ((TextView) findViewById(R.id.stageSub)).setText(
             finalSpread == null ? "把注意力放在你的问题上" : finalSpread.desc);

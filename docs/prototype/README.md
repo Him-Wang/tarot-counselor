@@ -47,4 +47,4 @@ cd docs/prototype && python -m http.server 8000
 ## 已知没做
 
 - 交互是原型级别的：抽牌、换阵、切换选中都能点，但没有真的接 `/api/chat`，也不会写记忆。
-- `android/` 的 WebView 壳若要复用这套窄屏页，需要把页面里的 `<link>`/`<script>` 路径按壳的资源结构改一遍。
+- `android/` 是原生多 Activity 客户端（不依赖这套静态原型）；若改做 WebView 壳复用窄屏页，需要把页面里的 `<link>`/`<script>` 路径按壳的资源结构改一遍。

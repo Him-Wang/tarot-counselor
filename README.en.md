@@ -53,7 +53,7 @@ Full safety boundaries, AI disclosure and crisis resources: [SAFETY.md](SAFETY.m
 | **Windows** | Download `Olivia-setup.exe` from the [latest Release](https://github.com/Him-Wang/tarot-counselor/releases/latest) | Pick a folder, it starts the service and opens <http://127.0.0.1:8765>; Python 3 must be on PATH |
 | **Source** | `cd agent && python server.py` | Python 3 standard library only, no dependencies |
 | **Docker** | `docker compose up -d` | Data mounts at `./agent/data`; deleting the container does not erase her memory |
-| **Phone** | `Olivia-release.apk` from the same Release | Thin WebView client that connects to port 8765 on your computer |
+| **Phone** | `Olivia-release.apk` from the same Release | Native multi-activity client (chat / draw / read / spreads / care / archive / settings) with local SQLite and true-random draws; it can call a model API directly or work as an offline deck |
 
 ### Install from PyPI
 
@@ -207,7 +207,7 @@ Override with `MCP_HTTP_HOST` / `MCP_HTTP_PORT` (binding `0.0.0.0` logs a warnin
 No third-party dependencies, no real model API, runs without a key:
 
 ```bash
-python tests/test_whitebox.py     # 222 checks: source structure, pure functions, protocols, spreads, pairing/crypto/migrations/MCP/goals/archive/English KB, module import smoke, installer build, launcher portability, vision key encryption, config example consistency, English crisis path
+python tests/test_whitebox.py     # 224 checks: source structure, pure functions, protocols, spreads, pairing/crypto/migrations/MCP/goals/archive/English KB, module import smoke, installer build, launcher portability, vision key encryption, config example consistency, English crisis path, android crisis gate wiring
 python tests/test_blackbox.py     # 85 checks: starts a real server on its own port and makes HTTP requests (incl. two-phase draw ceremony sequence)
 python tests/test_safety_redteam.py  # 265 checks: safety-gate red-team cases (metaphors, negation, mixed zh-en); lists known gaps
 python tests/test_mcp_http.py     # 28 checks: MCP Streamable HTTP (JSON / SSE / CORS / permission boundary)
@@ -230,7 +230,7 @@ agent/          HTTP server, three-protocol adapter, tools, spreads, knowledge r
 knowledge/      Meanings, card relations, reading guides, spread reference, ethics and referral
 prompts/        Persona, tone, prophecy mode (Chinese and English)
 skills/         Lazily loaded skill form
-android/        Thin WebView client and a Gradle-free build script
+android/        Native multi-activity client and a Gradle-free build script
 installer/      Windows single-file installer
 tests/          White-box and black-box self-checks
 docs/           Architecture, self-hosting, screenshots and demo
@@ -238,7 +238,7 @@ docs/           Architecture, self-hosting, screenshots and demo
 
 Key entry points: [`agent/server.py`](agent/server.py) (orchestration and the safety gate), [`agent/safety.py`](agent/safety.py) (crisis classification), [`agent/spreads.py`](agent/spreads.py) (single source of truth for 39 spreads), [`knowledge/INDEX.md`](knowledge/INDEX.md) (material entry point).
 
-The mobile client implements no logic of its own: meanings, memory and schedules exist once on the computer, and the phone is just a window. Building it needs no Android Studio or Gradle:
+The mobile client is a native multi-activity app with its own local SQLite and draw engine (built without Android Studio or Gradle):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1

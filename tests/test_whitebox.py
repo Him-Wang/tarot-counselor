@@ -873,6 +873,25 @@ _en_zh = safety.response_for("self", lang="zh")
 check("中文危机回应仍走中文文案", "110" in _en_zh, repr(_en_zh)[:60])
 check("英文回应不硬编码大陆热线", "110" not in safety.response_for("self", lang="en"))
 
+# ------------------------------------------------------- 安卓危机闸门接线
+# SafetyGate.java 曾定义了危机闸门但三个 Activity 都没调用——native 端
+# 只有提示词软约束，没有代码级闸门。锁住：HomeActivity 聊天前、
+# DrawActivity 进台时、ReadingActivity 调模型前都检查。
+_and_dir = os.path.join(_REPO, "android", "src", "com", "olivia", "tarot")
+_called_in = []
+for _fn in sorted(os.listdir(_and_dir)):
+    if not _fn.endswith(".java"):
+        continue
+    _src = open(os.path.join(_and_dir, _fn), encoding="utf-8", errors="replace").read()
+    if "SafetyGate.check" in _src:
+        _called_in.append(_fn)
+check("SafetyGate.check 至少被三个入口调用（聊天/抽牌/解读）",
+      len(_called_in) >= 3, "called in: %r" % _called_in)
+_sg_src = open(os.path.join(_and_dir, "SafetyGate.java"),
+                 encoding="utf-8", errors="replace").read()
+check("SafetyGate 覆盖中英危机词",
+      "自杀" in _sg_src and "suicide" in _sg_src)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

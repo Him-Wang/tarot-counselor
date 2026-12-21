@@ -271,6 +271,17 @@ public class ReadingActivity extends Activity {
 
     /** 让配置好的模型给当前这副牌做整体解读，返回的四层填到当前选中那张牌。 */
     private void askModel() {
+        // 危机闸门（代码级，早于 LLM 调用）：问题带危机表达就不调模型。
+        String crisis = SafetyGate.check(question);
+        if (crisis != null) {
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Olivia")
+                .setMessage(crisis)
+                .setPositiveButton("好", null)
+                .setCancelable(false)
+                .show();
+            return;
+        }
         StringBuilder sb = new StringBuilder();
         Spread sp = dm.spreadByName(spreadName);
         for (int i = 0; i < cards.size(); i++) {

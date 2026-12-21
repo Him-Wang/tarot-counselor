@@ -188,6 +188,13 @@ public class HomeActivity extends Activity {
             return;
         }
 
+        // 危机闸门（代码级，早于 LLM 调用）：命中就只给关怀与求助资源，不调模型。
+        String crisis = SafetyGate.check(msg);
+        if (crisis != null) {
+            appendTurn(convo, "奥莉薇娅", crisis, false);
+            return;
+        }
+
         final TextView reply = appendTurn(convo, "奥莉薇娅", "", false);
         streamingReply = reply;
         streamBuf = new StringBuilder();

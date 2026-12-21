@@ -55,7 +55,7 @@ Olivia 是一个**本地优先的塔罗咨询师 agent**，由三样东西组成
 | **Windows** | 从 [最新 Release](https://github.com/Him-Wang/tarot-counselor/releases/latest) 下载 `Olivia-setup.exe` | 选目录、起服务、打开 <http://127.0.0.1:8765>；本机需有 Python 3 且在 PATH |
 | **源码** | `cd agent && python server.py` | 只用 Python 3 标准库，不装任何依赖 |
 | **Docker** | `docker compose up -d` | 数据挂在 `./agent/data`，删容器不失忆 |
-| **手机** | 同一个 Release 里的 `Olivia-release.apk` | WebView 薄客户端，连电脑上的 8765 端口 |
+| **手机** | 同一个 Release 里的 `Olivia-release.apk` | 原生多 Activity 客户端（对话 / 抽牌 / 解读 / 牌阵库 / 关怀 / 档案 / 设置），本地 SQLite 与真随机抽牌，可直连模型 API 也可只当离线牌阵用 |
 
 仓库根目录还带一个 `run-olivia.bat`：双击即在项目目录起服务并打开浏览器（桌面快捷方式可直接指向它）。
 
@@ -161,7 +161,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 正式界面在 `agent/static/`，设计系统以 `design-tokens.css`（暗色星象 + 香槟金 + 宋体）为唯一来源。
 
 - **宽屏（>720px）**：左轨导航 + 中栏对话/工作区 + 右栏上下文。牌阵按 `spreads.py` 里登记的**真实坐标**摆放（39 个牌阵的 `cols × rows` 与每牌位 `(col,row)`，横放牌另有标记），不是平铺成一行。
-- **窄屏（≤720px）**：完全独立的一套——单栏纵向滚动，底部 7 格标签栏（对话 / 抽牌 / 解读 / 牌阵库 / 关怀 / 档案 / 设置），今日一牌常驻左下角点开即看；右栏内容回到正文流。手机端 WebView 壳直接显示这一套，不重新实现任何逻辑。
+- **窄屏（≤720px）**：完全独立的一套——单栏纵向滚动，底部 7 格标签栏（对话 / 抽牌 / 解读 / 牌阵库 / 关怀 / 档案 / 设置），今日一牌常驻左下角点开即看；右栏内容回到正文流。安卓端按这套窄屏思路做原生多 Activity 布局（`android/`，免 Gradle 构建），不依赖电脑服务。
 
 `docs/prototype/` 里是一套**静态 HTML 原型**，包含上述两版界面的七屏（home / draw / reading / spreads / care / archive / settings），双击即可打开，不依赖服务；用来看视觉与交互稿，不是运行时产物。素材出处与同步说明见 [原型 README](docs/prototype/README.md)。
 
@@ -224,7 +224,7 @@ python agent/mcp_http.py
 零第三方依赖，不碰真实模型 API，没 key 也能跑：
 
 ```bash
-python tests/test_whitebox.py     # 222 项：源码结构、纯函数、协议转换、牌阵、配对/加密/迁移/MCP/目标/档案/英文知识库/全模块导入冒烟/安装器构建/启动脚本可移植性/视觉 key 加密/配置示例一致性/英文危机链路
+python tests/test_whitebox.py     # 224 项：源码结构、纯函数、协议转换、牌阵、配对/加密/迁移/MCP/目标/档案/英文知识库/全模块导入冒烟/安装器构建/启动脚本可移植性/视觉 key 加密/配置示例一致性/英文危机链路/安卓危机闸门接线
 python tests/test_blackbox.py     # 85 项：独立端口起真实服务，发 HTTP 请求（含两阶段抽牌仪式序列）
 python tests/test_safety_redteam.py  # 265 项：安全闸门红队对抗用例（隐喻/否定/中英混写），并列出已知缺口
 python tests/test_mcp_http.py     # 28 项：MCP Streamable HTTP（JSON / SSE / CORS / 权限边界）
@@ -246,14 +246,14 @@ knowledge/      牌义、牌间关系、解牌方法、牌阵速查、伦理与�
 prompts/        人格、语气、预言模式（中英）
 skills/         按需加载的 skill 形态
 docs/           架构、自托管、截图与演示；prototype/ 是双布局静态界面原型
-android/        WebView 薄客户端与免 Gradle 构建脚本
+android/        原生多 Activity 客户端与免 Gradle 构建脚本
 installer/      Windows 单文件安装器
 tests/          白盒 + 黑盒 + 安全红队自查
 ```
 
 关键入口：[`agent/server.py`](agent/server.py)（编排与安全闸门）、[`agent/safety.py`](agent/safety.py)（危机分类）、[`agent/spreads.py`](agent/spreads.py)（39 个牌阵的唯一来源）、[`knowledge/INDEX.md`](knowledge/INDEX.md)（资料入口）。
 
-手机端不重新实现任何逻辑：牌义、记忆、定时任务只有电脑上这一份，手机只是窗口。自己出包不需要 Android Studio 或 Gradle：
+手机端是原生多 Activity 客户端：自带本地 SQLite 与真随机抽牌引擎，可直连模型 API，也可离线用牌阵；自己出包不需要 Android Studio 或 Gradle：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File android\build.ps1
