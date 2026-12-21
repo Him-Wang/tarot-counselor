@@ -909,6 +909,25 @@ _de_src = open(os.path.join(_and_dir, "DrawEngine.java"),
 check("DrawEngine 用 SecureRandom（OS 熵，不可复现）",
       "SecureRandom" in _de_src and "new Random()" not in _de_src)
 
+# 安卓色板曾漂移：design-tokens.css 的 gold-dim / muted / muted-2 提亮（A3 WCAG）
+# 后 android colors.xml 没跟上——文件自称「逐条对应」，锁住三处关键色。
+_colors_xml = open(os.path.join(_REPO, "android", "res", "values",
+                               "colors.xml"), encoding="utf-8").read()
+_tok_css = open(os.path.join(AGENT, "static", "design-tokens.css"),
+                encoding="utf-8").read()
+import re as _re2
+def _css_var(name):
+    m = _re2.search(r"--%s:\s*(#[0-9A-Fa-f]{6})" % name, _tok_css)
+    return m.group(1).upper() if m else None
+for _xml_name, _css_name in (("gold_dim", "gold-dim"),
+                             ("muted", "muted"), ("muted_2", "muted-2")):
+    _xml_m = _re2.search(r'<color name="%s">\s*(#[0-9A-Fa-f]{6})' % _xml_name,
+                         _colors_xml)
+    _css_v = _css_var(_css_name)
+    check("安卓色板 %s 与 design-tokens.css 同源（%s）" % (_xml_name, _css_name),
+          _xml_m is not None and _css_v is not None and _xml_m.group(1).upper() == _css_v,
+          "xml=%s css=%s" % (_xml_m and _xml_m.group(1), _css_v))
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

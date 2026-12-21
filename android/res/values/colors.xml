@@ -24,7 +24,7 @@
     <!-- 香槟金 -->
     <color name="gold">#C9A86A</color>
     <color name="gold_bright">#E0C58F</color>
-    <color name="gold_dim">#8A7346</color>
+    <color name="gold_dim">#A5874F</color>
     <color name="gold_soft">#24C9A86A</color>
     <color name="on_gold">#221B0E</color>
 
@@ -32,8 +32,8 @@
     <color name="text">#ECE8DF</color>
     <color name="text_2">#D6D1C8</color>
     <color name="text_bright">#F2EDE2</color>
-    <color name="muted">#918B9F</color>
-    <color name="muted_2">#8C8698</color>
+    <color name="muted">#9A94A8</color>   <!-- A3：深底小字对比度留余量（与 design-tokens.css 同口径） -->
+    <color name="muted_2">#948E9E</color>
 
     <!-- 语义 -->
     <color name="ok">#7FAE8B</color>
