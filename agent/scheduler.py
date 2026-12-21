@@ -347,7 +347,6 @@ def _fire_toast(title, body):
     if not os.path.exists(TOAST_PS1):
         return False
     try:
-        ps = os.environ.get("PSModulePath", "")
         exe = "powershell.exe"
         for cand in (r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
                      r"C:\Windows\System32\WindowsPowerShell\v1.0\pwsh.exe"):
