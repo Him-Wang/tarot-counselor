@@ -174,7 +174,7 @@ sequenceDiagram
 | `agent/data/scheduler.db` | 定时任务、事件、收件箱消息与关怀总开关 / 安静时段。 | 含用户写的关怀意图与生成的消息；只在本机。 |
 | `agent/data/watchers.db` | 盯事定义、上次观测值、冷却时间与触发记录。 | 含用户填写的 URL、字段路径与观测到的外部内容。 |
 | `agent/data/extras.jsonl` | 每次补牌的牌面与来访者写下的理由。 | 追加写入；含个人语境，随 `data/` 一起删除或备份。 |
-| `agent/data/plugins.json` | 视觉桥开关、`base_url`、模型与第三方 VLM 的 key。 | 已被 `.gitignore`；接口返回时 key 打码；该 key 仍以明文保存，需依赖文件权限。 |
+| `agent/data/plugins.json` | 视觉桥开关、`base_url`、模型与第三方 VLM 的 key（key 加密落盘，与主配置同口径）。 | 已被 `.gitignore`；接口返回时 key 打码。 |
 | `agent/data/access_token` | 局域网配对码（未设置 `OLIVIA_TOKEN` 时生成的 8 位十六进制码）。 | 等同访问凭证；备份文件也应按密钥保管。 |
 | `agent/olivia.pid` | 当前服务进程号，供安装器卸载时精确停止。 | 运行时文件，无个人数据。 |
 | 浏览器 `localStorage` | 会话簿、深链与界面偏好。 | 留在浏览器，不在 `agent/data/`；清除站点数据即删除。 |

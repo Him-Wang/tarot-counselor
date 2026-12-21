@@ -32,6 +32,8 @@ import re
 import urllib.error
 import urllib.request
 
+import secret_store
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CONFIG_PATH = os.path.join(DATA_DIR, "plugins.json")
@@ -76,15 +78,25 @@ def load_config():
         return {}
     try:
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+            cfg = json.load(f)
     except Exception:
         return {}
+    # 视觉桥 key 与主配置同口径加密落盘；旧明文由 unprotect 原样返回（下次保存自动迁移）。
+    v = cfg.get("vision")
+    if isinstance(v, dict) and v.get("api_key"):
+        v["api_key"] = secret_store.unprotect(str(v["api_key"]))
+    return cfg
 
 
 def save_config(cfg):
     os.makedirs(DATA_DIR, exist_ok=True)
+    out = json.loads(json.dumps(cfg))  # deep copy，别改调用方的 dict
+    v = out.get("vision")
+    if isinstance(v, dict) and v.get("api_key"):
+        v["api_key"] = secret_store.protect(v["api_key"])
+        secret_store.harden(CONFIG_PATH)
     with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        json.dump(out, f, ensure_ascii=False, indent=2)
     return True
 
 

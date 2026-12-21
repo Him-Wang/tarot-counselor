@@ -812,6 +812,31 @@ check("android build.ps1 不含写死的用户目录",
       "wbhh" not in _android_ps1 and "C:\\\\Users\\\\wbhh" not in _android_ps1,
       repr(_android_ps1[:80]))
 
+# ------------------------------------------------------- 视觉桥 key 加密
+# plugins.json 的视觉 key 曾明文落盘（SECURITY.md 自认）；现在与主配置同口径
+# 走 secret_store：落盘密文、读取回明文、旧明文透明可读（下次保存自动迁移）。
+import importlib as _il3
+plugin_vision = _il3.import_module("plugin_vision")
+_plugin_tmp = tempfile.mkdtemp(prefix="olivia-vision-wb-")
+plugin_vision.CONFIG_PATH = os.path.join(_plugin_tmp, "plugins.json")
+_plugin_vcfg = {"vision": {"enabled": True, "base_url": "https://x/v1",
+                          "api_key": "sk-wb-secret-vision", "model": "m"}}
+plugin_vision.save_config(_plugin_vcfg)
+_plugin_raw = open(plugin_vision.CONFIG_PATH, encoding="utf-8").read()
+check("视觉 key 落盘为密文（DPAPI/base64 前缀）",
+      "sk-wb-secret-vision" not in _plugin_raw
+      and ("dpapi:" in _plugin_raw or "b64:" in _plugin_raw), repr(_plugin_raw[:80]))
+check("视觉 key 读取回明文",
+      plugin_vision.load_config()["vision"]["api_key"] == "sk-wb-secret-vision")
+# 旧明文配置仍可读（下次保存自动迁移为密文）
+with open(plugin_vision.CONFIG_PATH, "w", encoding="utf-8") as _f:
+    json.dump({"vision": {"api_key": "sk-old-plain"}}, _f)
+check("视觉 key 旧明文仍可读（迁移兼容）",
+      plugin_vision.load_config()["vision"]["api_key"] == "sk-old-plain")
+check("视觉 key 打码配置不含明文",
+      "sk-wb-secret-vision" not in json.dumps(plugin_vision.masked_config()))
+shutil.rmtree(_plugin_tmp, ignore_errors=True)
+
 print("\n" + "=" * 46)
 print("白盒自查：%d 通过 / %d 失败" % (PASS, FAIL))
 print("=" * 46)

@@ -46,7 +46,7 @@ Olivia 把对话、记忆、笔记与密钥都放在本机，默认只监听 `12
 ### 3. API key 与本地配置
 
 - 模型 key 在保存时改写为 `agent/config.json` 里的 `api_key_enc`，读取时只在内存中解密。Windows 使用当前用户的 DPAPI；其他平台没有等价的系统钥匙串，会退化为 base64 包装并尽量把文件权限收紧到 `0600`——那只是掩盖，不是强加密。旧配置里的明文 key 会在下一次保存时自动迁移。
-- 视觉桥 key 存在 `agent/data/plugins.json`，**仍是明文**。两者都在 `.gitignore` 中，安装器打包时也会排除 `config.json` 与数据库。
+- 视觉桥 key 存在 `agent/data/plugins.json`，与主配置同口径加密落盘（Windows 走 DPAPI，其他平台退化为 base64 包装 + 收紧文件权限）；旧明文会在下一次保存时自动迁移。两者都在 `.gitignore` 中，安装器打包时也会排除 `config.json` 与数据库。
 - key 只应发给你选择的模型或 VLM 服务商，不会上传到本项目自己的服务器。但能读配置文件的进程、能解开当前 Windows 用户 DPAPI 的程序，仍可能拿到 key。
 - 内置的「导出全部数据」不包含 API key；手动复制 `config.json`、`plugins.json` 的备份则包含密钥材料。
 - **建议**：不要把 `config.json`、`plugins.json` 或任何备份发给别人；不要贴进 issue、聊天或截图；怀疑泄露立即去服务商后台轮换 key；备份也要当作密钥材料加密保存；在非 Windows 平台上不要依赖 base64 包装提供机密性，务必开启全盘加密。

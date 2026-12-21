@@ -159,7 +159,7 @@ docker compose logs olivia | Select-String -Pattern "token|配对"
 | `agent/data/scheduler.db` | 定时任务、收件箱、关怀设置 |
 | `agent/data/watchers.db` | 条件盯事与基线 |
 | `agent/data/extras.jsonl` | 补牌记录与理由 |
-| `agent/data/plugins.json` | 视觉桥配置与 key（明文） |
+| `agent/data/plugins.json` | 视觉桥配置与 key（加密落盘，与主配置同口径） |
 | `agent/data/access_token` | 局域网配对码 |
 | `agent/config.json` | 主模型配置与加密后的 key（`api_key_enc`） |
 
