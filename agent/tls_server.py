@@ -165,12 +165,22 @@ def _modinv(a, m):
     return old_s % m
 
 
+def _generate_prime_for_e(bits, e):
+    """生成素数 p 且保证 gcd(e, p-1)==1——否则 phi=(p-1)(q-1) 与 e 不互质，
+    _modinv(e, phi) 会抛 "no modular inverse"，证书生成失败（约 1/e 概率）。
+    e=65537 是素数，等价于 (p-1) % e != 0。"""
+    while True:
+        p = _prime(bits)
+        if (p - 1) % e != 0:
+            return p
+
+
 def _generate_rsa(bits=2048):
     e = 65537
-    p = _prime(bits // 2)
-    q = _prime(bits // 2)
+    p = _generate_prime_for_e(bits // 2, e)
+    q = _generate_prime_for_e(bits // 2, e)
     while p == q:
-        q = _prime(bits // 2)
+        q = _generate_prime_for_e(bits // 2, e)
     n = p * q
     phi = (p - 1) * (q - 1)
     d = _modinv(e, phi)

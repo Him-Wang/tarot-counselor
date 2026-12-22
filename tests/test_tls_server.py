@@ -49,6 +49,28 @@ def main():
     ctx = tls_server.ssl_context(cert_path, key_path)
     check("TLS 上下文 TLSv1.2+", ctx.minimum_version == ssl.TLSVersion.TLSv1_2)
 
+    # 边界：若 p-1 被 e=65537 整除，phi 与 e 不互质，_modinv 会抛
+    # "no modular inverse"——约 1/65537 概率下证书生成失败。
+    # 修复后 _generate_prime_for_e 必须拒绝这种素数并重新生成。
+    check("存在 e/phi 互质保障函数", hasattr(tls_server, "_generate_prime_for_e"))
+    _orig_prime = tls_server._prime
+    _calls = {"n": 0}
+    def _patched_prime(bits):
+        _calls["n"] += 1
+        if _calls["n"] == 1:
+            return 3395209823  # 32 位素数，已验证 (p-1)%65537==0
+        return _orig_prime(bits)
+    tls_server._prime = _patched_prime
+    try:
+        _k = tls_server._generate_rsa(64)
+        _ok = (3395209823 not in (_k["p"], _k["q"]) and
+               (_k["e"] * _k["d"]) % ((_k["p"] - 1) * (_k["q"] - 1)) == 1)
+        check("e/phi 不互质素数被拒并重新生成（证书生成不偶发失败）", _ok)
+    except Exception:
+        check("e/phi 不互质素数被拒并重新生成（证书生成不偶发失败）", False)
+    finally:
+        tls_server._prime = _orig_prime
+
     # 真实握手：本地起一个 TLS 服务器，客户端连上拿一下证书
     import socket
     listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
