@@ -172,24 +172,11 @@
   var DECK = [];           // 78 张牌的目录（name + image）
   var CARDS = {};          // name -> {img, meaning}
 
-  /* 折叠空行空列（只影响显示，不改后端真实坐标） */
+  /* 使用 spreads.py 的真实坐标（含空行空列与横置标记 cell[2]===90）。
+     此前这里会折叠空行空列，把「二选一」的真实 5×4 压成 3×4，
+     导致牌位间距失真、与后端 LAYOUTS 不一致。 */
   function foldEmpty(l) {
-    if (!l || !l.cells) return l;
-    var cols = [];
-    var rows = [];
-    l.cells.forEach(function (c) {
-      if (cols.indexOf(c[0]) < 0) cols.push(c[0]);
-      if (rows.indexOf(c[1]) < 0) rows.push(c[1]);
-    });
-    cols.sort(function (a, b) { return a - b; });
-    rows.sort(function (a, b) { return a - b; });
-    var cm = {}, rm = {};
-    cols.forEach(function (c, i) { cm[c] = i + 1; });
-    rows.forEach(function (r, i) { rm[r] = i + 1; });
-    return {
-      cols: cols.length, rows: rows.length, gap: l.gap,
-      cells: l.cells.map(function (c) { return [cm[c[0]], rm[c[1]]].concat(c.length > 2 ? [c[2]] : []); })
-    };
+    return l;
   }
   function layoutFor(spreadName) {
     var s = state.spreads.filter(function (x) { return x.name === spreadName; })[0];
@@ -302,21 +289,39 @@
     if (pop) pop.hidden = !pop.hidden;
   }
 
-  // 今日一牌：按当天真实抽的牌刷新（桌面左轨 + 手机展开卡共用）
+  // 今日一牌：当天只取一次并缓存在浏览器，退出重进稳定同一张（不闪、不重抽）。
+  // 服务端按北京时间落库；浏览器再按本地日期 + 访客 id 缓存一层，
+  // 即使切页面/重进也不会重复请求重绘。
+  function _dailyKey() {
+    var d = new Date();
+    var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+    return 'olivia.daily.' + (visitorId() || 'owner') + '.' + day;
+  }
   async function refreshDaily() {
     try {
-      var d = await api('/api/daily');
+      var key = _dailyKey(), d = null;
+      try { d = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+      if (!d || !d.name) {
+        d = await api('/api/daily');
+        try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) {}
+      }
       var name = d.name || '星星';
       var ori = d.orientation || '正位';
       var img = d.image || 'cards/major-17.jpeg';
       if (img.charAt(0) !== '/') img = '/' + img;  // card_image 返回 "cards/xxx.jpeg"
       var kw = (d.meaning || '').split(/[。·、,，]/)[0].slice(0, 12) || '今日一张牌';
       var txt = d.meaning || ('今天这张牌：' + name + '（' + ori + '）。');
+      var rev = ori === '逆位';
+      var rc = $('railTodayCard'); if (rc) rc.classList.toggle('is-rev', rev);
       $('railTodayName').textContent = name + ' · ' + ori;
       $('railTodayImg').src = img;
+      $('railTodayImg').alt = name;
       $('railTodayKw').textContent = kw;
       $('railTodayText').textContent = txt;
       var mImg = $('mTodayImg'); if (mImg) mImg.src = img;
+      var mBtn = document.querySelector('.m-today'); if (mBtn) mBtn.classList.toggle('rev', rev);
+      var mPopImg = document.querySelector('.m-today-pop .top img'); if (mPopImg) mPopImg.style.transform = rev ? 'rotate(180deg)' : '';
       var mName = $('mTodayName'); if (mName) mName.textContent = name + ' · ' + ori;
       var mKw = $('mTodayKw'); if (mKw) mKw.textContent = kw + ' · ' + (d.date || '');
       var mTxt = $('mTodayText'); if (mTxt) mTxt.textContent = txt;
@@ -772,10 +777,15 @@
       var idx = state.draft[i];
       if (idx != null && deckItems[idx]) {
         var it = deckItems[idx];
+        // .slot2.rot .frame 已由 CSS 转 90°（横置牌位）；img 只叠加正逆位 180°，
+        // 避免两者叠加成 180° 让正位横牌看起来像逆位。
+        var imgRot = it.orientation === '逆位' ? 180 : 0;
+        var imgTf = 'width:100%;height:100%;object-fit:cover;' +
+          (imgRot ? ('transform:rotate(' + imgRot + 'deg)') : '') +
+          (cell[2] === 90 ? ' scale(1.42)' : '');
         s.innerHTML = '<div class="frame"><span class="num">' + (i + 1) + '</span>' +
           (it.orientation === '逆位' ? '<span class="revtag">逆位</span>' : '') +
-          cardImg(cardSrc(it.image), it.name, 'style="width:100%;height:100%;object-fit:cover;' +
-          (cell[2] === 90 ? 'transform:rotate(90deg) scale(1.42)' : (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '')) + '"') +
+          cardImg(cardSrc(it.image), it.name, 'style="' + imgTf + '"') +
           '</div>';
       } else {
         s.innerHTML = '<div class="frame is-empty"><span class="num">' + (i + 1) + '</span>' +
@@ -971,9 +981,9 @@
       var s = document.createElement('div');
       s.className = 'slot';
       if (cell[2] === 90) s.classList.add('rot');
+      if (it.orientation === '逆位') s.classList.add('rev');
       s.style.gridColumn = cell[0]; s.style.gridRow = cell[1];
-      s.innerHTML = cardImg(cardSrc(it.image), it.name, 'style="' +
-        (it.orientation === '逆位' ? 'transform:rotate(180deg)' : '') + '"') +
+      s.innerHTML = cardImg(cardSrc(it.image), it.name) +
         '<span class="sn">' + (i + 1) + '</span>';
       s.onclick = function () {
         $('smPos').textContent = it.position;

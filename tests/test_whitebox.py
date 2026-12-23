@@ -1103,6 +1103,34 @@ check("前端生成匿名访客 id 并随请求发 X-Olivia-Visitor",
       "VISITOR_KEY" in _ui_src and "X-Olivia-Visitor" in _ui_src
       and "visitorId()" in _ui_src)
 
+# ----------------------------------------- 牌面正逆位 / 真实坐标 / 今日一牌稳定
+# 1) index.html 曾把今日一牌容器写死 class="tcard is-rev"，图片永远旋转 180°，
+#    于是「文字正位、图片逆位」。正逆位必须由 refreshDaily 按数据切换。
+_idx_html = open(os.path.join(AGENT, "index.html"), encoding="utf-8").read()
+check("今日一牌不写死逆位 class（正逆位按数据切换）",
+      'class="tcard is-rev"' not in _idx_html and 'id="railTodayCard"' in _idx_html)
+check("refreshDaily 按正逆位切换图片旋转",
+      "railTodayCard" in _ui_src and "classList.toggle('is-rev', rev)" in _ui_src)
+# 2) 抽牌舞台横置牌位 .rot 曾转 180°（正位横牌看起来逆位）；
+#    应为 90° 横置，逆位叠加 180° → 270°。
+_stage_css = open(os.path.join(AGENT, "static", "ui-stage.css"),
+                  encoding="utf-8", errors="replace").read()
+check("stage 横置/逆位旋转正确（90/180/270，无 180 误转）",
+      "#stageGrid .slot.rot img{transform:rotate(90deg)}" in _stage_css
+      and "#stageGrid .slot.rot.rev img{transform:rotate(270deg)}" in _stage_css)
+check("抽牌牌桌横置牌位不在 img 上重复叠加 90°",
+      ".slot2.rot .frame 已由 CSS 转 90°" in _ui_src
+      and "imgRot = it.orientation === '逆位' ? 180 : 0" in _ui_src)
+# 3) foldEmpty 曾把 LAYOUTS 真实坐标压扁（二选一 5×4 → 3×4）。
+check("foldEmpty 保留 spreads.py 真实坐标（不折叠空行空列）",
+      "function foldEmpty(l) {\n    return l;" in _ui_src)
+# 4) 今日一牌按北京时间落库 + 浏览器当天缓存，退出重进不重抽不闪。
+_mem_src = open(os.path.join(AGENT, "memory.py"), encoding="utf-8").read()
+check("今日一牌按北京时间判日（UTC 服务器不会白天换牌）",
+      "def _today_cn()" in _mem_src and "today = _today_cn()" in _mem_src)
+check("今日一牌前端当天缓存（退出重进稳定同一张）",
+      "function _dailyKey()" in _ui_src and "localStorage.getItem(key)" in _ui_src)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)

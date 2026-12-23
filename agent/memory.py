@@ -22,7 +22,15 @@ import random as _random
 import re
 import sqlite3
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+_CN_TZ = timezone(timedelta(hours=8))
+
+
+def _today_cn():
+    """按北京时间判「今天」——服务器若是 UTC，直接 datetime.now().date() 会在
+    北京时间 08:00 换日，导致今日一牌在白天突然刷新成另一张。"""
+    return datetime.now(_CN_TZ).date().isoformat()
 
 import db as _db
 import safety as _safety
@@ -196,7 +204,7 @@ def daily_card_today(lang=None):
     首次访问当天时抽一张并写入 daily_cards；之后同一天内重复访问直接读库，
     换一天才再抽。重启服务也不会重抽（已落库）。lang 透传给牌义检索（英文界面）。
     """
-    today = datetime.now().date().isoformat()
+    today = _today_cn()
     init_db()  # 确保 daily_cards 表存在（迁移到 v3）
     conn = _conn()
     try:
@@ -217,7 +225,7 @@ def daily_card_today(lang=None):
     except Exception:
         meaning = ""
     image = tools_mod.card_image(name) or ""
-    drawn_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    drawn_at = datetime.now(_CN_TZ).strftime("%Y-%m-%d %H:%M:%S")
     try:
         conn.execute(
             "INSERT OR REPLACE INTO daily_cards(day,name,orientation,image,meaning,drawn_at) "

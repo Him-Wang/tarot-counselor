@@ -71,7 +71,9 @@ dialog.stage-dialog[open]{
   color:var(--gold-bright);background:rgba(8,7,13,.72);
 }
 #stageGrid .slot .ph{font-size:var(--fs-12);color:var(--muted);line-height:1.35}
-#stageGrid .slot.rot img{transform:rotate(180deg)}
+#stageGrid .slot.rot img{transform:rotate(90deg)}
+#stageGrid .slot.rev img{transform:rotate(180deg)}
+#stageGrid .slot.rot.rev img{transform:rotate(270deg)}
 #stageGrid .slot:hover{border-color:rgba(201,168,106,.6);box-shadow:0 12px 24px -12px rgba(0,0,0,.9)}
 
 /* 环绕弧形牌堆 */
