@@ -1,0 +1,27 @@
+# Caddyfile — Olivia 只读演示模式 HTTPS 反向代理
+# 用法：caddy run --config deploy/Caddyfile
+# 前提：先把域名 DNS 指向这台服务器，并放行 80/443。
+# 后端只绑 127.0.0.1:8765；Caddy 自动申请 Let's Encrypt 证书。
+
+xn--9iqu52d.site {
+    encode gzip
+
+    # 安全头
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    # 如需按 IP 限速，可加装 caddy-ratelimit 插件并启用 rate_limit 指令。
+    # 演示只走本地离线整理，不需要等模型 120s
+    reverse_proxy 127.0.0.1:8765 {
+        flush_interval -1
+        transport http {
+            read_timeout  30s
+            write_timeout 30s
+        }
+    }
+}

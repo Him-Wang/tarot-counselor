@@ -1,0 +1,22 @@
+# Olivia 只读演示模式 — docker-compose
+# 用法：
+#   docker compose -f docker-compose.demo.yml up -d --build
+# 安全：OLIVIA_DEMO=1 强制离线、禁 key、不落盘；只用 127.0.0.1:8765，
+#       必须置于 HTTPS 反向代理（deploy/Caddyfile 或 nginx）之后。
+services:
+  olivia-demo:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      OLIVIA_DEMO: "1"
+      AGENT_HOST: "127.0.0.1"
+      AGENT_PORT: "8765"
+      PYTHONUNBUFFERED: "1"
+    restart: unless-stopped
+    # 只读根文件系统 + 禁提权（演示模式不写任何文件）
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp

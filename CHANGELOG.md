@@ -73,6 +73,7 @@
 - `tools.search_knowledge` 不透传语言：英文界面下模型检索知识库拿到的仍是中文文档（`knowledge/en/` 英文镜像白建）——`tools` / `mcp_server` / `execute` 三条链路都不传 lang。修复：`search_knowledge(query, lang=None)` 透传 `knowledge.retrieve(lang=...)`；`tools.execute` 把界面语言注入 args；MCP schema 声明 `lang` 参数；MCP call_tool 透传。实测：中文 query→中文文档、英文 query→英文镜像（`meanings/major-arcana.md`），两条链路均验证；白盒新增三条断言锁住。
 - server 两处 `tools.execute` 调用点补 lang：主 agentic 轮（1441）此前已传，但**解读轮只读工具分支（1518）不传**——英文界面下解读轮补查 `search_knowledge` / `lookup_card` 时仍拿中文文档。与主轮同口径传 `lang=_lang(cfg)`；白盒新增断言锁住两处调用点。
 - 自签 HTTPS 证书生成偶发失败：`tls_server._generate_rsa` 只检查 `p == q`，未检查 `gcd(e, phi)==1`——若生成的素数满足 `p ≡ 1 (mod 65537)`（约 1/65537 概率），`_modinv(e, phi)` 抛 `no modular inverse`，`AGENT_TLS=1` 启动失败。新增 `_generate_prime_for_e` 保证 `gcd(e, p-1)==1`；TLS 套件新增两条断言（monkeypatch 喂坏素数验证被拒并重新生成），9/9 通过。
+- 新增 `deploy/` 只读演示部署包：`Caddyfile`（HTTPS 反代 + HSTS/安全头 + 超时）、`docker-compose.demo.yml`（OLIVIA_DEMO=1 + 只绑回环 + read_only + no-new-privileges）、`deploy-demo.sh` / `deploy-demo.ps1`（一键启动，隔离数据目录）、`README.md`（域名接入路径、安全红线、实测验证）。本机实测 `OLIVIA_DEMO=1`：demo=true、backend=offline、body 注入 key 被剥离、写端点 403、离线整理回复。
 - 流式工具调用跨 chunk 合并：`_openai_events` / `llm.stream_chat_events` 的位置兜底计数器在每个 chunk 重置，省略 `index` 的 provider 在第二个 chunk 会把首个工具调用撞回 slot 0，两个调用被合并成一个；计数器移到 chunk 循环外（`agent/provider.py`、`agent/llm.py`）。
 - 英文界面下离线整理不可用：`offline.compose` 只认「核心：…正位：…」中文格式，英文牌义（`Core: … Upright: …`）整段塞进「核心」、方位仍显示中文；compose 改为语言感知（拆英文格式、标签与方位走英文），server 两处调用透传 `lang`（`agent/offline.py`、`agent/server.py`）。
 

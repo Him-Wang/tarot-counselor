@@ -152,7 +152,7 @@ olivia-mcp        # 或：以 MCP stdio 方式启动（供 Claude Desktop 等客
 
 对话、记忆、笔记、key 都不上传、不过中间服务器。API key 落盘前加密：Windows 走 DPAPI，其它平台退化为收紧权限的包装（启动时显式告警）。旧配置里的明文 key 会在下一次保存时自动迁移。
 
-要放到公网上给别人体验？用 [`OLIVIA_DEMO=1` 只读演示模式](docs/DEMO.md)（不保存任何数据、离线回复，须置于 HTTPS 反向代理之后）。
+要放到公网上给别人体验？用 [`OLIVIA_DEMO=1` 只读演示模式](docs/DEMO.md)（不保存任何数据、离线回复，须置于 HTTPS 反向代理之后）。可直接使用的部署配置见 [`deploy/`](deploy/README.md)（Caddyfile / docker-compose.demo.yml / 一键脚本）。
 
 ---
 
