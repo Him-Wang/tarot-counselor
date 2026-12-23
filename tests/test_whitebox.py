@@ -1088,9 +1088,13 @@ for _mod, _db in (("goals.py", "goals.db"), ("watchers.py", "watchers.db"),
           in open(os.path.join(AGENT, _mod), encoding="utf-8").read())
 check("server 两个请求入口都按 X-Olivia-Visitor 设访客作用域",
       _server_exec.count('self.headers.get("X-Olivia-Visitor", "")') == 2)
-check("server 访客不能改站点级 config/backup/plugins",
-      "/api/config\", \"/api/backup\", \"/api/plugins\"" in _server_exec
-      and "站点级设置由站长管理" in _server_exec)
+check("server 访客不能改站点级 backup/plugins（config 已改为各自一份）",
+      "\"/api/backup\", \"/api/plugins\"" in _server_exec
+      and "站点级设置由站长管理" in _server_exec
+      and "\"/api/config\", \"/api/backup\", \"/api/plugins\"" not in _server_exec)
+check("config 按访客作用域（config.json 每位访客一份）",
+      "def _config_path" in _server_exec
+      and 'visitor_store.scope_path("config.json")' in _server_exec)
 check("server 访客不能导出整站备份",
       "备份仅站长可用" in _server_exec)
 _ui_src = open(os.path.join(AGENT, "static", "olivia-ui.js"),

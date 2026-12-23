@@ -161,21 +161,29 @@ LOCKED_DEFAULTS = ("tools_enabled", "tone_enabled", "two_phase_draw")
 
 # P3：load_config() 结果按 config.json 的 mtime 缓存，避免 /api/chat 热路径
 # 每次请求都 open + json.load + secret_store.unprotect（DPAPI 非 0 开销）。
-_CONFIG_CACHE = {"mtime": 0.0, "cfg": None}
+# 访客隔离：每位访客自己的 config.json 单独缓存（键 = 配置路径）。
+_CONFIG_CACHE = {}
+
+
+def _config_path():
+    """当前作用域的 config.json：访客用自己目录下的，无访客用站长默认。"""
+    return visitor_store.scope_path("config.json") or CONFIG_PATH
 
 
 def load_config(force=False):
+    path = _config_path()
     try:
-        mtime = os.path.getmtime(CONFIG_PATH) if os.path.exists(CONFIG_PATH) else 0.0
+        mtime = os.path.getmtime(path) if os.path.exists(path) else 0.0
     except OSError:
         mtime = 0.0
-    cached = _CONFIG_CACHE["cfg"]
-    if not force and cached is not None and _CONFIG_CACHE["mtime"] == mtime:
+    entry = _CONFIG_CACHE.get(path) or {}
+    cached = entry.get("cfg")
+    if not force and cached is not None and entry.get("mtime") == mtime:
         return dict(cached)  # 返回浅拷贝，避免调用方改动污染缓存
     cfg = dict(DEFAULT_CONFIG)
-    if os.path.exists(CONFIG_PATH):
+    if os.path.exists(path):
         try:
-            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 cfg.update(json.load(f))
         except Exception:
             pass
@@ -189,17 +197,17 @@ def load_config(force=False):
     # 演示模式：配置在离开本函数前就被夹到安全基线（清 key、强制离线、关记忆）。
     # 非演示进程下 enforce() 只返回浅拷贝，行为不变。
     cfg = demo_mode.enforce(cfg)
-    _CONFIG_CACHE["mtime"] = mtime
-    _CONFIG_CACHE["cfg"] = cfg
+    _CONFIG_CACHE[path] = {"mtime": mtime, "cfg": cfg}
     return dict(cfg)
 
 
 def _saved_key_enc():
     """只读磁盘上的密钥密文；load_config() 会把它弹出来解密，这里要的是原始值。"""
-    if not os.path.exists(CONFIG_PATH):
+    path = _config_path()
+    if not os.path.exists(path):
         return ""
     try:
-        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8") as f:
             return str((json.load(f) or {}).get("api_key_enc") or "")
     except Exception:
         return ""
@@ -213,6 +221,7 @@ def save_config(cfg, drop_key=False):
     现在留空就把磁盘上已有的密文原样搬回来；真要抹掉用 drop_key=True
     （设置里那个「清除已保存的密钥」按钮）。
     """
+    path = _config_path()
     disk = dict(cfg)
     key = str(disk.pop("api_key", "") or "")
     if drop_key:
@@ -225,10 +234,10 @@ def save_config(cfg, drop_key=False):
             disk["api_key_enc"] = prev
         else:
             disk.pop("api_key_enc", None)
-    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(disk, f, ensure_ascii=False, indent=2)
-    secret_store.harden(CONFIG_PATH)
-    _CONFIG_CACHE["cfg"] = None  # 让下一次 load_config 重新读盘
+    secret_store.harden(path)
+    _CONFIG_CACHE.pop(path, None)  # 让下一次 load_config 重新读盘
 
 
 def _lang(cfg=None):
@@ -959,10 +968,12 @@ class Handler(BaseHTTPRequestHandler):
             self._deny()
             return
 
-        # 访客隔离：这些端点是站长级全局文件（config.json / 整站备份 / 全局插件配置），
-        # 访客不能改——否则一个人改了所有人的 key/模型，或者导出站长的私人数据。
+        # 访客隔离：这些端点是站长级全局文件（整站备份 / 全局插件配置），
+        # 访客不能改——否则一个人导出站长的私人数据、或改所有人的插件开关。
+        # （/api/config 不拦：访客的 config.json 在 visitors/<id>/ 下，是各自的一份
+        #  设置——API key / 模型 / 语言都独立，不再共用站长的 api。）
         if visitor_store.current() and p in (
-                "/api/config", "/api/backup", "/api/plugins"):
+                "/api/backup", "/api/plugins"):
             self._send_json({"ok": False, "error": "站点级设置由站长管理，访客不能修改"}, 403)
             return
 
