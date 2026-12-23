@@ -48,6 +48,7 @@ import backup_crypto
 import secret_store
 import tls_server
 import demo_mode
+import visitor_store
 import prompt_context
 import card_catalog as card_catalog_mod
 import draw_payloads
@@ -289,8 +290,9 @@ def _extra_reason(message):
 def _record_extra(sid, result, card):
     """补牌留痕：哪天、对哪副牌、因为什么补的，都记一笔，方便回看是否越界。"""
     try:
-        os.makedirs(os.path.dirname(EXTRAS_LOG), exist_ok=True)
-        with open(EXTRAS_LOG, "a", encoding="utf-8") as f:
+        _xp = visitor_store.scope_path("extras.jsonl") or EXTRAS_LOG
+        os.makedirs(os.path.dirname(_xp), exist_ok=True)
+        with open(_xp, "a", encoding="utf-8") as f:
             f.write(json.dumps({
                 "at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "session": sid,
@@ -329,17 +331,18 @@ _PENDING_FILE = os.environ.get("OLIVIA_PENDING_FILE") or os.path.join(BASE_DIR, 
 def _persist_pending():
     """原子写一份 pending 快照（best-effort，失败不影响主流程）。"""
     try:
-        os.makedirs(os.path.dirname(_PENDING_FILE), exist_ok=True)
+        _pp = visitor_store.scope_path("pending_state.json") or _PENDING_FILE
+        os.makedirs(os.path.dirname(_pp), exist_ok=True)
         snapshot = {
             "pending_draws": _pending_draws,
             "awaiting_spread": _awaiting_spread,
             "last_spreads": _last_spreads,
             "pending_archive": _pending_archive,
         }
-        tmp = _PENDING_FILE + ".tmp"
+        tmp = _pp + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(snapshot, f, ensure_ascii=False)
-        os.replace(tmp, _PENDING_FILE)
+        os.replace(tmp, _pp)
     except Exception as e:
         print("[pending] persist failed: %s" % e)
 
@@ -738,6 +741,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         p = self.path.split("?")[0]
+        # 访客隔离：按 X-Olivia-Visitor 头进入该访客的数据作用域（无头 = 站长本地）
+        visitor_store.set_visitor(self.headers.get("X-Olivia-Visitor", ""))
         if demo_mode.enabled():
             demo_mode.reset_in_memory_state(
                 _pending_draws, _awaiting_spread, _last_spreads, _pending_archive)
@@ -826,6 +831,10 @@ class Handler(BaseHTTPRequestHandler):
                 **demo_mode.public_config(),
             })
         elif p in ("/api/backup", "/api/backup/encrypted"):
+            if visitor_store.current():
+                # 备份是站长级文件（含全站配置与站长私人数据），访客不可导出
+                self._send_json({"ok": False, "error": "备份仅站长可用"}, 403)
+                return
             payload = backup.build(BASE_DIR)
             raw = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
             if p == "/api/backup/encrypted":
@@ -904,10 +913,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json({"error": "not found"}, 404)
 
     def do_POST(self):
+        # 访客隔离：按 X-Olivia-Visitor 头进入该访客的数据作用域（无头 = 站长本地）
+        visitor_store.set_visitor(self.headers.get("X-Olivia-Visitor", ""))
         try:
             self._do_POST()
         finally:
             _persist_pending()
+            visitor_store.clear()
 
     def _do_POST(self):
         p = self.path.split("?")[0]
@@ -919,6 +931,10 @@ class Handler(BaseHTTPRequestHandler):
             # body 解析失败：明确 400，别让路由拿着 {} 当正常请求处理
             self._send_json({"ok": False, "error": "请求体不是合法 JSON"}, 400)
             return
+        _visitor = visitor_store.current()
+        if _visitor:
+            # 不同访客的 session 状态（待解读的牌、等牌阵等）在进程内也不能串
+            body["session_id"] = _visitor + ":" + str(body.get("session_id") or "default")
 
         # ---- 配对：唯一不需要既有 Cookie 的 POST ----
         if p == "/api/pair":
@@ -941,6 +957,13 @@ class Handler(BaseHTTPRequestHandler):
 
         if p.startswith("/api/") and not self._authorized():
             self._deny()
+            return
+
+        # 访客隔离：这些端点是站长级全局文件（config.json / 整站备份 / 全局插件配置），
+        # 访客不能改——否则一个人改了所有人的 key/模型，或者导出站长的私人数据。
+        if visitor_store.current() and p in (
+                "/api/config", "/api/backup", "/api/plugins"):
+            self._send_json({"ok": False, "error": "站点级设置由站长管理，访客不能修改"}, 403)
             return
 
         # 只读演示模式：纯写端点一律拒绝（403），/api/chat 与 /api/pick 是演示主流程，

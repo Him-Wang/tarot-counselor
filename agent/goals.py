@@ -18,6 +18,8 @@ import os
 import sqlite3
 from datetime import datetime
 
+import visitor_store
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 DB_PATH = os.environ.get("OLIVIA_GOALS_DB") or os.path.join(DATA_DIR, "goals.db")
@@ -33,7 +35,7 @@ def _now_s():
 
 def _conn():
     os.makedirs(DATA_DIR, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn = sqlite3.connect(visitor_store.scope_path("goals.db") or DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     return conn
 

@@ -1,9 +1,11 @@
-# Caddyfile — Olivia 只读演示模式 HTTPS 反向代理
+# Caddyfile — Olivia 只读演示模式 HTTPS 反向代理（子域名，不覆盖主站）
 # 用法：caddy run --config deploy/Caddyfile
-# 前提：先把域名 DNS 指向这台服务器，并放行 80/443。
-# 后端只绑 127.0.0.1:8765；Caddy 自动申请 Let's Encrypt 证书。
+# 前提：
+#   1. 域名控制台新增 olivia.xn--9iqu52d.site 的 A/CNAME 记录指向本服务器
+#      （主域名 xn--9iqu52d.site 的 OSS 记录保持不动）
+#   2. 放行 80/443，Caddy 自动申请 Let's Encrypt 证书
 
-xn--9iqu52d.site {
+olivia.xn--9iqu52d.site {
     encode gzip
 
     # 安全头

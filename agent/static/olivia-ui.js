@@ -88,13 +88,34 @@
     try { return await window.__oliviaPairing; } finally { window.__oliviaPairing = null; }
   }
 
+  /* 访客身份：随机 id 存 localStorage，随每个请求发送。
+     服务端按它把不同访客的数据分到各自的数据目录（每位访客独立一份记忆/档案）。
+     这是匿名 id，不含任何个人信息；换浏览器/清站点数据 = 换一个新访客。 */
+  var VISITOR_KEY = 'olivia.visitorId';
+  function visitorId() {
+    try {
+      var v = localStorage.getItem(VISITOR_KEY);
+      if (v) return v;
+      var a = new Uint8Array(12);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+      else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      v = 'v' + Array.prototype.map.call(a, function (x) {
+        return ('0' + x.toString(16)).slice(-2);
+      }).join('');
+      localStorage.setItem(VISITOR_KEY, v);
+      return v;
+    } catch (e) { return ''; }
+  }
+
   window.fetch = async function (url, opts) {
     opts = opts || {};
     var token = null;
     try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { /* 隐私模式：无 token 直连 */ }
-    if (token) {
+    var vid = visitorId();
+    if (token || vid) {
       var h = new Headers(opts.headers || {});
-      h.set('X-Olivia-Token', token);
+      if (token) h.set('X-Olivia-Token', token);
+      if (vid) h.set('X-Olivia-Visitor', vid);
       opts = Object.assign({}, opts, { headers: h });
     }
     var r = await _rawFetch(url, opts);

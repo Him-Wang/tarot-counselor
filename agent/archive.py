@@ -17,9 +17,20 @@ import threading
 import uuid
 from datetime import datetime
 
+import visitor_store
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # 测试隔离：OLIVIA_ARCHIVE_DIR 指向临时目录时档案写盘走临时目录（套件自足）。
 ARCHIVE_DIR = os.environ.get("OLIVIA_ARCHIVE_DIR") or os.path.join(BASE_DIR, "data", "archive")
+
+
+def _dir():
+    """访客隔离：有访客作用域时用该访客自己的 archive 目录。"""
+    d = visitor_store.scope_path("archive")
+    if d:
+        os.makedirs(d, exist_ok=True)
+        return d
+    return ARCHIVE_DIR
 
 # 占卜档案不是医疗/心理病历；不做诊断式标签，只记录用户亲口说出的情绪词。
 KNOWN_EMOTIONS = (
@@ -37,7 +48,7 @@ def _safe(s):
 
 
 def _path(user):
-    return os.path.join(ARCHIVE_DIR, _safe(user or "default") + ".jsonl")
+    return os.path.join(_dir(), _safe(user or "default") + ".jsonl")
 
 
 def _now_s():
@@ -46,7 +57,7 @@ def _now_s():
 
 def _read_all(user=None):
     """读取一个或多个用户的全部记录（最新在后）。"""
-    if not os.path.isdir(ARCHIVE_DIR):
+    if not os.path.isdir(_dir()):
         return []
     names = []
     if user:
@@ -54,7 +65,7 @@ def _read_all(user=None):
         if os.path.isfile(p):
             names = [p]
     else:
-        names = [os.path.join(ARCHIVE_DIR, f) for f in sorted(os.listdir(ARCHIVE_DIR))
+        names = [os.path.join(_dir(), f) for f in sorted(os.listdir(_dir()))
                  if f.endswith(".jsonl")]
     out = []
     for p in names:
@@ -111,7 +122,7 @@ def append(user, question, spread, points, emotion_tags=None, cards=None, extra=
         for k in ("session_id", "source", "note"):
             if k in extra:
                 rec[k] = str(extra[k])[:500]
-    os.makedirs(ARCHIVE_DIR, exist_ok=True)
+    os.makedirs(_dir(), exist_ok=True)
     with _WRITE_LOCK:
         with open(_path(rec["user"]), "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -156,14 +167,14 @@ def stats():
 
 def clear(user=None):
     """清空某个用户（或全部）的档案。"""
-    if not os.path.isdir(ARCHIVE_DIR):
+    if not os.path.isdir(_dir()):
         return True
     if user:
         p = _path(user)
         if os.path.isfile(p):
             os.remove(p)
     else:
-        for f in os.listdir(ARCHIVE_DIR):
+        for f in os.listdir(_dir()):
             if f.endswith(".jsonl"):
-                os.remove(os.path.join(ARCHIVE_DIR, f))
+                os.remove(os.path.join(_dir(), f))
     return True

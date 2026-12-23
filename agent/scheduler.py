@@ -28,6 +28,7 @@ import llm
 import memory
 import watchers
 import goals
+import visitor_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -66,7 +67,7 @@ def _clamp_interval(v, default=120):
 
 def _conn():
     os.makedirs(DATA_DIR, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn = sqlite3.connect(visitor_store.scope_path("scheduler.db") or DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     return conn
 

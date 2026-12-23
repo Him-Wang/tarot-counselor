@@ -1066,6 +1066,39 @@ _server_exec = open(os.path.join(AGENT, "server.py"), encoding="utf-8").read()
 check("server 两处 tools.execute 均传 lang（主轮+解读轮）",
       _server_exec.count("tools.execute(name, args, lang=_lang(cfg))") == 2)
 
+# ----------------------------------------- 访客隔离（公开部署：每位访客一份数据）
+# 公开站点上每个访客的数据（记忆/档案/目标/笔记/盯事/定时）必须分开：
+# 前端在 localStorage 生成匿名 visitor id 并随每个请求发 X-Olivia-Visitor；
+# 服务端按它把数据落到 data/visitors/<id>/，不再共享站长的记忆库。
+_vs_src = open(os.path.join(AGENT, "visitor_store.py"), encoding="utf-8").read()
+check("visitor_store 提供 scope_path（每位访客一份数据目录）",
+      "def scope_path" in _vs_src and "visitors" in _vs_src)
+check("visitor_store 校验访客 id（防路径穿越）",
+      "_VISITOR_RE" in _vs_src and "A-Za-z0-9_-" in _vs_src)
+_mem_src = open(os.path.join(AGENT, "memory.py"), encoding="utf-8").read()
+check("memory 连接按访客路径分开缓存（_SHARED_CONNS dict）",
+      'visitor_store.scope_path("memory.db")' in _mem_src and "_SHARED_CONNS" in _mem_src)
+_arch_src = open(os.path.join(AGENT, "archive.py"), encoding="utf-8").read()
+check("archive 目录经 _dir() 支持访客隔离",
+      'visitor_store.scope_path("archive")' in _arch_src and "def _dir()" in _arch_src)
+for _mod, _db in (("goals.py", "goals.db"), ("watchers.py", "watchers.db"),
+                  ("plugin_kb.py", "kb.db"), ("scheduler.py", "scheduler.db")):
+    check("%s 的库路径支持访客隔离" % _mod,
+          ('visitor_store.scope_path("%s")' % _db)
+          in open(os.path.join(AGENT, _mod), encoding="utf-8").read())
+check("server 两个请求入口都按 X-Olivia-Visitor 设访客作用域",
+      _server_exec.count('self.headers.get("X-Olivia-Visitor", "")') == 2)
+check("server 访客不能改站点级 config/backup/plugins",
+      "/api/config\", \"/api/backup\", \"/api/plugins\"" in _server_exec
+      and "站点级设置由站长管理" in _server_exec)
+check("server 访客不能导出整站备份",
+      "备份仅站长可用" in _server_exec)
+_ui_src = open(os.path.join(AGENT, "static", "olivia-ui.js"),
+               encoding="utf-8", errors="replace").read()
+check("前端生成匿名访客 id 并随请求发 X-Olivia-Visitor",
+      "VISITOR_KEY" in _ui_src and "X-Olivia-Visitor" in _ui_src
+      and "visitorId()" in _ui_src)
+
 shutil.rmtree(_pending_tmp, ignore_errors=True)
 
 print("\n" + "=" * 46)

@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 
 import db as _db
 import safety as _safety
+import visitor_store
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("OLIVIA_DATA_DIR") or os.path.join(BASE_DIR, "data")
@@ -71,7 +72,7 @@ def _now():
 # 里 extract/record/facts/draws 反复 open/close 并重复执行 PRAGMA。close() 变
 # no-op，连接随进程存活；写操作经锁串行化，跨线程安全。
 _CONN_LOCK = threading.Lock()
-_SHARED_CONN = None
+_SHARED_CONNS = {}  # db_path -> _SharedConn（访客隔离：每位访客一份库）
 
 
 class _SharedConn:
@@ -106,16 +107,20 @@ class _SharedConn:
 
 
 def _conn():
-    global _SHARED_CONN
-    if _SHARED_CONN is None:
+    # 访客隔离：有访客作用域时，该访客用自己的 memory.db（连接按路径分开缓存）
+    path = visitor_store.scope_path("memory.db") or DB_PATH
+    conn = _SHARED_CONNS.get(path)
+    if conn is None:
         with _CONN_LOCK:
-            if _SHARED_CONN is None:
-                real = sqlite3.connect(DB_PATH, timeout=10, check_same_thread=False)
+            conn = _SHARED_CONNS.get(path)
+            if conn is None:
+                real = sqlite3.connect(path, timeout=10, check_same_thread=False)
                 real.row_factory = sqlite3.Row
                 real.execute("PRAGMA journal_mode=WAL")
                 real.execute("PRAGMA foreign_keys=ON")
-                _SHARED_CONN = _SharedConn(real)
-    return _SHARED_CONN
+                conn = _SharedConn(real)
+                _SHARED_CONNS[path] = conn
+    return conn
 
 
 _SCHEMA_V1 = """
